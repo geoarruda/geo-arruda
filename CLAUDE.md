@@ -22,6 +22,8 @@ O site é publicado pelo GitHub Pages a partir do ramo `main` deste repositório
 - `js/config.js`: configuração Firebase e e-mail do responsável.
 - `js/banco.js`: currículo por ano (AE de 7.º, 8.º e 9.º), unidades com campo `ano` e perguntas e quizzes de demonstração.
 - `js/mapa.js`: mapa-mundo gerado (Natural Earth 110m, projeção Natural Earth 1, 1000×520). Não editar à mão.
+- `js/mapa-pt.js`: mapas de Portugal continental (distritos) e da AML (concelhos), gerados a partir da CAOP (DGT) simplificada. Não editar à mão. Numa pergunta: `mapa: { base: 'portugal' | 'aml', … }`.
+- `js/imagens.js`: ilustrações originais em SVG para as perguntas (`imagem: { id: '…' }`); fotografias por endereço com `imagem: { url, alt, fonte }`.
 - `js/nucleo.js`: utilidades e armazenamento (camadas: banco base → dados.json → dados do professor).
 - `js/questoes.js`: desenho dos 6 tipos de pergunta, gráficos e mapa.
 - `js/sessao.js`: projeção na aula (turma ou equipas) e treino individual.

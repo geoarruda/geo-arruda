@@ -32,22 +32,28 @@ function prepararSessao(quizId) {
   var disp = disponiveisPara(qz, ps);
   var turmas = cfg().turmas;
   var turmaPref = (qz.turmas || []).filter(function (t) { return turmas.indexOf(t) >= 0; })[0] || turmas[0];
+  /* escolhas da última vez (neste computador) */
+  var PR = lsGet(CHAVE_PREFS) || {};
+  var sel = function (v, x) { return v === x ? ' selected' : ''; };
+  var nEq = PR.n || 4, modoEq = PR.me || 'turnos', modoJ = PR.modo || 'equipas';
+  var tempoPref = qz.relampago ? '20' : (PR.tempo != null ? String(PR.tempo) : 'p');
+  var chk = function (k, def) { return (PR[k] != null ? PR[k] : def) ? ' checked' : ''; };
   abrirModal(
     '<h2>Projetar: ' + esc(qz.titulo) + '</h2><p style="margin-top:0;color:var(--ink2)">O quiz tem ' + ps.length + ' perguntas' + (disp > ps.length ? ' (e há mais ' + (disp - ps.length) + ' dos mesmos conteúdos para completar, se for preciso)' : '') + '.</p>' +
     '<div class="linha2"><label class="campo"><span>Turma</span><select id="sTurma">' + turmas.map(function (t) { return '<option' + (t === turmaPref ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '<option value="">Sem turma (demonstração)</option></select></label>' +
-    '<label class="campo"><span>Quem joga?</span><select id="sModo"><option value="equipas" selected>Equipas</option><option value="turma">A turma toda</option></select></label></div>' +
-    '<div id="sEq"><div class="linha2"><label class="campo"><span>N.º de equipas</span><select id="sN">' + [2, 3, 4, 5, 6].map(function (n) { return '<option' + (n === 4 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
-    '<label class="campo"><span>Como respondem?</span><select id="sME"><option value="turnos" selected>Por turnos: uma equipa de cada vez</option><option value="todas">Todas respondem a cada pergunta</option></select></label></div><div id="sNomes" class="linha2"></div></div>' +
+    '<label class="campo"><span>Quem joga?</span><select id="sModo"><option value="equipas"' + sel(modoJ, 'equipas') + '>Equipas</option><option value="turma"' + sel(modoJ, 'turma') + '>A turma toda</option></select></label></div>' +
+    '<div id="sEq"' + (modoJ === 'equipas' ? '' : ' hidden') + '><div class="linha2"><label class="campo"><span>N.º de equipas</span><select id="sN">' + [2, 3, 4, 5, 6].map(function (n) { return '<option' + (n === nEq ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+    '<label class="campo"><span>Como respondem?</span><select id="sME"><option value="turnos"' + sel(modoEq, 'turnos') + '>Por turnos: uma equipa de cada vez</option><option value="todas"' + sel(modoEq, 'todas') + '>Todas respondem a cada pergunta</option></select></label></div></div>' +
     '<div class="linha2"><label class="campo"><span id="sQL">Perguntas por equipa</span><select id="sQ"></select><small id="sQI"></small></label>' +
-    '<label class="campo"><span>Tempo por pergunta</span><select id="sTempo"><option value="p">O definido em cada pergunta</option><option value="10">10 segundos</option><option value="20"' + (qz.relampago ? ' selected' : '') + '>20 segundos</option><option value="30">30 segundos</option><option value="60">60 segundos</option><option value="0">Sem cronómetro</option></select></label></div>' +
-    '<div class="campo"><span>Opções</span>' +
-    '<label id="sResL"><input type="checkbox" id="sRes" checked> Ressalto: se a equipa falha, a seguinte pode responder (metade dos pontos)</label>' +
-    '<label><input type="checkbox" id="sAuto"' + (qz.relampago ? ' checked' : '') + '> Cronómetro arranca sozinho</label>' +
-    '<label><input type="checkbox" id="sRev"' + (qz.relampago ? ' checked' : '') + '> Mostrar a resposta quando o tempo acaba</label>' +
-    '<label><input type="checkbox" id="sBO" checked> Baralhar as opções de resposta</label></div>' +
-    '<div class="barra-acoes"><button class="btn p" id="sGo">Começar</button><button class="btn o" id="sCancel">Cancelar</button></div>',
+    '<label class="campo"><span>Tempo por pergunta</span><select id="sTempo"><option value="p"' + sel(tempoPref, 'p') + '>O definido em cada pergunta</option>' + [['10', '10 segundos'], ['20', '20 segundos'], ['30', '30 segundos'], ['60', '60 segundos'], ['0', 'Sem cronómetro']].map(function (x) { return '<option value="' + x[0] + '"' + sel(tempoPref, x[0]) + '>' + x[1] + '</option>'; }).join('') + '</select></label></div>' +
+    '<details class="mais"><summary>Mais opções: nomes das equipas, cronómetro, ressalto</summary><div id="sNomes" class="linha2"></div><div class="campo"><span>Opções</span>' +
+    '<label id="sResL"><input type="checkbox" id="sRes"' + chk('res', true) + '> Ressalto: se a equipa falha, a seguinte pode responder (metade dos pontos)</label>' +
+    '<label><input type="checkbox" id="sAuto"' + (qz.relampago ? ' checked' : chk('auto', false)) + '> Cronómetro arranca sozinho</label>' +
+    '<label><input type="checkbox" id="sRev"' + (qz.relampago ? ' checked' : chk('rev', false)) + '> Mostrar a resposta quando o tempo acaba</label>' +
+    '<label><input type="checkbox" id="sBO"' + chk('bo', true) + '> Baralhar as opções de resposta</label></div></details>' +
+    '<div class="barra-acoes"><button class="btn p" id="sGo">Começar</button><button class="btn o" id="sCancel">Cancelar</button>' + (PR.n ? '<small style="align-self:center;color:var(--ink2)">Já estão as escolhas da última vez.</small>' : '') + '</div>',
     function (c) {
-      var nomes = NOMES_EQ.slice();
+      var nomes = (PR.nomes && PR.nomes.length === NOMES_EQ.length ? PR.nomes : NOMES_EQ).slice();
       var v = function (id) { return $(id, c).value; }, k = function (id) { return $(id, c).checked; };
       function turnos() { return v('#sModo') === 'equipas' && v('#sME') === 'turnos'; }
       function desenharNomes() {
@@ -64,6 +70,7 @@ function prepararSessao(quizId) {
           $('#sQL', c).textContent = 'Perguntas por equipa';
           sel.innerHTML = Array.from({ length: Math.min(max, 15) }, function (_, i) { return '<option value="' + (i + 1) + '"' + (i + 1 === sug ? ' selected' : '') + '>' + (i + 1) + '</option>'; }).join('');
           if (ant && +ant <= Math.min(max, 15) && sel.dataset.modo === 'turnos' && sel.dataset.n == n) sel.value = ant;
+          else if (!sel.dataset.modo && PR.porEquipa && PR.porEquipa <= Math.min(max, 15)) sel.value = PR.porEquipa;
           sel.dataset.modo = 'turnos'; sel.dataset.n = n;
         } else {
           $('#sQL', c).textContent = 'Número de perguntas';
@@ -83,7 +90,8 @@ function prepararSessao(quizId) {
       $('#sN', c).onchange = function () { desenharNomes(); desenharQuantas(); };
       $('#sME', c).onchange = desenharQuantas;
       $('#sQ', c).onchange = info;
-      $('#sModo', c).onchange = function () { $('#sEq', c).hidden = v('#sModo') !== 'equipas'; desenharQuantas(); };
+      $('#sModo', c).onchange = function () { $('#sEq', c).hidden = $('#sNomes', c).hidden = v('#sModo') !== 'equipas'; desenharQuantas(); };
+      $('#sNomes', c).hidden = v('#sModo') !== 'equipas';
       $('#sCancel', c).onclick = fecharModal;
       $('#sGo', c).onclick = function () {
         var eq = null;
@@ -91,6 +99,8 @@ function prepararSessao(quizId) {
         var total = turnos() ? +v('#sQ') * eq.length : +v('#sQ');
         var esc2 = escolherPerguntas(qz, ps, total);
         var t = v('#sTempo');
+        lsSet(CHAVE_PREFS, { modo: v('#sModo'), n: +v('#sN'), me: v('#sME'), porEquipa: turnos() ? +v('#sQ') : PR.porEquipa, tempo: qz.relampago ? PR.tempo : t,
+          res: k('#sRes'), auto: qz.relampago ? PR.auto : k('#sAuto'), rev: qz.relampago ? PR.rev : k('#sRev'), bo: k('#sBO'), nomes: nomes });
         var conf = { quiz: qz, perguntas: esc2.lista, modo: 'projetar', turma: v('#sTurma'), equipas: eq, modoEq: v('#sME'), ressalto: k('#sRes'),
           tempo: t === 'p' ? 'p' : +t, autoTempo: k('#sAuto'), autoRevelar: k('#sRev'), baralharOps: k('#sBO') };
         fecharModal();
@@ -117,7 +127,7 @@ function iniciarSessao(c) {
 
 /* ---------- Navegação ---------- */
 function irPara(i) {
-  pararTempo();
+  pararTempo(); calar();
   S.i = Math.max(0, Math.min(S.perguntas.length - 1, i)); S.fim = false;
   var q = S.perguntas[S.i], st = S.est[S.i];
   var t = S.tempo === 'p' ? tempoPergunta(q) : S.tempo;
@@ -131,7 +141,10 @@ function seguinte() { if (S.i < S.perguntas.length - 1) irPara(S.i + 1); else te
 function anterior() { if (S.fim) { S.fim = false; irPara(S.perguntas.length - 1); return; } if (S.i > 0) irPara(S.i - 1); }
 function revelar() {
   var q = S.perguntas[S.i], st = S.est[S.i]; if (st.revelada) return;
-  st.revelada = true; pararTempo(); S.timer.rest = 0;
+  st.revelada = true; pararTempo(); S.timer.rest = 0; calar();
+  /* nos turnos, mostrar a resposta antes de a equipa da vez responder conta
+     como "ninguém acertou" (dá para corrigir com "Corrigir pontos") */
+  if (S.turnos && S.prem[S.i] == null) { S.prem[S.i] = {}; S.festa = null; }
   preencherPremio(S.i);
   desenharPalco();
 }
@@ -309,7 +322,7 @@ function desenharRodape() {
     if (S.timer.total && !st.revelada) h += '<button class="btn o" id="bTempo">' + (S.timer.on ? 'Pausar tempo' : 'Iniciar tempo') + '</button>';
     h += '<span class="esp"></span>';
     if (S.modo === 'projetar') {
-      h += '<span class="teclas">Teclas: <kbd>→</kbd> avançar · <kbd>R</kbd> resposta · <kbd>T</kbd> tempo · <kbd>F</kbd> ecrã</span>';
+      h += '<span class="teclas">Teclas: <kbd>→</kbd> avançar · <kbd>R</kbd> resposta · <kbd>T</kbd> tempo · <kbd>L</kbd> ouvir · <kbd>F</kbd> ecrã</span>';
       if (!st.revelada) h += '<button class="btn p" id="bRev">Mostrar resposta</button>';
       else h += '<button class="btn t" id="bSeg">' + (S.i < S.perguntas.length - 1 ? 'Seguinte →' : 'Ver classificação →') + '</button>';
     } else {
@@ -375,7 +388,7 @@ async function sairSessao() {
   fecharPalco();
 }
 function fecharPalco() {
-  pararTempo(); document.removeEventListener('keydown', teclasPalco);
+  pararTempo(); calar(); document.removeEventListener('keydown', teclasPalco);
   $('#palco').hidden = true; $('#palco').innerHTML = ''; document.body.style.overflow = '';
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
   S = null; render();
@@ -389,5 +402,6 @@ function teclasPalco(e) {
   else if ((k === 'r' || k === 'R') && S.modo === 'projetar' && !S.fim) revelar();
   else if ((k === 't' || k === 'T') && !S.fim) alternarTempo();
   else if (k === 'f' || k === 'F') ecraInteiro();
+  else if ((k === 'l' || k === 'L') && !S.fim && podeFalar()) lerPergunta(S.perguntas[S.i], S.est[S.i]);
   else if (k === 'Escape' && !document.fullscreenElement) sairSessao();
 }

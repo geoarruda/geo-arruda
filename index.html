@@ -195,6 +195,7 @@ table.t tr:hover td{background:var(--sup)}
 .mapa{position:relative;background:var(--mar);border-radius:16px;overflow:hidden;touch-action:none;user-select:none}
 .mapa svg{display:block;width:100%;height:auto;max-height:68vh}
 #palco .mapa svg{max-height:max(260px,calc(100vh - 290px))}
+#palco .pq:has(.vezban) .mapa svg{max-height:max(240px,calc(100vh - 410px))}
 .mapa path.c{fill:var(--terra);stroke:var(--bg);stroke-width:.5;vector-effect:non-scaling-stroke;cursor:pointer}
 .mapa path.c:hover,.mapa circle.c:hover{fill:color-mix(in srgb,var(--ocre) 60%,var(--terra))}
 .mapa circle.c{fill:var(--terra);stroke:var(--ink2);stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer}
@@ -236,6 +237,21 @@ kbd{border:1px solid var(--linha);border-bottom-width:2px;border-radius:5px;padd
 .grande{font-size:clamp(48px,8vw,110px);font-weight:800;line-height:1;color:var(--rio)}
 .feed{font-size:clamp(20px,2.2vw,30px);font-weight:800}
 .feed.c{color:var(--certo)}.feed.e{color:var(--errado)}
+.projetar .expl{font-size:clamp(20px,2.3vw,32px);line-height:1.3}
+.projetar .resp{font-size:clamp(22px,2.5vw,34px)}
+.projetar .mapa .nome{font-size:clamp(18px,1.9vw,26px)}
+.pq .cab .ouvir{margin-left:auto}
+.img-q{margin:0;background:var(--sup);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.img-q svg,.img-q img{display:block;width:100%;height:auto;max-height:calc(100vh - 330px);object-fit:contain;border-radius:10px}
+.img-q figcaption{font-size:14px;color:var(--ink2)}.img-q figcaption span{opacity:.8}
+.mapa path.viz{fill:var(--terra);stroke:var(--bg);stroke-width:.5;vector-effect:non-scaling-stroke;pointer-events:none}
+.mapa .base-pt path.c{fill:color-mix(in srgb,var(--ocre) 32%,var(--bg));stroke:var(--ink2);stroke-width:1}
+.mapa .base-pt path.c:hover{fill:color-mix(in srgb,var(--ocre) 60%,var(--bg))}
+.mapa .rot text{font-size:15px;font-weight:700;fill:var(--ink2);opacity:.75;letter-spacing:.08em;pointer-events:none}
+details.mais{border:2px solid var(--linha);border-radius:12px;padding:8px 12px;margin:4px 0 0}
+details.mais summary{cursor:pointer;font-weight:700;font-size:15px;min-height:32px;display:flex;align-items:center}
+details.mais[open] summary{margin-bottom:8px}
+[hidden]{display:none!important}
 </style>
 <div id="palco" hidden></div>
 
@@ -243,6 +259,8 @@ kbd{border:1px solid var(--linha);border-bottom-width:2px;border-radius:5px;padd
 
 <script src="js/config.js"></script>
 <script src="js/mapa.js"></script>
+<script src="js/mapa-pt.js"></script>
+<script src="js/imagens.js"></script>
 <script src="js/banco.js"></script>
 <script src="js/nucleo.js"></script>
 <script src="js/questoes.js"></script>

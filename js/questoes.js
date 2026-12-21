@@ -68,42 +68,58 @@ function piramideSVG(g) {
   return o + '</svg>';
 }
 
-/* ---------------- Mapa-mundo interativo ---------------- */
-function nomePais(c) { var m = window.GEO_MAPA; var x = m.countries.filter(function (p) { return p.c === c; })[0] || m.dots.filter(function (p) { return p.c === c; })[0]; return x ? x.n : c; }
+/* ---------------- Mapas interativos ----------------
+   Base "mundo" (por defeito): mapa-mundo, clica-se em países.
+   Bases "portugal" (distritos) e "aml" (concelhos da Área Metropolitana de
+   Lisboa): js/mapa-pt.js. Clica-se em regiões, como nos países.          */
+var NOMES_BASE = { mundo: 'Mapa-mundo', portugal: 'Mapa de Portugal (distritos)', aml: 'Mapa da Área Metropolitana de Lisboa (concelhos)' };
+function dadosBase(b) { return b && b !== 'mundo' && window.GEO_PT && window.GEO_PT[b] ? window.GEO_PT[b] : null; }
+function nomePais(c, base) {
+  var B = dadosBase(base);
+  if (B) { var r = B.regioes.filter(function (p) { return p.c === c; })[0]; return r ? r.n : c; }
+  var m = window.GEO_MAPA; var x = m.countries.filter(function (p) { return p.c === c; })[0] || m.dots.filter(function (p) { return p.c === c; })[0]; return x ? x.n : c;
+}
 function criarMapa(el, o) {
-  var M = window.GEO_MAPA, vb = { x: 0, y: 0, w: 1000, h: 520 }, api = {};
+  var B = dadosBase(o.base), M = window.GEO_MAPA, W = B ? B.W : 1000, H = B ? B.H : 520, R = H / W, api = {};
+  var vb = { x: 0, y: 0, w: W, h: H };
   el.classList.add('mapa');
-  el.innerHTML = '<svg viewBox="0 0 1000 520" aria-label="Mapa-mundo">' +
-    '<path class="esf" d="' + M.sphere + '"/><path class="grat" d="' + M.graticule + '"/><g>' +
-    M.countries.map(function (c) { return '<path class="c" data-c="' + c.c + '" d="' + c.d + '"/>'; }).join('') +
-    M.dots.map(function (c) { return '<circle class="c" data-c="' + c.c + '" cx="' + c.x + '" cy="' + c.y + '" r="3.2"/>'; }).join('') +
-    '</g><g class="pins"></g></svg>' +
-    '<div class="zoom"><button type="button" data-z="1" aria-label="Aproximar">+</button><button type="button" data-z="-1" aria-label="Afastar">−</button><button type="button" data-z="0" aria-label="Ver o mundo todo">○</button></div><div class="nome"></div>';
-  var svg = el.querySelector('svg'), pins = el.querySelector('.pins'), nome = el.querySelector('.nome');
-  function aplicar() { svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h); var r = 3.2 * Math.pow(vb.w / 1000, 0.75); $$('circle.c', svg).forEach(function (c) { c.setAttribute('r', r); }); desenharPins(); }
+  var conteudo = B
+    ? '<g>' + B.viz.map(function (v) { return '<path class="viz" d="' + v.d + '"/>'; }).join('') + '</g><g>' +
+      B.regioes.map(function (c) { return '<path class="c" data-c="' + c.c + '" d="' + c.d + '"/>'; }).join('') + '</g><g class="rot">' +
+      (B.rotulos || []).map(function (t) { var p = window.geoProjBase(o.base, t.lon, t.lat); return '<text x="' + p[0] + '" y="' + p[1] + '"' + (t.v ? ' transform="rotate(-90 ' + p[0] + ' ' + p[1] + ')"' : '') + ' text-anchor="middle">' + esc(t.t) + '</text>'; }).join('') + '</g>'
+    : '<path class="esf" d="' + M.sphere + '"/><path class="grat" d="' + M.graticule + '"/><g>' +
+      M.countries.map(function (c) { return '<path class="c" data-c="' + c.c + '" d="' + c.d + '"/>'; }).join('') +
+      M.dots.map(function (c) { return '<circle class="c" data-c="' + c.c + '" cx="' + c.x + '" cy="' + c.y + '" r="3.2"/>'; }).join('') + '</g>';
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-label="' + esc(NOMES_BASE[o.base] || NOMES_BASE.mundo) + '"' + (B ? ' class="base-pt"' : '') + '>' + conteudo + '<g class="pins"></g></svg>' +
+    '<div class="zoom"><button type="button" data-z="1" aria-label="Aproximar">+</button><button type="button" data-z="-1" aria-label="Afastar">−</button><button type="button" data-z="0" aria-label="Ver o mapa todo">○</button></div><div class="nome"></div>';
+  /* píxeis do ecrã por unidade do mapa (o SVG pode ter margens dos lados) */
+  function escala() { var cw = svg.clientWidth, ch = svg.clientHeight; if (!cw || !ch) return 1000 / vb.w * 0.75; return Math.min(cw / vb.w, ch / vb.h); }
+  function aplicar() { svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h); if (!B) { var r = 3.2 * Math.pow(vb.w / 1000, 0.75); $$('circle.c', svg).forEach(function (c) { c.setAttribute('r', r); }); } desenharPins(); }
   function zoom(f, cx, cy) {
-    var nw = Math.max(80, Math.min(1000, vb.w / f)); var nh = nw * 0.52;
+    var nw = Math.max(W * 0.08, Math.min(W, vb.w / f)); var nh = nw * R;
     if (cx == null) { cx = vb.x + vb.w / 2; cy = vb.y + vb.h / 2; }
     var rx = (cx - vb.x) / vb.w, ry = (cy - vb.y) / vb.h;
     vb.x = cx - rx * nw; vb.y = cy - ry * nh; vb.w = nw; vb.h = nh; limitar(); aplicar();
   }
-  function limitar() { vb.x = Math.max(-50, Math.min(1050 - vb.w, vb.x)); vb.y = Math.max(-30, Math.min(550 - vb.h, vb.y)); }
+  function limitar() { var mx = W * 0.05, my = H * 0.06; vb.x = Math.max(-mx, Math.min(W + mx - vb.w, vb.x)); vb.y = Math.max(-my, Math.min(H + my - vb.h, vb.y)); }
   api.zoom = zoom;
+  api.W = W;
   api.vista = function () { return vb; };
-  api.centrar = function (x, y, w) { vb.w = w; vb.h = w * 0.52; vb.x = x - vb.w / 2; vb.y = y - vb.h / 2; limitar(); aplicar(); };
+  api.centrar = function (x, y, w) { vb.w = Math.min(W, w); vb.h = vb.w * R; vb.x = x - vb.w / 2; vb.y = y - vb.h / 2; limitar(); aplicar(); };
   el.querySelector('.zoom').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var z = +b.dataset.z;
-    if (z === 0) { vb = { x: 0, y: 0, w: 1000, h: 520 }; aplicar(); } else zoom(z > 0 ? 1.8 : 1 / 1.8);
+    if (z === 0) { vb = { x: 0, y: 0, w: W, h: H }; aplicar(); } else zoom(z > 0 ? 1.8 : 1 / 1.8);
   });
+  var svg = el.querySelector('svg'), pins = el.querySelector('.pins'), nome = el.querySelector('.nome');
   function ptSvg(e) { var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
   svg.addEventListener('wheel', function (e) { e.preventDefault(); var p = ptSvg(e); zoom(e.deltaY < 0 ? 1.25 : 0.8, p.x, p.y); }, { passive: false });
   var arr = null;
   svg.addEventListener('pointerdown', function (e) { arr = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y, mov: false }; svg.setPointerCapture(e.pointerId); });
   svg.addEventListener('pointermove', function (e) {
-    if (!arr) { if (o.mostrarNomes) { var t = e.target.closest && e.target.closest('[data-c]'); nome.textContent = t ? nomePais(t.dataset.c) : ''; } return; }
+    if (!arr) { if (o.mostrarNomes) { var t = e.target.closest && e.target.closest('[data-c]'); nome.textContent = t ? nomePais(t.dataset.c, o.base) : ''; } return; }
     var dx = e.clientX - arr.x, dy = e.clientY - arr.y;
     if (Math.abs(dx) + Math.abs(dy) > 6) arr.mov = true;
-    if (arr.mov && vb.w < 1000) { var k = vb.w / svg.clientWidth; vb.x = arr.vx - dx * k; vb.y = arr.vy - dy * k; limitar(); aplicar(); }
+    if (arr.mov && vb.w < W) { var k = 1 / escala(); vb.x = arr.vx - dx * k; vb.y = arr.vy - dy * k; limitar(); aplicar(); }
   });
   svg.addEventListener('pointerup', function (e) {
     var a = arr; arr = null; if (!a || a.mov) return;
@@ -113,7 +129,7 @@ function criarMapa(el, o) {
   });
   svg.addEventListener('pointercancel', function () { arr = null; });
   function desenharPins() {
-    var k = vb.w / 1000, h = '';
+    var k = 0.75 / escala(), h = '';
     (api.pins || []).forEach(function (p) {
       if (p.linha) { h += '<line x1="' + p.linha[0] + '" y1="' + p.linha[1] + '" x2="' + p.x + '" y2="' + p.y + '" stroke="' + p.cor + '" stroke-width="' + 2 * k + '" stroke-dasharray="' + 5 * k + ' ' + 4 * k + '"/>'; }
       if (p.raio) h += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + p.raio + '" fill="' + p.cor + '" fill-opacity=".15" stroke="' + p.cor + '" stroke-width="' + 1.5 * k + '"/>';
@@ -160,7 +176,9 @@ function tempoPergunta(q) { return q.tempo || TIPOS[q.tipo].t; }
 function desenharQuestao(cont, q, st, o) {
   var rev = st.revelada, pr = o.modo === 'praticar';
   var h = '<div class="cab"><span class="etq">' + esc(TIPOS[q.tipo] ? TIPOS[q.tipo].n : q.tipo) + '</span><span class="unid">' + esc(q.conteudo || '') + '</span><span class="etq">' + esc(DIF[q.dificuldade] || '') + '</span>' + (q.pontos ? '<span class="etq">' + q.pontos + ' pts</span>' : '') + '</div>';
+  if (podeFalar()) h = h.replace(/<\/div>$/, '<button type="button" class="btn s o ouvir" data-ouvir="1" title="Ouvir (tecla L)" aria-label="Ouvir a pergunta em voz alta">🔊 Ouvir</button></div>');
   h += '<h2 class="enun">' + esc(q.enunciado) + '</h2>';
+  var img = imagemHTML(q.imagem);
   var ops = function () {
     return '<div class="opcs' + (rev ? ' rev' : '') + '">' + st.ordem.map(function (i, pos) {
       var fora = !rev && ((st.excl || []).indexOf(i) >= 0 || (st.ocultas || []).indexOf(i) >= 0);
@@ -169,24 +187,26 @@ function desenharQuestao(cont, q, st, o) {
       return '<button type="button" class="' + cl + '" data-i="' + i + '" style="--c:' + CORES_OP[pos % 6] + '"><span class="fm"><i style="clip-path:' + FORMAS[pos % 6] + '"></i></span><span>' + esc(q.opcoes[i]) + '</span>' + mk + '</button>';
     }).join('') + '</div>';
   };
-  if (q.tipo === 'escolha') h += ops();
+  if (q.tipo === 'escolha') h += img ? '<div class="gq">' + img + ops() + '</div>' : ops();
   else if (q.tipo === 'grafico') h += '<div class="gq">' + graficoHTML(q.grafico) + ops() + '</div>';
   else if (q.tipo === 'vf') {
-    h += '<div class="vfw opcs' + (rev ? ' rev' : '') + '">' + [[true, 'Verdadeiro', 'var(--rio)'], [false, 'Falso', 'var(--ponte)']].map(function (v) {
+    h += img + '<div class="vfw opcs' + (rev ? ' rev' : '') + '">' + [[true, 'Verdadeiro', 'var(--rio)'], [false, 'Falso', 'var(--ponte)']].map(function (v) {
       var cl = 'op' + (st.sel === v[0] ? ' sel' : '') + (!rev && (st.excl || []).indexOf(v[0]) >= 0 ? ' fora' : '') + (rev && q.resposta === v[0] ? ' certa' : '') + (rev && (st.sel === v[0] || (st.excl || []).indexOf(v[0]) >= 0) && q.resposta !== v[0] ? ' errada' : '');
       return '<button type="button" class="' + cl + '" data-v="' + v[0] + '" style="--c:' + v[2] + '">' + v[1] + (rev && q.resposta === v[0] ? ' ✓' : '') + '</button>';
     }).join('') + '</div>';
   }
   else if (q.tipo === 'rapida') {
+    h += img;
     if (!rev) h += '<div class="rapida-ph">' + (pr ? 'Pensa na resposta. Depois carrega em <b>Ver resposta</b>.' : 'Pensem na resposta e escrevam-na. Quem sabe?') + '</div>';
     else {
       h += '<div class="resp">' + esc(q.respostaTexto) + '</div>';
       if (pr) h += '<div class="barra-acoes"><span class="lbl">Acertaste?</span><button type="button" class="btn r' + (st.auto === true ? '' : ' o') + '" data-auto="1">Sim, acertei</button><button type="button" class="btn' + (st.auto === false ? ' p' : ' o') + '" data-auto="0">Não</button></div>';
     }
   }
-  else if (q.tipo === 'mapa') h += '<div class="mapa" id="mapaQ"></div><div class="teclas">' + (q.mapa.modo === 'pais' ? 'Clica num país.' : 'Clica no sítio onde fica a cidade.') + ' Usa + e − para aproximar e arrasta para mover o mapa.</div>';
+  else if (q.tipo === 'mapa') h += '<div class="mapa" id="mapaQ"></div><div class="teclas">' + (q.mapa.modo === 'pais' ? (dadosBase(q.mapa.base) ? (q.mapa.base === 'aml' ? 'Clica num concelho.' : 'Clica num distrito.') : 'Clica num país.') : 'Clica no sítio certo do mapa.') + ' Usa + e − para aproximar e arrasta para mover o mapa.</div>';
   else if (q.tipo === 'erro') {
     var e = q.erro || { frase: '', errado: '' }, k = e.frase.indexOf(e.errado);
+    h += img;
     if (k < 0) h += '<p class="aviso">A expressão errada não aparece na frase. Corrige no editor.</p>';
     else {
       var pals = function (txt, err) { return txt.split(/(\s+)/).map(function (w) { if (!w.trim()) return w; return '<button type="button" class="pal' + (err && (st.achou || rev) ? ' e' : '') + '"' + (err ? ' data-e="1"' : '') + '>' + esc(w) + '</button>'; }).join(''); };
@@ -205,6 +225,7 @@ function desenharQuestao(cont, q, st, o) {
   cont.innerHTML = h;
 
   var mudou = function () { if (o.aoMudar) o.aoMudar(); };
+  $$('[data-ouvir]', cont).forEach(function (b) { b.onclick = function () { lerPergunta(q, st); }; });
   var bloquear = function () { return rev && o.modo !== 'previa'; };
   if (q.opcoes && q.tipo !== 'erro') $$('.op[data-i]', cont).forEach(function (b) { b.onclick = function () { if (bloquear() || b.classList.contains('fora')) return; st.sel = +b.dataset.i; if (pr) st.revelada = true; mudou(); }; });
   $$('.op[data-v]', cont).forEach(function (b) { b.onclick = function () { if (bloquear() || b.classList.contains('fora')) return; st.sel = b.dataset.v === 'true'; if (pr) st.revelada = true; mudou(); }; });
@@ -219,7 +240,7 @@ function desenharQuestao(cont, q, st, o) {
   $$('.op[data-corr]', cont).forEach(function (b) { b.onclick = function () { if (bloquear() || b.classList.contains('fora')) return; st.corr = b.dataset.corr; if (pr) st.revelada = true; mudou(); }; });
 
   if (q.tipo === 'mapa') {
-    var mp = criarMapa($('#mapaQ', cont), { mostrarNomes: rev || o.modo === 'previa', onClique: function (c) {
+    var mp = criarMapa($('#mapaQ', cont), { base: q.mapa.base, mostrarNomes: rev || o.modo === 'previa', onClique: function (c) {
       if (bloquear()) return;
       if (q.mapa.modo === 'pais') { if (!c.pais || (st.excl || []).indexOf(c.pais) >= 0) return; st.sel = { pais: c.pais }; }
       else st.sel = { x: c.x, y: c.y };
@@ -232,7 +253,7 @@ function desenharQuestao(cont, q, st, o) {
       var alvo = null;
       if (q.mapa.modo === 'pais') { var n0 = $('#mapaQ [data-c="' + q.mapa.alvos[0] + '"]', cont); if (n0) { var bb = n0.getBBox(); alvo = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2, w: Math.max(bb.width, bb.height) }; } }
       else if (q.mapa.ponto) alvo = { x: q.mapa.ponto.x, y: q.mapa.ponto.y, w: 0 };
-      if (alvo) { var w = Math.min(1000, Math.max(q.mapa.modo === "pais" ? 220 : 150, alvo.w * 3.2)); st.vista = { x: alvo.x + (Math.random() - 0.5) * w * 0.35, y: alvo.y + (Math.random() - 0.5) * w * 0.15, w: w }; }
+      if (alvo) { var w = Math.min(mp.W, Math.max(mp.W * (q.mapa.modo === "pais" ? 0.22 : 0.15), alvo.w * 3.2)); st.vista = { x: alvo.x + (Math.random() - 0.5) * w * 0.35, y: alvo.y + (Math.random() - 0.5) * w * 0.15, w: w }; }
       st.ajudaMapa = true;
     }
     if (st.vista) mp.centrar(st.vista.x, st.vista.y, st.vista.w);
@@ -240,14 +261,14 @@ function desenharQuestao(cont, q, st, o) {
     if (q.mapa.modo === 'pais') {
       if (st.sel) cls.sel = [st.sel.pais];
       cls.errado = (st.excl || []).slice();
-      if (rev) { cls.alvo = q.mapa.alvos; if (st.sel && q.mapa.alvos.indexOf(st.sel.pais) < 0) cls.errado.push(st.sel.pais); mp.setNome('Resposta: ' + q.mapa.alvos.map(nomePais).join(', ') + (st.sel ? ' · Escolhido: ' + nomePais(st.sel.pais) : '')); }
-      else if (st.sel && o.modo !== 'projetar') mp.setNome('Escolhido: ' + nomePais(st.sel.pais));
+      if (rev) { cls.alvo = q.mapa.alvos; if (st.sel && q.mapa.alvos.indexOf(st.sel.pais) < 0) cls.errado.push(st.sel.pais); mp.setNome('Resposta: ' + q.mapa.alvos.map(function (c) { return nomePais(c, q.mapa.base); }).join(', ') + (st.sel ? ' · Escolhido: ' + nomePais(st.sel.pais, q.mapa.base) : '')); }
+      else if (st.sel && o.modo !== 'projetar') mp.setNome('Escolhido: ' + nomePais(st.sel.pais, q.mapa.base));
     } else if (q.mapa.ponto) {
       var pt = q.mapa.ponto;
       (st.excl || []).forEach(function (e) { pinsA.push({ x: e.x, y: e.y, cor: '#C62F2F' }); });
       if (st.sel) pinsA.push({ x: st.sel.x, y: st.sel.y, cor: rev ? (avaliar(q, st) ? '#1E8F4E' : '#C62F2F') : '#2D5DA8', linha: rev ? [pt.x, pt.y] : null });
       if (rev || o.modo === 'previa') pinsA.push({ x: pt.x, y: pt.y, cor: '#1E8F4E', nome: pt.nome, raio: o.modo === 'previa' ? (q.mapa.tol || 25) : 0 });
-      if (rev) { mp.setNome('Resposta: ' + pt.nome); var v = mp.vista(); if (v.w < 1000 && (pt.x < v.x || pt.x > v.x + v.w || pt.y < v.y || pt.y > v.y + v.h)) mp.centrar((pt.x + (st.sel ? st.sel.x : pt.x)) / 2, (pt.y + (st.sel ? st.sel.y : pt.y)) / 2, Math.max(v.w, st.sel ? Math.abs(pt.x - st.sel.x) * 1.6 : 0)); }
+      if (rev) { mp.setNome('Resposta: ' + pt.nome); var v = mp.vista(); if (v.w < mp.W && (pt.x < v.x || pt.x > v.x + v.w || pt.y < v.y || pt.y > v.y + v.h)) mp.centrar((pt.x + (st.sel ? st.sel.x : pt.x)) / 2, (pt.y + (st.sel ? st.sel.y : pt.y)) / 2, Math.max(v.w, st.sel ? Math.abs(pt.x - st.sel.x) * 1.6 : 0)); }
     }
     mp.marcar(cls); mp.setPins(pinsA);
     /* guarda o zoom/posição para não "saltar" quando a pergunta se redesenha */
@@ -256,3 +277,49 @@ function desenharQuestao(cont, q, st, o) {
     if (o.aoMapa) o.aoMapa(mp);
   }
 }
+
+/* ---------------- Imagens nas perguntas ----------------
+   q.imagem = { id: 'aldeia' } usa uma ilustração do site (js/imagens.js);
+   q.imagem = { url: 'https://…', alt: '…', fonte: '…' } usa uma fotografia tua. */
+function urlImagemSegura(u) { u = String(u || '').trim(); return /^https:\/\/[^\s"'<>]+$/i.test(u) || /^imagens\/[\w\-\/.]+$/i.test(u) ? u : ''; }
+function imagemHTML(im) {
+  if (!im) return '';
+  var I = window.ILUSTRACOES || {};
+  if (im.id && I[im.id]) return '<figure class="img-q">' + I[im.id].svg + (im.legenda ? '<figcaption>' + esc(im.legenda) + '</figcaption>' : '') + '</figure>';
+  var u = urlImagemSegura(im.url);
+  if (!u) return '';
+  return '<figure class="img-q"><img src="' + esc(u) + '" alt="' + esc(im.alt || 'Imagem da pergunta') + '" loading="lazy" referrerpolicy="no-referrer">' + (im.legenda || im.fonte ? '<figcaption>' + esc(im.legenda || '') + (im.fonte ? ' <span>Fonte: ' + esc(im.fonte) + '</span>' : '') + '</figcaption>' : '') + '</figure>';
+}
+
+/* ---------------- Ler em voz alta (voz portuguesa do computador) ---------------- */
+function podeFalar() { return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window; }
+function calar() { try { if (podeFalar()) window.speechSynthesis.cancel(); } catch (e) {} }
+function vozPT() {
+  var v = podeFalar() ? window.speechSynthesis.getVoices() : [];
+  return v.filter(function (x) { return /^pt[-_]PT/i.test(x.lang); })[0] || v.filter(function (x) { return /^pt/i.test(x.lang); })[0] || null;
+}
+function falar(txt) {
+  if (!podeFalar()) return;
+  var sp = window.speechSynthesis;
+  if (sp.speaking) { sp.cancel(); return; }
+  var u = new SpeechSynthesisUtterance(txt.replace(/‰/g, ' por mil').replace(/…/g, '...'));
+  u.lang = 'pt-PT'; u.rate = 0.9; var v = vozPT(); if (v) u.voice = v;
+  sp.speak(u);
+}
+function textoLeitura(q, st) {
+  var t = [q.enunciado];
+  if (q.tipo === 'vf') t.push('Verdadeiro ou falso?');
+  if (q.tipo === 'erro' && q.erro) t.push(q.erro.frase);
+  if (q.opcoes && st.ordem) {
+    var vis = st.ordem.filter(function (i) { return (st.ocultas || []).indexOf(i) < 0 && (st.revelada || (st.excl || []).indexOf(i) < 0); });
+    t.push('As opções são:'); vis.forEach(function (i, k) { t.push((k + 1) + '. ' + q.opcoes[i] + '.'); });
+  }
+  if (st.revelada) {
+    var r = q.tipo === 'vf' ? (q.resposta ? 'Verdadeiro' : 'Falso') : q.tipo === 'rapida' ? q.respostaTexto : q.opcoes ? q.opcoes[q.correta] : q.tipo === 'erro' && q.erro ? q.erro.correcao : q.tipo === 'mapa' && q.mapa.ponto ? q.mapa.ponto.nome : q.tipo === 'mapa' ? (q.mapa.alvos || []).map(function (c) { return nomePais(c, q.mapa.base); }).join(', ') : '';
+    if (r) t.push('Resposta: ' + r + '.');
+    if (q.explicacao) t.push(q.explicacao);
+  }
+  return t.join(' ');
+}
+function lerPergunta(q, st) { falar(textoLeitura(q, st)); }
+if (podeFalar()) { try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function () {}; } catch (e) {} }

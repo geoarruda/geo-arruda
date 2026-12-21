@@ -128,6 +128,7 @@ function editorPergunta(pc) {
     '<label class="campo"><span>Dificuldade</span><select id="eDif">' + [1, 2, 3].map(function (d) { return '<option value="' + d + '"' + (E.dificuldade == d ? ' selected' : '') + '>' + DIF[d] + '</option>'; }).join('') + '</select></label></div>';
   h += '<div class="linha2"><label class="campo"><span>Unidade</span><select id="eUni">' + opcoesUnidades(E.unidade) + '</select></label><label class="campo"><span>Conteúdo</span><select id="eCon">' + opcoesConteudos(E.unidade, E.conteudo) + '</select></label></div>';
   h += '<label class="campo"><span>' + (E.tipo === 'vf' ? 'Afirmação' : 'Pergunta') + '</span><textarea id="eEnun" rows="2">' + esc(E.enunciado) + '</textarea></label>';
+  h += '<div id="eImg"></div>';
   h += '<div id="eEsp"></div>';
   h += '<label class="campo"><span>Explicação (aparece depois da resposta)</span><textarea id="eExpl" rows="2">' + esc(E.explicacao || '') + '</textarea></label>';
   h += '<div class="linha2"><label class="campo"><span>Pontos</span><input type="number" id="ePts" min="1" max="100" value="' + (E.pontos || '') + '" placeholder="' + (E.dificuldade || 1) * 10 + ' (automático)"></label>' +
@@ -149,6 +150,7 @@ function editorPergunta(pc) {
   lig('#ePts', function (v) { E.pontos = v ? +v : undefined; });
   lig('#eTempo', function (v) { E.tempo = v ? +v : undefined; });
   camposEspecificos($('#eEsp'), E, prev, function () { stPrev = novoEstado(E, false); prev(); });
+  campoImagem($('#eImg'), E, prev);
   prev();
 
   $('#fe').onsubmit = function (e) {
@@ -156,6 +158,21 @@ function editorPergunta(pc) {
     var erro = validarPergunta(E); if (erro) { $('#eMsg').textContent = erro; return; }
     var p = copia(E); delete p.novo; guardarPergunta(p); PROF.edit = null; toast('Pergunta guardada.'); render();
   };
+}
+/* Imagem da pergunta: uma ilustração do site ou uma fotografia tua (endereço https) */
+function campoImagem(el, E, prev) {
+  if (['escolha', 'vf', 'rapida', 'erro'].indexOf(E.tipo) < 0) { el.innerHTML = ''; delete E.imagem; return; }
+  var I = window.ILUSTRACOES || {}, im = E.imagem || null, val = !im ? '' : im.id ? im.id : '_url';
+  var h = '<label class="campo"><span>Imagem (opcional)</span><select id="iSel"><option value="">Sem imagem</option>' +
+    Object.keys(I).map(function (k) { return '<option value="' + k + '"' + (val === k ? ' selected' : '') + '>' + esc(I[k].tema + ': ' + I[k].nome) + '</option>'; }).join('') +
+    '<option value="_url"' + (val === '_url' ? ' selected' : '') + '>Uma fotografia minha (endereço da imagem)</option></select></label>';
+  if (val === '_url') h += '<div class="linha2"><label class="campo"><span>Endereço da imagem (começa por https://)</span><input type="text" id="iUrl" value="' + esc(im.url || '') + '" placeholder="https://…"></label>' +
+    '<label class="campo"><span>Fonte (quem tirou a foto)</span><input type="text" id="iFonte" value="' + esc(im.fonte || '') + '" placeholder="ex.: foto do professor, Wikimedia Commons"></label></div>' +
+    '<label class="campo"><span>Descrição curta (para quem não vê a imagem)</span><input type="text" id="iAlt" value="' + esc(im.alt || '') + '"></label>' +
+    '<p class="teclas" style="margin-top:-6px">Não uses fotografias de alunos nem imagens copiadas de manuais.</p>';
+  el.innerHTML = h;
+  $('#iSel', el).onchange = function () { var v = this.value; if (!v) delete E.imagem; else if (v === '_url') E.imagem = { url: '', alt: '', fonte: '' }; else E.imagem = { id: v }; campoImagem(el, E, prev); prev(); };
+  ['Url', 'Fonte', 'Alt'].forEach(function (k) { var i = $('#i' + k, el); if (i) i.oninput = function () { E.imagem[k.toLowerCase()] = this.value.trim(); prev(); }; });
 }
 function camposEspecificos(el, E, prev, reset) {
   var h = '';
@@ -179,8 +196,9 @@ function camposEspecificos(el, E, prev, reset) {
   }
   if (E.tipo === 'mapa') {
     var m = E.mapa;
-    h += '<div class="campo"><span>O que se procura no mapa?</span><select id="mModo"><option value="pais"' + (m.modo === 'pais' ? ' selected' : '') + '>Um país (ou vários aceites)</option><option value="cidade"' + (m.modo === 'cidade' ? ' selected' : '') + '>Um lugar ou cidade (clicar num ponto)</option></select></div>';
-    if (m.modo === 'pais') h += '<p class="lbl" style="margin:0 0 6px">Clica no mapa para escolher o(s) país(es) certo(s):</p><div id="mEd" class="mapa"></div><p id="mSel" style="margin:8px 0 14px"></p>';
+    h += '<div class="linha2"><label class="campo"><span>Que mapa?</span><select id="mBase">' + [['mundo', 'Mapa-mundo'], ['portugal', 'Portugal (distritos)'], ['aml', 'Área Metropolitana de Lisboa (concelhos)']].map(function (b) { return '<option value="' + b[0] + '"' + ((m.base || 'mundo') === b[0] ? ' selected' : '') + '>' + b[1] + '</option>'; }).join('') + '</select></label>';
+    h += '<label class="campo"><span>O que se procura no mapa?</span><select id="mModo"><option value="pais"' + (m.modo === 'pais' ? ' selected' : '') + '>Um país, distrito ou concelho (ou vários aceites)</option><option value="cidade"' + (m.modo === 'cidade' ? ' selected' : '') + '>Um lugar ou cidade (clicar num ponto)</option></select></label></div>';
+    if (m.modo === 'pais') h += '<p class="lbl" style="margin:0 0 6px">Clica no mapa para escolher a(s) resposta(s) certa(s):</p><div id="mEd" class="mapa"></div><p id="mSel" style="margin:8px 0 14px"></p>';
     else h += '<div class="linha2"><label class="campo"><span>Nome do lugar</span><input type="text" id="mNome" value="' + esc(m.ponto ? m.ponto.nome : '') + '"></label><label class="campo"><span>Margem de erro: <b id="mTolV">' + (m.tol || 25) + '</b></span><input type="range" id="mTol" min="5" max="60" value="' + (m.tol || 25) + '"></label></div><p class="lbl" style="margin:0 0 6px">Clica no mapa onde fica o lugar (aproxima com +):</p><div id="mEd" class="mapa"></div><p style="margin:8px 0 14px;color:var(--ink2);font-size:14px">O círculo verde mostra a área aceite como certa.</p>';
   }
   el.innerHTML = h;
@@ -212,14 +230,16 @@ function camposEspecificos(el, E, prev, reset) {
   }
   if (E.tipo === 'mapa') {
     var m2 = E.mapa;
-    $e('#mModo').onchange = function () { E.mapa = this.value === 'pais' ? { modo: 'pais', alvos: [] } : { modo: 'cidade', ponto: null, tol: 25 }; camposEspecificos(el, E, prev, reset); reset(); };
-    var mp = criarMapa($e('#mEd'), { mostrarNomes: true, onClique: function (c) {
+    var novoMapa = function (modo, base) { var n = modo === 'pais' ? { modo: 'pais', alvos: [] } : { modo: 'cidade', ponto: null, tol: base && base !== 'mundo' ? 20 : 25 }; if (base && base !== 'mundo') n.base = base; return n; };
+    $e('#mModo').onchange = function () { E.mapa = novoMapa(this.value, m2.base); camposEspecificos(el, E, prev, reset); reset(); };
+    $e('#mBase').onchange = function () { E.mapa = novoMapa(m2.modo, this.value); camposEspecificos(el, E, prev, reset); reset(); };
+    var mp = criarMapa($e('#mEd'), { base: m2.base, mostrarNomes: true, onClique: function (c) {
       if (m2.modo === 'pais') { if (!c.pais) return; var k = m2.alvos.indexOf(c.pais); if (k >= 0) m2.alvos.splice(k, 1); else m2.alvos.push(c.pais); desenhar(); }
       else { m2.ponto = { x: c.x, y: c.y, nome: $e('#mNome').value || 'Lugar' }; desenhar(); }
       reset();
     } });
     var desenhar = function () {
-      if (m2.modo === 'pais') { mp.marcar({ alvo: m2.alvos }); $e('#mSel').innerHTML = m2.alvos.length ? 'Aceites: <b>' + m2.alvos.map(function (c) { return esc(nomePais(c)); }).join(', ') + '</b> (clica outra vez para tirar)' : 'Ainda não escolheste nenhum país.'; }
+      if (m2.modo === 'pais') { mp.marcar({ alvo: m2.alvos }); $e('#mSel').innerHTML = m2.alvos.length ? 'Aceites: <b>' + m2.alvos.map(function (c) { return esc(nomePais(c, m2.base)); }).join(', ') + '</b> (clica outra vez para tirar)' : 'Ainda não escolheste nenhuma resposta.'; }
       else mp.setPins(m2.ponto ? [{ x: m2.ponto.x, y: m2.ponto.y, cor: '#1E8F4E', nome: m2.ponto.nome, raio: m2.tol || 25 }] : []);
     };
     if (m2.modo === 'cidade') {
@@ -233,7 +253,8 @@ function validarPergunta(p) {
   if (!p.enunciado.trim()) return 'Escreve a pergunta.';
   if (p.opcoes) { var cheias = p.opcoes.filter(function (o) { return o.trim(); }); if (cheias.length !== p.opcoes.length) return 'Preenche todas as opções (ou remove as vazias).'; if (cheias.length < 2) return 'São precisas pelo menos 2 opções.'; }
   if (p.tipo === 'rapida' && !p.respostaTexto.trim()) return 'Escreve a resposta.';
-  if (p.tipo === 'mapa') { if (p.mapa.modo === 'pais' && !p.mapa.alvos.length) return 'Escolhe pelo menos um país no mapa.'; if (p.mapa.modo === 'cidade' && !p.mapa.ponto) return 'Clica no mapa para marcar o lugar.'; }
+  if (p.imagem && !p.imagem.id && !urlImagemSegura(p.imagem.url)) return 'O endereço da imagem tem de começar por https://';
+  if (p.tipo === 'mapa') { if (p.mapa.modo === 'pais' && !p.mapa.alvos.length) return 'Escolhe pelo menos uma resposta no mapa.'; if (p.mapa.modo === 'cidade' && !p.mapa.ponto) return 'Clica no mapa para marcar o lugar.'; }
   if (p.tipo === 'erro') { var e = p.erro; if (!e.frase.trim() || !e.errado.trim() || !e.correcao.trim()) return 'Preenche a frase, a parte errada e a correção.'; if (e.frase.indexOf(e.errado) < 0) return 'A parte errada tem de aparecer exatamente igual na frase.'; if (!e.alternativas.length) return 'Escreve pelo menos uma correção alternativa (errada).'; }
   if (p.tipo === 'grafico' && (!p.grafico.linhas.length || p.grafico.cab.length < 2)) return 'O gráfico precisa de cabeçalho e de pelo menos uma linha de dados.';
   return '';
