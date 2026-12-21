@@ -11,7 +11,7 @@ var TIPOS = {
 };
 var DIF = { 1: 'Fácil', 2: 'Média', 3: 'Difícil' };
 var CORES_EQ = ['#D8432A', '#178383', '#C98A10', '#2D5DA8', '#7A4FB5', '#3A7D2C'];
-var NOMES_EQ = ['Tejo', 'Ponte', 'Docas', 'Ajuda', 'Belém', 'Monsanto'];
+var NOMES_EQ = ['Tejo', 'Ponte', 'Docas', 'Belém', 'Monsanto', 'Alcântara'];
 var CORES_OP = ['var(--ponte)', 'var(--rio)', 'var(--ocre)', 'var(--azul)', '#7A4FB5', '#3A7D2C'];
 var FORMAS = ['polygon(50% 0,100% 100%,0 100%)', 'circle(50%)', 'inset(0)', 'polygon(50% 0,100% 50%,50% 100%,0 50%)', 'polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)', 'polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)'];
 
@@ -65,7 +65,7 @@ async function hashPin(pin) {
    computador ("cache"), só para leitura, para a aula não parar.
    --------------------------------------------------------------------- */
 var COLS = ['perguntas', 'quizzes', 'resultados', 'config'];
-var CHAVE_LOCAL = 'geoarruda.v1', CHAVE_CACHE = 'geoarruda.cache', CHAVE_PEND = 'geoarruda.pendentes';
+var CHAVE_LOCAL = 'geoarruda.v1', CHAVE_CACHE = 'geoarruda.cache', CHAVE_PEND = 'geoarruda.pendentes', CHAVE_PREFS = 'geoarruda.preferencias';
 var Dados = { modo: 'local', db: null, fb: null, user: null, prof: false, acesso: [], col: { perguntas: {}, quizzes: {}, resultados: {}, config: {} }, site: { perguntas: {}, quizzes: {} } };
 
 function lsGet(k) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }

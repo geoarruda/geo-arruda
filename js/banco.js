@@ -388,6 +388,143 @@ window.CURRICULO = [
     mp('b114', 1, 'Distribuição da população', ['BR'], 'Clica no Brasil.', 'O Brasil é o maior país da América do Sul. Fala-se português.')
   );
 
+  /* =====================================================================
+     8.º ANO — 2.º PERÍODO (Espaços urbanos), com imagens e mapas de Portugal
+     ===================================================================== */
+  var E = function (id, cont, d, enun, ops, expl, img) { var q = { id: id, tipo: 'escolha', unidade: 'pop', conteudo: cont, dificuldade: d, enunciado: enun, opcoes: ops, correta: 0, explicacao: expl }; if (img) q.imagem = { id: img }; return q; };
+  var V = function (id, cont, d, enun, resp, expl, img, uni) { var q = { id: id, tipo: 'vf', unidade: uni || 'pop', conteudo: cont, dificuldade: d, enunciado: enun, resposta: resp, explicacao: expl }; if (img) q.imagem = { id: img }; return q; };
+  var RQ = function (id, cont, d, enun, resp, expl, uni) { return { id: id, tipo: 'rapida', unidade: uni || 'pop', conteudo: cont, dificuldade: d, enunciado: enun, respostaTexto: resp, explicacao: expl }; };
+  var ER = function (id, cont, d, frase, errado, corr, alt, expl, uni) { return { id: id, tipo: 'erro', unidade: uni || 'pop', conteudo: cont, dificuldade: d, enunciado: 'Encontra o erro e corrige-o.', erro: { frase: frase, errado: errado, correcao: corr, alternativas: alt }, explicacao: expl }; };
+  /* mapa de Portugal ou da AML: clicar em regiões (distritos ou concelhos) */
+  var MR = function (id, cont, d, base, alvos, enun, expl, uni) { return { id: id, tipo: 'mapa', unidade: uni || 'pop', conteudo: cont, dificuldade: d, enunciado: enun, mapa: { base: base, modo: 'pais', alvos: alvos }, explicacao: expl }; };
+  /* mapa de Portugal: clicar no sítio de uma cidade */
+  var MP = function (id, cont, d, nome, lon, lat, enun, expl, tol) { var p = window.geoProjBase('portugal', lon, lat); return { id: id, tipo: 'mapa', unidade: 'pop', conteudo: cont, dificuldade: d, enunciado: enun, mapa: { base: 'portugal', modo: 'cidade', ponto: { x: p[0], y: p[1], nome: nome }, tol: tol || 22 }, explicacao: expl }; };
+  var RU = 'Espaço rural e espaço urbano', UR = 'Urbanização e áreas metropolitanas', MF = 'Morfologia e funções urbanas', PU = 'Problemas urbanos e qualidade de vida', DP = 'Distribuição da população';
+  var URB_MUNDO = { tipo: 'linha', titulo: 'População que vive em áreas urbanas, no mundo', unidade: '%', fonte: 'ONU, World Urbanization Prospects 2018 (valores arredondados)', cab: ['Ano', '%'], linhas: [['1950', 30], ['1975', 38], ['2000', 47], ['2020', 56]] };
+  var MARGEM_SUL = ['almada', 'seixal', 'barreiro', 'moita', 'montijo', 'alcochete', 'palmela', 'setubal', 'sesimbra'];
+  var LITORAL = ['viana-do-castelo', 'braga', 'porto', 'aveiro', 'coimbra', 'leiria', 'lisboa', 'setubal', 'beja', 'faro'];
+  var INTERIOR = ['braganca', 'vila-real', 'viseu', 'guarda', 'castelo-branco', 'portalegre', 'evora', 'santarem'];
+
+  P.push(
+    /* ---- Aula 1: rural ou urbano? (com imagens) ---- */
+    E('c01', RU, 1, 'Esta paisagem é rural ou urbana?', ['Rural', 'Urbana'], 'Há campos, poucas casas e um trator. Muita gente trabalha na agricultura. É uma paisagem rural.', 'aldeia'),
+    E('c02', RU, 1, 'Esta paisagem é rural ou urbana?', ['Urbana', 'Rural'], 'Há muitos prédios, muito trânsito e um elétrico. Vive e trabalha muita gente num espaço pequeno. É uma paisagem urbana.', 'cidade'),
+    E('c03', RU, 2, 'Esta paisagem é rural ou urbana?', ['Urbana', 'Rural'], 'Há muitos prédios de habitação e um comboio cheio para Lisboa. É um subúrbio: faz parte do espaço urbano.', 'suburbio'),
+    E('c04', RU, 1, 'Que pista mostra que esta paisagem é rural?', ['Os campos cultivados e o trator', 'Os prédios altos', 'O trânsito', 'O metro'], 'No espaço rural a paisagem tem campos, animais e poucas casas.', 'aldeia'),
+    E('c05', RU, 1, 'Na cidade, a maior parte das pessoas trabalha…', ['No comércio e nos serviços', 'Na agricultura', 'Na pesca', 'Nas minas'], 'Na cidade há lojas, escolas, hospitais, bancos e escritórios. É o setor terciário.', 'cidade'),
+    V('c06', RU, 1, 'No espaço rural vivem mais pessoas por km² do que no espaço urbano.', false, 'É ao contrário. Na cidade há muita gente num espaço pequeno: a densidade populacional é alta.'),
+    E('c07', RU, 1, 'Qual destes critérios ajuda a distinguir o rural do urbano?', ['O número de habitantes', 'A cor das casas', 'O nome da terra', 'O clima'], 'Usamos o número de habitantes, a densidade, as atividades e a paisagem.'),
+    E('c08', RU, 1, 'Alcântara é um espaço…', ['Urbano', 'Rural'], 'Alcântara tem muitos prédios, comércio, o porto, a LX Factory e muita gente. É espaço urbano.'),
+    V('c09', RU, 1, 'Nesta paisagem há muitas pessoas a viver e a trabalhar num espaço pequeno.', true, 'É uma paisagem urbana: muitos prédios e muito trânsito.', 'cidade'),
+    RQ('c10', RU, 1, 'Diz duas diferenças entre uma aldeia e uma cidade.', 'Ex.: a cidade tem mais gente, mais prédios, mais trânsito, mais lojas e serviços; a aldeia tem campos e agricultura.', 'Servem duas diferenças quaisquer: habitantes, prédios, atividades ou paisagem.'),
+
+    /* ---- Aula 2: o mundo está a ficar urbano ---- */
+    E('c11', UR, 1, 'O que é a urbanização?', ['O aumento da população que vive nas cidades', 'A construção de estradas no campo', 'A saída das pessoas da cidade para o campo', 'O aumento da agricultura'], 'Urbanização: cada vez mais pessoas vivem em cidades.'),
+    { id: 'c12', tipo: 'grafico', unidade: 'pop', conteudo: UR, dificuldade: 1, enunciado: 'O que aconteceu à população urbana do mundo?', grafico: URB_MUNDO,
+      opcoes: ['Aumentou sempre', 'Diminuiu sempre', 'Ficou igual', 'Subiu e depois desceu'], correta: 0, explicacao: 'A linha sobe sempre: de 30% em 1950 para 56% em 2020.' },
+    { id: 'c13', tipo: 'grafico', unidade: 'pop', conteudo: UR, dificuldade: 2, enunciado: 'Em 2020, que parte da população do mundo vivia em áreas urbanas?', grafico: URB_MUNDO,
+      opcoes: ['Mais de metade', 'Menos de um quarto', 'Quase toda', 'Ninguém'], correta: 0, explicacao: '56% é mais de metade (50%). Hoje, mais de metade das pessoas do mundo vive em áreas urbanas.' },
+    E('c14', UR, 1, 'O que é o êxodo rural?', ['A saída de pessoas do campo para a cidade', 'A saída de pessoas da cidade para o campo', 'A chegada de turistas', 'O nascimento de muitos bebés'], 'Êxodo quer dizer saída. O êxodo rural é sair do campo para ir viver para a cidade.'),
+    E('c15', UR, 1, 'Porque é que muitas pessoas saem do campo para a cidade?', ['Para procurar emprego e melhores serviços', 'Porque a cidade tem menos gente', 'Para trabalhar na agricultura', 'Porque as casas na cidade são mais baratas'], 'Na cidade há mais empregos, escolas, hospitais e transportes.'),
+    E('c16', UR, 2, 'Uma vila tem 1000 habitantes. 600 vivem na parte urbana. Qual é a taxa de urbanização?', ['60%', '6%', '40%', '600%'], 'Taxa de urbanização = população urbana ÷ população total × 100. Aqui: 600 ÷ 1000 × 100 = 60%.'),
+    V('c17', UR, 1, 'Em Portugal, mais de metade da população vive em áreas urbanas.', true, 'Cerca de 2 em cada 3 portugueses vivem em áreas urbanas.'),
+
+    /* ---- Aula 3: Lisboa não acaba em Lisboa (pela rama) ---- */
+    MR('c18', UR, 1, 'aml', ['lisboa'], 'Clica no concelho de Lisboa.', 'Lisboa é a capital e o centro da Área Metropolitana de Lisboa (AML).'),
+    MR('c19', UR, 1, 'aml', ['almada'], 'Clica em Almada, do outro lado da Ponte 25 de Abril.', 'Almada fica na margem sul do Tejo. Muita gente atravessa a ponte todos os dias para trabalhar em Lisboa.'),
+    MR('c20', UR, 2, 'aml', ['sintra'], 'Clica em Sintra. Depois de Lisboa, é o concelho da AML com mais habitantes.', 'Sintra fica a noroeste de Lisboa. Muitos moradores apanham o comboio para Lisboa todos os dias.'),
+    MR('c21', UR, 2, 'aml', ['amadora'], 'Clica na Amadora. É pequena e fica colada a Lisboa.', 'A Amadora é pequena mas tem muita gente: tem muitos prédios de habitação.'),
+    MR('c22', UR, 1, 'aml', MARGEM_SUL, 'Clica num concelho da margem sul do Tejo.', 'Na margem sul ficam, por exemplo, Almada, Seixal, Barreiro, Montijo e Setúbal.'),
+    E('c23', UR, 1, 'O que quer dizer AML?', ['Área Metropolitana de Lisboa', 'Associação de Moradores de Lisboa', 'Avenida Marginal de Lisboa', 'Aeroporto Militar de Lisboa'], 'A AML é Lisboa mais os concelhos à volta, onde as pessoas vivem, trabalham e estudam.'),
+    E('c24', UR, 2, 'Quantos concelhos tem a Área Metropolitana de Lisboa?', ['18', '5', '50', '2'], 'São 18 concelhos, dos dois lados do rio Tejo.'),
+    E('c25', UR, 1, 'O que é um movimento pendular?', ['Ir de casa para o trabalho ou para a escola e voltar, todos os dias', 'Mudar de país para sempre', 'Ir de férias', 'Mudar de casa'], 'Chama-se pendular porque é como um pêndulo: vai e volta, todos os dias.'),
+    E('c26', UR, 1, 'De manhã, este comboio vai cheio para Lisboa. Porquê?', ['Muitas pessoas moram nos subúrbios e trabalham em Lisboa', 'As pessoas vão para a praia', 'Lisboa tem poucos empregos', 'O comboio é grátis'], 'São movimentos pendulares: casa nos subúrbios, trabalho ou escola em Lisboa.', 'suburbio'),
+    V('c27', UR, 1, 'Os movimentos pendulares causam muito trânsito nas horas de ponta.', true, 'De manhã e ao fim da tarde, milhares de pessoas viajam ao mesmo tempo.'),
+    E('c28', UR, 2, 'Muitas famílias foram morar para os concelhos à volta de Lisboa. Porquê?', ['As casas são mais baratas', 'Há mais agricultura', 'Não há transportes', 'Lisboa não tem escolas'], 'Chama-se suburbanização: as pessoas vão viver para os subúrbios, onde as casas custam menos.'),
+
+    /* ---- Aulas 4 e 5: formas e funções da cidade ---- */
+    E('c29', MF, 1, 'Como são as ruas desta planta?', ['Retas e cruzam-se em ângulo reto', 'Estreitas e tortas', 'Em círculos à volta de uma praça'], 'É uma planta ortogonal (em xadrez), como a Baixa de Lisboa.', 'planta-ortogonal'),
+    E('c30', MF, 1, 'Como são as ruas desta planta?', ['Estreitas e tortas', 'Retas e cruzam-se em ângulo reto', 'Em círculos à volta de uma praça'], 'É uma planta irregular, como Alfama. A cidade cresceu sem plano, à volta do castelo.', 'planta-irregular'),
+    E('c31', MF, 2, 'Como se chama esta planta?', ['Radioconcêntrica', 'Ortogonal', 'Irregular'], 'Tem uma praça no centro, avenidas que saem como raios e ruas em círculo.', 'planta-radial'),
+    E('c32', MF, 1, 'Que bairro de Lisboa tem ruas retas, em xadrez?', ['Baixa', 'Alfama', 'Mouraria'], 'A Baixa tem planta ortogonal. Alfama e Mouraria têm ruas estreitas e tortas.'),
+    V('c33', MF, 1, 'Esta cidade foi planeada antes de ser construída.', true, 'As ruas retas e iguais mostram que houve um plano.', 'planta-ortogonal'),
+    E('c34', MF, 2, 'Porque é que a Baixa de Lisboa tem ruas retas?', ['Foi reconstruída com um plano depois do terramoto de 1755', 'Porque é mais antiga do que Alfama', 'Por causa do rio', 'Foi por acaso'], 'Depois do terramoto de 1755, a Baixa foi reconstruída com um plano, com ruas retas e largas.'),
+    E('c35', MF, 1, 'Na Baixa de Lisboa há muitas lojas, bancos e escritórios. Que função é esta?', ['Comércio e serviços', 'Residencial', 'Industrial', 'Agrícola'], 'Lojas, bancos e escritórios são comércio e serviços.'),
+    E('c36', MF, 1, 'Uma zona com muitos prédios de habitação tem função…', ['Residencial', 'Industrial', 'Comercial', 'Portuária'], 'Residencial vem de residir, que quer dizer morar.'),
+    E('c37', MF, 1, 'O terminal de contentores de Alcântara tem função…', ['Portuária e de transportes', 'Residencial', 'Agrícola', 'Religiosa'], 'No porto carregam-se e descarregam-se navios: é uma função portuária.'),
+    V('c38', MF, 2, 'Na Baixa de Lisboa há muitas lojas e escritórios, mas mora lá pouca gente.', true, 'No centro da cidade o espaço é caro. Ocupam-no sobretudo lojas, escritórios e hotéis.'),
+    RQ('c39', MF, 1, 'Diz uma função urbana que existe perto da escola.', 'Ex.: residencial (prédios), comercial (lojas, mercado), serviços (escola, centro de saúde), transportes (estação, porto)', 'Vale qualquer função com um exemplo do bairro.'),
+
+    /* ---- Aulas 6 e 7: problemas e soluções ---- */
+    E('c40', PU, 1, 'Qual destes NÃO é um problema urbano?', ['Ter muitos espaços verdes', 'Trânsito', 'Poluição do ar', 'Ruído'], 'Os espaços verdes melhoram a qualidade de vida. São uma solução, não um problema.'),
+    E('c41', PU, 1, 'O que ajuda a ter menos lixo na rua?', ['Mais ecopontos e separar o lixo', 'Deitar o lixo ao rio', 'Recolher o lixo só uma vez por mês', 'Tirar os caixotes'], 'Com mais ecopontos e lixo separado, as ruas ficam mais limpas.'),
+    V('c42', PU, 1, 'Andar a pé ou de bicicleta ajuda a diminuir a poluição do ar.', true, 'Menos carros quer dizer menos fumo e menos ruído.'),
+    E('c43', PU, 2, 'Muitas famílias não conseguem pagar a renda de uma casa em Lisboa. Que problema é este?', ['Falta de casas a preços acessíveis', 'Trânsito', 'Ruído', 'Poluição da água'], 'As casas em Lisboa ficaram muito caras. É um dos maiores problemas da cidade.'),
+    ER('c44', PU, 1, 'Para diminuir o trânsito, a câmara deve acabar com os autocarros.', 'acabar com os autocarros', 'melhorar os transportes públicos', ['construir mais estradas no centro', 'proibir as bicicletas'], 'Com bons transportes públicos, mais pessoas deixam o carro em casa.'),
+    RQ('c45', PU, 1, 'Se mandasses no teu bairro, o que mudavas?', 'Resposta livre. Ex.: mais jardins, mais ecopontos, menos carros, ciclovias, um parque para jovens', 'Boas respostas resolvem um problema do bairro.'),
+    E('c46', PU, 1, 'O que é a qualidade de vida?', ['Viver bem: ter casa, saúde, segurança, emprego e espaços verdes', 'Ter muito dinheiro', 'Viver numa cidade grande', 'Ter carro'], 'Qualidade de vida é ter as condições para viver bem.'),
+
+    /* ---- Mapa de Portugal: litoral e interior ---- */
+    MR('c47', DP, 1, 'portugal', ['lisboa'], 'Clica no distrito de Lisboa.', 'O distrito de Lisboa fica no litoral, junto ao rio Tejo e ao mar.'),
+    MR('c48', DP, 1, 'portugal', ['porto'], 'Clica no distrito do Porto.', 'O Porto fica no litoral norte. A cidade do Porto é a segunda maior do país.'),
+    MR('c49', DP, 1, 'portugal', ['faro'], 'Clica no distrito de Faro, o Algarve.', 'O distrito de Faro é o Algarve, no sul de Portugal.'),
+    MR('c50', DP, 1, 'portugal', LITORAL, 'Clica num distrito do litoral (junto ao mar).', 'Os distritos do litoral têm mais gente, mais cidades e mais empregos.'),
+    MR('c51', DP, 2, 'portugal', INTERIOR, 'Clica num distrito do interior (longe do mar).', 'No interior vive menos gente. Muitas pessoas saíram para o litoral e para o estrangeiro.'),
+    MP('c52', DP, 1, 'Lisboa', -9.14, 38.72, 'Onde fica a cidade de Lisboa?', 'Lisboa fica junto ao rio Tejo, perto do mar.'),
+    MP('c53', DP, 2, 'Porto', -8.61, 41.15, 'Onde fica a cidade do Porto?', 'O Porto fica no norte, junto ao rio Douro e ao mar.'),
+    E('c54', DP, 1, 'Onde vive a maior parte da população portuguesa?', ['No litoral', 'No interior'], 'Chama-se litoralização: a população concentra-se perto do mar, sobretudo entre Viana do Castelo e Setúbal e no Algarve.')
+  );
+
+  /* =====================================================================
+     7.º ANO — Escalas e localização (relativa e absoluta)
+     ===================================================================== */
+  var E7 = function (id, cont, d, enun, ops, expl, img) { var q = E(id, cont, d, enun, ops, expl, img); q.unidade = 't7'; return q; };
+  var ES = 'Representação da superfície terrestre (mapas e escalas)', LO = 'Localização relativa e absoluta (coordenadas)';
+  var MW7 = function (id, d, alvos, enun, expl) { return { id: id, tipo: 'mapa', unidade: 't7', conteudo: LO, dificuldade: d, enunciado: enun, mapa: { modo: 'pais', alvos: alvos }, explicacao: expl }; };
+  P.push(
+    /* ---- Escalas ---- */
+    E7('s01', ES, 1, 'Para que serve a escala de um mapa?', ['Para saber a distância real entre dois lugares', 'Para saber a cor de cada país', 'Para saber a temperatura', 'Para saber o nome das ruas'], 'A escala diz quantas vezes a realidade foi reduzida para caber no mapa.'),
+    E7('s02', ES, 1, 'Nesta escala gráfica, quanto vale 1 cm na realidade?', ['1 km', '1 m', '10 km', '100 km'], 'Cada bocado da barra mede 1 cm e vale 1 km.', 'escala-grafica'),
+    E7('s03', ES, 1, 'Com esta escala, se medires 3 cm no mapa, qual é a distância real?', ['3 km', '30 km', '300 m', '1 km'], '1 cm vale 1 km, por isso 3 cm valem 3 km.', 'escala-grafica'),
+    E7('s04', ES, 2, 'A escala 1:100 000 quer dizer que 1 cm no mapa vale…', ['100 000 cm, ou seja, 1 km', '100 000 km', '1 m', '10 km'], '100 000 cm = 1000 m = 1 km.'),
+    E7('s05', ES, 2, 'No mapa, A e B estão a 4 cm. Qual é a distância real?', ['4 km', '40 km', '400 m', '4 m'], 'Na escala 1:100 000, 1 cm vale 1 km. Então 4 cm valem 4 km.', 'mapa-regua'),
+    E7('s06', ES, 1, 'Que tipo de escala é esta: 1:200 000?', ['Escala numérica', 'Escala gráfica', 'Rosa dos ventos'], 'É escrita com números: é uma escala numérica.'),
+    E7('s07', ES, 1, 'Que tipo de escala é esta?', ['Escala gráfica', 'Escala numérica', 'Rosa dos ventos'], 'É um desenho, uma barra dividida: é uma escala gráfica.', 'escala-grafica'),
+    E7('s08', ES, 2, 'Para ver as ruas de Alcântara com pormenor, que mapa usas?', ['Um mapa de grande escala, como 1:5000', 'Um mapa-mundo', 'Um mapa da Europa', 'Um mapa de pequena escala, como 1:10 000 000'], 'Mapas de grande escala mostram uma área pequena com muitos pormenores.'),
+    V('s09', ES, 2, 'A escala 1:25 000 é maior do que a escala 1:1 000 000.', true, 'Quanto mais pequeno o número de baixo, maior é a escala e mais pormenores se veem.', null, 't7'),
+    V('s10', ES, 2, 'Uma escala gráfica continua certa se o mapa for ampliado na fotocopiadora.', true, 'A barra aumenta junto com o mapa, por isso continua certa. A escala numérica deixaria de estar certa.', null, 't7'),
+    ER('s11', ES, 2, 'Num mapa de pequena escala vemos muitos pormenores, como as ruas de um bairro.', 'muitos pormenores, como as ruas de um bairro', 'poucos pormenores, mas uma área grande', ['as cores das casas', 'só o mar'], 'Os mapas de pequena escala (como o mapa-mundo) mostram áreas grandes com poucos pormenores.', 't7'),
+    RQ('s12', ES, 3, 'Escala 1:50 000. Medes 2 cm no mapa. Quantos km são na realidade?', '1 km', '2 × 50 000 = 100 000 cm = 1 km.', 't7'),
+
+    /* ---- Localização relativa ---- */
+    E7('s13', LO, 1, 'Quais são os quatro pontos cardeais?', ['Norte, Sul, Este e Oeste', 'Nordeste, Sudeste, Sudoeste e Noroeste', 'Direita, Esquerda, Frente e Trás', 'Cima, Baixo, Dentro e Fora'], 'Os pontos cardeais são N, S, E e O. Os colaterais ficam entre eles (NE, SE, SO, NO).', 'rosa-ventos'),
+    E7('s14', LO, 1, 'Entre o Norte e o Este fica o…', ['Nordeste', 'Noroeste', 'Sudeste', 'Sudoeste'], 'Nordeste (NE) = entre o Norte e o Este.', 'rosa-ventos'),
+    E7('s15', LO, 1, 'O que fica a norte da escola?', ['O jardim', 'A estação', 'O mercado', 'A biblioteca'], 'O norte fica para cima, como mostra a seta N.', 'bairro-plano'),
+    E7('s16', LO, 1, 'A estação fica a ___ da escola.', ['Sul', 'Norte', 'Este', 'Oeste'], 'A estação está por baixo da escola: fica a sul.', 'bairro-plano'),
+    E7('s17', LO, 1, 'O que fica a oeste da escola?', ['A biblioteca', 'O mercado', 'O jardim', 'A piscina'], 'O oeste fica à esquerda. A biblioteca está a oeste da escola.', 'bairro-plano'),
+    E7('s18', LO, 2, 'A piscina fica a ___ da escola.', ['Nordeste', 'Noroeste', 'Sudeste', 'Sudoeste'], 'A piscina está para cima (norte) e para a direita (este): fica a nordeste.', 'bairro-plano'),
+    V('s19', LO, 1, 'O Sol nasce mais ou menos a Este.', true, 'O Sol nasce a Este (nascente) e põe-se a Oeste (poente).', null, 't7'),
+    E7('s20', LO, 1, 'Portugal fica a ___ de Espanha.', ['Oeste', 'Este', 'Norte', 'Sul'], 'Portugal fica a oeste de Espanha, junto ao oceano Atlântico.'),
+    E7('s21', LO, 1, 'O que é a localização relativa?', ['Dizer onde fica um lugar comparando com outros (perto de, a norte de…)', 'Dizer onde fica um lugar com latitude e longitude', 'Dizer a hora num lugar', 'Dizer a temperatura de um lugar'], 'Ex.: "A escola fica a sul do jardim" ou "Lisboa fica junto ao Tejo".'),
+    MR('s22', LO, 1, 'portugal', ['faro'], 'Clica no distrito que fica mais a sul de Portugal.', 'É o distrito de Faro, o Algarve.', 't7'),
+    MR('s23', LO, 2, 'portugal', ['braganca'], 'Clica no distrito que fica no canto nordeste de Portugal.', 'É o distrito de Bragança, em cima (norte) e à direita (este).', 't7'),
+    MW7('s24', 1, ['ES'], 'Clica no único país que faz fronteira com Portugal.', 'É Espanha. Fica a norte e a este de Portugal.'),
+
+    /* ---- Localização absoluta: latitude e longitude ---- */
+    E7('s25', LO, 1, 'O Equador divide a Terra em…', ['Hemisfério Norte e Hemisfério Sul', 'Hemisfério Este e Hemisfério Oeste', 'Continentes e oceanos', 'Dia e noite'], 'O Equador é o paralelo 0°. Divide a Terra em duas metades: norte e sul.'),
+    E7('s26', LO, 1, 'O meridiano de Greenwich divide a Terra em…', ['Hemisfério Este e Hemisfério Oeste', 'Hemisfério Norte e Hemisfério Sul', 'Continentes e oceanos', 'Dia e noite'], 'Greenwich é o meridiano 0°. Divide a Terra em este (oriental) e oeste (ocidental).'),
+    E7('s27', LO, 1, 'Qual é o ponto com latitude 20° N e longitude 40° E?', ['A', 'B', 'C', 'D'], 'Sobe 20° a partir do Equador (N) e anda 40° para a direita de Greenwich (E): é o ponto A.', 'grelha-coordenadas'),
+    E7('s28', LO, 2, 'Quais são as coordenadas do ponto B?', ['20° S, 40° O', '20° N, 40° O', '40° S, 20° O', '20° S, 40° E'], 'B está abaixo do Equador (S) e à esquerda de Greenwich (O).', 'grelha-coordenadas'),
+    E7('s29', LO, 2, 'Que ponto fica no hemisfério sul e no hemisfério este?', ['C', 'A', 'B', 'D'], 'Abaixo do Equador = sul. À direita de Greenwich = este. É o ponto C.', 'grelha-coordenadas'),
+    V('s30', LO, 1, 'A latitude do Equador é 0°.', true, 'O Equador é o ponto de partida da latitude: 0°.', null, 't7'),
+    E7('s31', LO, 1, 'A latitude mede a distância de um lugar ao…', ['Equador', 'Meridiano de Greenwich', 'Sol', 'Mar'], 'Latitude: quanto um lugar está para norte ou para sul do Equador.'),
+    E7('s32', LO, 1, 'A longitude mede a distância de um lugar ao…', ['Meridiano de Greenwich', 'Equador', 'Sol', 'Mar'], 'Longitude: quanto um lugar está para este ou para oeste de Greenwich.'),
+    MW7('s33', 2, ['AU', 'NZ', 'AR', 'CL', 'UY', 'PY', 'BO', 'ZA', 'NA', 'BW', 'ZW', 'ZM', 'MZ', 'AO', 'MG', 'MW', 'LS', 'SZ'], 'Clica num país que fique todo no hemisfério sul.', 'Por exemplo: Austrália, Argentina, África do Sul, Angola e Moçambique ficam todos abaixo do Equador.'),
+    MW7('s34', 2, ['EC', 'CO', 'BR', 'GA', 'CG', 'CD', 'UG', 'KE', 'SO', 'ID'], 'Clica num país atravessado pelo Equador.', 'Por exemplo: Equador, Brasil, Quénia, Indonésia e São Tomé e Príncipe (muito pequeno).'),
+    RQ('s35', LO, 1, 'Em que hemisférios fica Portugal?', 'Hemisfério Norte e Hemisfério Oeste (ocidental)', 'Portugal fica acima do Equador (norte) e à esquerda de Greenwich (oeste).', 't7'),
+    ER('s36', LO, 1, 'Lisboa fica no hemisfério sul, porque está abaixo do Equador.', 'no hemisfério sul, porque está abaixo', 'no hemisfério norte, porque está acima', ['no hemisfério sul, porque está acima', 'no hemisfério este, porque está abaixo'], 'Lisboa fica a norte do Equador, a cerca de 39° N.', 't7')
+  );
+
   var todos = function (ids) { return ids; };
   var Q = [
     { id: 'z01', titulo: 'Demografia: revisão do 1.º período', descricao: 'Natalidade, mortalidade, crescimento natural e efetivo, migrações.', perguntas: todos(['b01','b02','b03','b04','b05','b06','b07','b26','b28','b08','b09','b10','b11']) },
@@ -401,9 +538,21 @@ window.CURRICULO = [
     { id: 'z08', titulo: 'Desafio relâmpago: cidades', descricao: 'Respostas rápidas e verdadeiro/falso. Bom para os últimos 10 minutos.', perguntas: ['b39','b27','b58','b22','b32','b37','b54','b61','b05','b63'], relampago: true },
     { id: 'z09', titulo: 'Pirâmides etárias', descricao: 'Ler pirâmides e perceber o envelhecimento.', perguntas: ['b12','b13','b14','b15','b16'] },
     { id: 'z10', titulo: 'Atividades económicas: primeiros passos', descricao: 'Setores de atividade.', perguntas: ['b64','b66','b65','b34','b67'] },
-    { id: 'z11', titulo: 'Revisão: áreas de fixação humana', descricao: 'Aula 8: jogo de revisão antes da questão-aula.', perguntas: ['b31','b35','b38','b40','b50','b51','b53','b56','b59','b62','b52','b42','b43'] }
+    { id: 'z11', titulo: 'Revisão: áreas de fixação humana', descricao: 'Aula 8: jogo de revisão antes da questão-aula.', perguntas: ['b31','b35','b38','b40','b50','b51','b53','b56','b59','b62','b52','b42','b43'] },
+    /* 8.º ano, 2.º período: um quiz por aula */
+    { id: 'z17', titulo: 'Rural ou urbano? Com imagens', descricao: 'Aula 1: olhar para a paisagem e decidir. Bom para os alunos NEE.', perguntas: ['c01','c02','c04','c03','c05','c06','c07','c08','c09','c10'] },
+    { id: 'z18', titulo: 'O mundo está a ficar urbano', descricao: 'Aula 2: urbanização, êxodo rural e um cálculo simples.', perguntas: ['c11','c12','c13','c14','c15','c16','c17'] },
+    { id: 'z19', titulo: 'Mapa da Área Metropolitana de Lisboa', descricao: 'Aula 3: os concelhos à volta de Lisboa e os movimentos pendulares.', perguntas: ['c23','c18','c19','c22','c20','c21','c24','c25','c26','c27','c28'] },
+    { id: 'z20', titulo: 'Plantas e funções da cidade', descricao: 'Aulas 4 e 5: ruas em xadrez ou tortas, e para que serve cada parte da cidade.', perguntas: ['c29','c30','c32','c33','c34','c31','c35','c36','c37','c38','c39'] },
+    { id: 'z21', titulo: 'Problemas e soluções no meu bairro', descricao: 'Aulas 6 e 7: o que corre mal e o que podemos mudar.', perguntas: ['c40','c41','c42','c43','c44','c46','b60','c45'] },
+    { id: 'z22', titulo: 'Mapa de Portugal: litoral e interior', descricao: 'Distritos, cidades e litoralização no mapa de Portugal.', perguntas: ['c47','c48','c49','c52','c53','c50','c51','c54'] },
+    /* 7.º ano */
+    { id: 'z13', titulo: 'Escalas: medir no mapa', descricao: 'Escala numérica e gráfica, medir com a régua, grande e pequena escala.', perguntas: ['s01','s02','s03','s07','s06','s04','s05','s08','s09','s10','s11','s12'], turmas: ['7.º A', '7.º B'] },
+    { id: 'z14', titulo: 'Onde fica? Localização relativa', descricao: 'Pontos cardeais e colaterais, rosa dos ventos e planta do bairro.', perguntas: ['s13','s14','s15','s16','s17','s18','s19','s20','s21','s24','s22','s23'], turmas: ['7.º A', '7.º B'] },
+    { id: 'z15', titulo: 'Latitude e longitude', descricao: 'Equador, Greenwich, hemisférios e coordenadas geográficas.', perguntas: ['s25','s26','s30','s31','s32','s27','s28','s29','s35','s36','s33','s34'], turmas: ['7.º A', '7.º B'] },
+    { id: 'z16', titulo: 'Revisão 7.º ano: escalas e localização', descricao: 'Um pouco de tudo, para rever antes da questão-aula.', perguntas: ['s02','s05','s06','s08','s13','s15','s18','s21','s25','s27','s29','s35'], turmas: ['7.º A', '7.º B'] }
   ];
-  Q.forEach(function (q) { q.turmas = ['8.º A', '8.º B']; q.base = true; });
+  Q.forEach(function (q) { q.turmas = q.turmas || ['8.º A', '8.º B']; q.base = true; });
   /* No banco a opção certa está escrita em primeiro lugar; aqui roda-se para
      que a posição da resposta certa varie mesmo sem baralhar na aula. */
   P.forEach(function (p, i) {

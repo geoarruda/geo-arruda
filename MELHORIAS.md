@@ -9,14 +9,20 @@ Prioridade pensada para turmas com muitas dificuldades, com aula projetada e equ
 - [x] Ajuda (vale metade): tirar opções erradas (50/50) ou aproximar o mapa.
 - [x] Festejo visível quando uma equipa acerta; mensagem simpática quando ninguém acerta (sem pontos negativos).
 - [x] Jogo das cidades com 35 cidades e jogo de países com 20; novo quiz "Capitais da Europa" com o mapa já aproximado.
+- [x] Letra maior na explicação ("Porquê?") e na resposta, quando se projeta.
+- [x] Ler a pergunta em voz alta: botão 🔊 Ouvir e tecla L (voz portuguesa do computador).
+- [x] A 4.ª equipa passou a chamar-se Belém (o nome "Ajuda" confundia-se com o botão de ajuda).
+- [x] Nos turnos, mostrar a resposta antes de a equipa responder conta como "ninguém acertou" (dá para corrigir).
+- [x] A janela "Projetar" lembra as escolhas da última vez e cabe no projetor; as opções menos usadas estão em "Mais opções".
+- [x] Imagens nas perguntas: 11 ilustrações originais (rural/urbano, plantas de cidades, rosa dos ventos, escalas, coordenadas) ou fotografias por endereço.
+- [x] Mapa de Portugal (distritos) e da AML (concelhos), também no editor de perguntas.
+- [x] 8.º ano, 2.º período: 54 perguntas novas e 6 quizzes, um por aula (rural/urbano com imagens, urbanização, AML, plantas e funções, problemas e soluções, Portugal litoral/interior).
+- [x] 7.º ano: 36 perguntas e 4 quizzes (escalas, localização relativa, latitude e longitude, revisão).
 
 ## A seguir (por ordem)
-1. [ ] Imagens nas perguntas (rural/urbano, paisagens, plantas de cidades). É o núcleo do ACNS do Diego: "distinguir espaço rural de urbano com imagens".
-2. [ ] Mapa de Portugal e da AML para os jogos de localização (aula 3: movimentos pendulares).
-3. [ ] Ler a pergunta em voz alta (alunos NEE e com dificuldades de leitura).
-4. [ ] Perguntas para cada aula do plano do 2.º período (aulas 1 a 9), à medida que as aulas se aproximam.
-5. [ ] Conteúdos do 7.º ano (falta saber o tema atual das turmas).
-6. [ ] Modo "pergunta a pergunta para NEE": 3 opções e linguagem ainda mais simples.
+1. [ ] Fotografias reais de Lisboa nas perguntas (o Nuno escolhe; usar só fotos próprias ou com licença livre).
+2. [ ] 7.º ano: continuar com o tema seguinte do 2.º período, à medida que as aulas avançam.
+3. [ ] Modo "pergunta a pergunta para NEE": 3 opções e linguagem ainda mais simples.
 
 ## Ideias para mais tarde
 - Conteúdos do 9.º ano.
