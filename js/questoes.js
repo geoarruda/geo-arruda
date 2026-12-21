@@ -18,14 +18,16 @@ function eixosSVG(g, linha) {
   var W = 640, H = 360, L = 52, R = 16, T = 34, B = 48, cw = W - L - R, ch = H - T - B;
   var S = g.cab.length - 1, n = g.linhas.length;
   var max = 0, min = Infinity; g.linhas.forEach(function (l) { for (var s = 1; s <= S; s++) { max = Math.max(max, num(l[s])); min = Math.min(min, num(l[s])); } });
-  var lo = 0;
+  var lo = 0, passoEixo = 0;
   if (linha && min > 0 && (max - min) < max * 0.5) {
     /* gráfico de linha com pouca variação: o eixo não começa em zero, para se ver a evolução */
-    var passo = maxBonito((max - min) / 3 || 1); lo = Math.floor((min - passo * 0.6) / passo) * passo; max = Math.ceil((max + passo * 0.6) / passo) * passo; if (lo < 0) lo = 0;
+    var passo = maxBonito((max - min) / 3 || 1); passoEixo = passo; lo = Math.floor((min - passo * 0.6) / passo) * passo; max = Math.ceil((max + passo * 0.6) / passo) * passo; if (lo < 0) lo = 0;
   } else max = maxBonito(max * 1.08);
   var y = function (v) { return T + ch - ((num(v) - lo) / (max - lo)) * ch; };
   var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(g.titulo || 'Gráfico') + '" style="font-family:inherit">';
-  for (var k = 0; k <= 4; k++) { var v = lo + (max - lo) * k / 4, yy = y(v); o += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" style="stroke:var(--linha)" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (yy + 5) + '" text-anchor="end" font-size="14" style="fill:var(--ink2)">' + fmtN(v) + '</text>'; }
+  /* linhas de referência com valores redondos (ex.: 5, 10, 15…) */
+  var nDiv = passoEixo ? Math.round((max - lo) / passoEixo) : 4;
+  for (var k = 0; k <= nDiv; k++) { var v = lo + (max - lo) * k / nDiv, yy = y(v); o += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" style="stroke:var(--linha)" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (yy + 5) + '" text-anchor="end" font-size="14" style="fill:var(--ink2)">' + fmtN(v) + '</text>'; }
   if (g.unidade) o += '<text x="' + L + '" y="18" font-size="14" font-weight="700" style="fill:var(--ink2)">' + esc(g.unidade) + '</text>';
   if (S > 1) { var lx = W - R; for (var s2 = S; s2 >= 1; s2--) { var tw = String(g.cab[s2]).length * 8 + 26; lx -= tw; o += '<rect x="' + lx + '" y="8" width="14" height="14" rx="3" fill="' + COR_SERIE[(s2 - 1) % 4] + '"/><text x="' + (lx + 19) + '" y="20" font-size="14" style="fill:var(--ink)">' + esc(g.cab[s2]) + '</text>'; } }
   var gw = cw / n;

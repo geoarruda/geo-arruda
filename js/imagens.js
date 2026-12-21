@@ -115,5 +115,82 @@
       return o;
     })()) };
 
+  /* ---------- 7.º ano: paisagem, clima, biomas, relevo, rios e litoral ---------- */
+  function letra(x, y, t) { return '<g transform="translate(' + x + ' ' + y + ')"><circle r="17" fill="#fff" stroke="#0f3a53" stroke-width="3"/><text y="8" text-anchor="middle" font-size="22" font-weight="800" fill="#0f3a53">' + t + '</text></g>'; }
+  function rotulo(x, y, t, cor) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="18" font-weight="800" fill="' + (cor || '#0f3a53') + '" stroke="#fff" stroke-width="4" paint-order="stroke">' + t + '</text>'; }
+
+  I['planos-paisagem'] = { nome: 'Planos de observação da paisagem', tema: 'Paisagem', svg: svg('Paisagem com três planos: em primeiro plano um campo com flores (1), no segundo plano uma aldeia (2) e no último plano montanhas (3)',
+    '<rect width="640" height="360" fill="#cfe9f5"/>' +
+    '<path d="M0 160 L90 70 L170 140 L260 50 L360 150 L450 80 L560 150 L640 100 V200 H0Z" fill="#8a9bb0"/><path d="M240 70 L260 50 L282 72Z M430 100 L450 80 L470 100Z" fill="#fff"/>' +
+    '<path d="M0 200 Q160 170 320 195 T640 185 V260 H0Z" fill="#9ccf7a"/>' + casa(250, 178, 0.8) + casa(290, 182, 0.75) + casa(330, 176, 0.8) + arvore(200, 200, 0.8) + arvore(390, 198, 0.8) +
+    '<path d="M0 255 Q320 235 640 258 V360 H0Z" fill="#6fae52"/>' +
+    '<g>' + [40, 90, 150, 210, 300, 380, 450, 520, 590].map(function (x, i) { var y = 300 + (i % 3) * 18; return '<line x1="' + x + '" y1="' + (y + 14) + '" x2="' + x + '" y2="' + (y + 34) + '" stroke="#3f7a2e" stroke-width="3"/><circle cx="' + x + '" cy="' + (y + 10) + '" r="9" fill="' + ['#e3a32b', '#d8432a', '#f2f2f2'][i % 3] + '"/>'; }).join('') + '</g>' +
+    letra(600, 320, '1') + letra(600, 205, '2') + letra(600, 120, '3')) };
+
+  I['termometro-udometro'] = { nome: 'Termómetro e udómetro', tema: 'Clima', svg: svg('À esquerda, um termómetro (A). À direita, um udómetro, um recipiente que recolhe a chuva (B)',
+    '<rect width="640" height="360" fill="#f3efe6"/>' +
+    '<g transform="translate(180 40)"><rect x="-16" y="0" width="32" height="230" rx="16" fill="#fff" stroke="#0f3a53" stroke-width="3"/><circle cx="0" cy="250" r="30" fill="#d8432a" stroke="#0f3a53" stroke-width="3"/><rect x="-6" y="80" width="12" height="170" fill="#d8432a"/>' +
+    [0, 1, 2, 3, 4, 5].map(function (i) { return '<line x1="16" y1="' + (30 + i * 36) + '" x2="34" y2="' + (30 + i * 36) + '" stroke="#0f3a53" stroke-width="2"/><text x="40" y="' + (36 + i * 36) + '" font-size="15" fill="#0f3a53">' + (50 - i * 10) + '°</text>'; }).join('') + '</g>' +
+    '<g transform="translate(450 70)"><path d="M-60 0 H60 L20 50 H-20Z" fill="#9fc3d8" stroke="#0f3a53" stroke-width="3"/><rect x="-40" y="50" width="80" height="170" fill="#fff" stroke="#0f3a53" stroke-width="3"/><rect x="-37" y="150" width="74" height="67" fill="#7aa4c4"/>' +
+    [0, 1, 2, 3].map(function (i) { return '<line x1="-40" y1="' + (80 + i * 40) + '" x2="-25" y2="' + (80 + i * 40) + '" stroke="#0f3a53" stroke-width="2"/>'; }).join('') +
+    '<g fill="#2d5da8">' + [-40, 0, 40].map(function (x) { return '<path d="M' + x + ' -50 q-7 12 0 16 q7 -4 0 -16Z"/>'; }).join('') + '</g></g>' +
+    letra(110, 300, 'A') + letra(450, 320, 'B')) };
+
+  I['zonas-climaticas'] = { nome: 'Zonas climáticas', tema: 'Clima', svg: svg('Terra com as zonas climáticas: zona quente junto ao Equador (A), zonas temperadas (B) e zonas frias junto aos polos (C)',
+    '<rect width="640" height="360" fill="#0f3a53"/><defs><clipPath id="zc"><circle cx="320" cy="180" r="165"/></clipPath></defs><g clip-path="url(#zc)">' +
+    '<rect x="150" y="10" width="340" height="60" fill="#cfe3f0"/><rect x="150" y="70" width="340" height="65" fill="#9ccf7a"/><rect x="150" y="135" width="340" height="90" fill="#f2b84b"/><rect x="150" y="225" width="340" height="65" fill="#9ccf7a"/><rect x="150" y="290" width="340" height="60" fill="#cfe3f0"/></g>' +
+    '<circle cx="320" cy="180" r="165" fill="none" stroke="#fff" stroke-width="3"/><line x1="140" y1="180" x2="500" y2="180" stroke="#d8432a" stroke-width="3" stroke-dasharray="8 6"/>' +
+    '<text x="510" y="186" font-size="17" font-weight="700" fill="#fff">Equador</text>' +
+    letra(320, 160, 'A') + letra(320, 104, 'B') + letra(320, 258, 'B') + letra(320, 42, 'C') + letra(320, 320, 'C')) };
+
+  I['bioma-floresta'] = { nome: 'Floresta equatorial', tema: 'Biomas', svg: svg('Floresta muito densa e verde, com árvores altas, muitas plantas e chuva',
+    '<rect width="640" height="360" fill="#bcd9c4"/>' +
+    Array.from({ length: 14 }, function (_, i) { var x = i * 48 + 10, h = 160 + (i * 37 % 70); return '<rect x="' + (x - 6) + '" y="' + (360 - h) + '" width="12" height="' + h + '" fill="#5b4330"/><ellipse cx="' + x + '" cy="' + (360 - h) + '" rx="46" ry="34" fill="' + ['#1f6b34', '#2a7d3f', '#18592b'][i % 3] + '"/>'; }).join('') +
+    Array.from({ length: 18 }, function (_, i) { var x = i * 37; return '<ellipse cx="' + x + '" cy="335" rx="30" ry="26" fill="' + ['#3f8a46', '#2f7a3a'][i % 2] + '"/>'; }).join('') +
+    '<g stroke="#5f8fb0" stroke-width="2">' + Array.from({ length: 22 }, function (_, i) { var x = (i * 53) % 640, y = (i * 29) % 90; return '<line x1="' + x + '" y1="' + y + '" x2="' + (x - 6) + '" y2="' + (y + 16) + '"/>'; }).join('') + '</g>') };
+  I['bioma-savana'] = { nome: 'Savana', tema: 'Biomas', svg: svg('Savana: muita erva alta e seca, algumas árvores espalhadas e uma girafa',
+    '<rect width="640" height="360" fill="#f6dfa6"/><circle cx="520" cy="70" r="36" fill="#f6b13a"/><rect y="210" width="640" height="150" fill="#d9b45a"/>' +
+    '<g stroke="#b8923a" stroke-width="3">' + Array.from({ length: 60 }, function (_, i) { var x = i * 11, y = 230 + (i * 17 % 110); return '<line x1="' + x + '" y1="' + y + '" x2="' + (x + 4) + '" y2="' + (y - 18) + '"/>'; }).join('') + '</g>' +
+    [[140, 200], [420, 190]].map(function (p) { return '<rect x="' + (p[0] - 5) + '" y="' + p[1] + '" width="10" height="50" fill="#6b4a2e"/><ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="70" ry="16" fill="#5d8a3a"/>'; }).join('') +
+    '<g transform="translate(290 150)" fill="#e0a640" stroke="#8a5a20" stroke-width="2"><rect x="0" y="50" width="60" height="30" rx="10"/><rect x="45" y="0" width="12" height="60"/><rect x="40" y="-10" width="26" height="14" rx="6"/><rect x="5" y="76" width="8" height="40"/><rect x="45" y="76" width="8" height="40"/></g>') };
+  I['bioma-deserto'] = { nome: 'Deserto quente', tema: 'Biomas', svg: svg('Deserto quente: areia, dunas, um sol forte, quase nenhuma planta e um camelo',
+    '<rect width="640" height="360" fill="#fbe3b0"/><circle cx="110" cy="70" r="40" fill="#f6a33a"/>' +
+    '<path d="M0 230 Q120 170 240 220 T480 210 T640 220 V360 H0Z" fill="#e8b866"/><path d="M0 280 Q160 240 320 280 T640 270 V360 H0Z" fill="#d9a04c"/>' +
+    '<g transform="translate(470 200)" fill="#a8763a"><ellipse cx="40" cy="30" rx="44" ry="22"/><circle cx="30" cy="10" r="16"/><rect x="74" y="0" width="12" height="36"/><ellipse cx="88" cy="0" rx="14" ry="8"/><rect x="10" y="44" width="8" height="40"/><rect x="58" y="44" width="8" height="40"/></g>' +
+    '<g fill="#5d8a3a"><rect x="250" y="210" width="14" height="60" rx="7"/><rect x="236" y="225" width="10" height="24" rx="5"/><rect x="268" y="220" width="10" height="22" rx="5"/></g>') };
+  I['bioma-tundra'] = { nome: 'Tundra', tema: 'Biomas', svg: svg('Tundra: terreno frio e plano, com neve, musgo e plantas muito baixas, sem árvores',
+    '<rect width="640" height="360" fill="#dfe8ef"/><path d="M0 170 L120 120 L220 160 L330 110 L460 165 L640 130 V200 H0Z" fill="#fff"/>' +
+    '<rect y="190" width="640" height="170" fill="#a7a77a"/>' +
+    Array.from({ length: 30 }, function (_, i) { var x = (i * 71) % 640, y = 210 + (i * 37) % 140; return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (20 + i % 3 * 8) + '" ry="7" fill="' + ['#fff', '#7d8f55', '#c98a5a'][i % 3] + '"/>'; }).join('') +
+    '<g fill="#8a7a62" transform="translate(470 230)"><ellipse cx="30" cy="20" rx="34" ry="16"/><circle cx="62" cy="8" r="10"/><path d="M60 0 l-6 -18 M66 0 l6 -18" stroke="#6b5a42" stroke-width="3"/><rect x="8" y="30" width="6" height="22"/><rect x="44" y="30" width="6" height="22"/></g>') };
+
+  I['relevo-formas'] = { nome: 'Formas de relevo', tema: 'Relevo', svg: svg('Formas de relevo: montanha (A), vale com um rio (B), planalto (C), planície (D) e colina (E)',
+    '<rect width="640" height="360" fill="#cfe9f5"/>' +
+    '<path d="M0 300 L0 230 L60 200 L140 60 L215 190 L240 250 L265 190 L300 150 L440 150 L470 230 L640 240 V300Z" fill="#a98f6a"/><path d="M120 95 L140 60 L160 95Z" fill="#fff"/>' +
+    '<path d="M0 300 L0 260 L640 262 V360 H0Z" fill="#9ccf7a"/><path d="M500 262 Q545 205 590 262Z" fill="#8fbf6a"/>' +
+    '<path d="M240 250 Q236 300 220 360 H262 Q246 300 240 250Z" fill="#5f8fb0"/>' +
+    letra(140, 30, 'A') + letra(240, 220, 'B') + letra(370, 125, 'C') + letra(380, 320, 'D') + letra(545, 190, 'E')) };
+
+  I['curvas-nivel'] = { nome: 'Curvas de nível', tema: 'Relevo', svg: svg('Duas elevações vistas de cima com curvas de nível: em A as curvas estão muito juntas, em B estão afastadas',
+    '<rect width="640" height="360" fill="#f3efe6"/>' +
+    '<g fill="none" stroke="#a0642a" stroke-width="3">' + [100, 80, 60, 40, 22].map(function (r) { return '<ellipse cx="170" cy="180" rx="' + (r + 20) + '" ry="' + r + '"/>'; }).join('') +
+    [150, 115, 80, 45].map(function (r) { return '<ellipse cx="460" cy="180" rx="' + (r + 10) + '" ry="' + (r * 0.85) + '"/>'; }).join('') + '</g>' +
+    letra(170, 330, 'A') + letra(460, 330, 'B')) };
+
+  I['rio-percurso'] = { nome: 'O percurso de um rio', tema: 'Rios', svg: svg('Um rio desde a montanha até ao mar: nascente (A), afluente (B) e foz (C)',
+    '<rect width="640" height="360" fill="#cfe9f5"/><path d="M0 120 L70 30 L150 110 L220 50 L300 130 V360 H0Z" fill="#a98f6a"/>' +
+    '<path d="M0 360 V150 Q200 130 400 170 T640 200 V360Z" fill="#9ccf7a"/><path d="M560 160 Q600 200 640 200 V360 H520 Q560 280 560 160Z" fill="#5f8fb0"/>' +
+    '<path d="M70 60 Q100 140 200 180 T420 230 T560 260" fill="none" stroke="#3f7fb0" stroke-width="10" stroke-linecap="round"/>' +
+    '<path d="M330 330 Q340 260 300 210" fill="none" stroke="#3f7fb0" stroke-width="6" stroke-linecap="round"/>' +
+    letra(70, 40, 'A') + letra(350, 320, 'B') + letra(540, 300, 'C') + rotulo(600, 340, 'Mar')) };
+
+  I['litoral-formas'] = { nome: 'Formas do litoral', tema: 'Litoral', svg: svg('Litoral visto de cima: arriba (A), praia (B), cabo (C), baía (D) e ilha (E)',
+    '<rect width="640" height="360" fill="#5f9fc4"/>' +
+    '<path d="M0 0 H640 V150 L620 150 Q520 30 420 150 L370 190 L320 285 L260 190 L160 150 L0 140Z" fill="#9ccf7a"/>' +
+    '<path d="M420 150 Q520 30 620 150 Q520 62 420 150Z" fill="#e8d08a"/>' +
+    '<path d="M0 108 L160 118 L160 150 L0 140Z" fill="#a98f6a"/><g stroke="#7a6248" stroke-width="2">' + [10, 40, 70, 100, 130].map(function (x) { return '<line x1="' + x + '" y1="114" x2="' + (x + 8) + '" y2="140"/>'; }).join('') + '</g>' +
+    '<ellipse cx="150" cy="290" rx="55" ry="28" fill="#9ccf7a" stroke="#e8d08a" stroke-width="6"/>' +
+    letra(80, 90, 'A') + letra(520, 70, 'B') + letra(320, 230, 'C') + letra(520, 140, 'D') + letra(150, 290, 'E') + rotulo(330, 330, 'Mar')) };
+
   window.ILUSTRACOES = I;
 })();

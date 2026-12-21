@@ -18,10 +18,11 @@ Prioridade pensada para turmas com muitas dificuldades, com aula projetada e equ
 - [x] Mapa de Portugal (distritos) e da AML (concelhos), também no editor de perguntas.
 - [x] 8.º ano, 2.º período: 54 perguntas novas e 6 quizzes, um por aula (rural/urbano com imagens, urbanização, AML, plantas e funções, problemas e soluções, Portugal litoral/interior).
 - [x] 7.º ano: 36 perguntas e 4 quizzes (escalas, localização relativa, latitude e longitude, revisão).
+- [x] 7.º ano, resto do ano: 66 perguntas e 8 quizzes (paisagem, mapas e unidades territoriais, tempo e clima, biomas, relevo, rios, litoral, revisão), com 11 desenhos novos.
 
 ## A seguir (por ordem)
 1. [ ] Fotografias reais de Lisboa nas perguntas (o Nuno escolhe; usar só fotos próprias ou com licença livre).
-2. [ ] 7.º ano: continuar com o tema seguinte do 2.º período, à medida que as aulas avançam.
+2. [ ] 7.º ano: acertar as perguntas com o que for dado em cada aula (o Nuno diz o que mudar).
 3. [ ] Modo "pergunta a pergunta para NEE": 3 opções e linguagem ainda mais simples.
 
 ## Ideias para mais tarde
