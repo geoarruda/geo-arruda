@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Geo Farruda · Geografia</title>
 <meta name="claude:search" content="Plataforma de jogos e quizzes de Geografia do 3.º ciclo (7.º, 8.º e 9.º anos) para projetar na sala de aula. O professor lança quizzes de escolha múltipla, verdadeiro ou falso, mapas, gráficos e caça ao erro, com equipas, cronómetro e pontuação. Inclui modo de treino individual e uma área do professor para criar perguntas e ver resultados. Visual azul-rio e vermelho-ponte, com mapa-mundo interativo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,9 +45,10 @@ button{cursor:pointer}
   <span><b>Geo Farruda</b><small>Geografia · EB Francisco de Arruda</small></span>
  </a>
  <nav aria-label="Principal">
-  <a href="#inicio" data-r="inicio">Atividades</a>
-  <a href="#praticar" data-r="praticar">Praticar</a>
+  <a href="#inicio" data-r="inicio">Início</a>
+  <a href="#quizzes" data-r="quizzes">Quizzes</a>
   <a href="#mapas" data-r="mapas">Mapas</a>
+  <a href="#lugares" data-r="lugares">Lugares</a>
   <a href="#professor" data-r="professor">Professor</a>
   <a href="#ajuda" data-r="ajuda">Ajuda</a>
  </nav>
@@ -278,6 +280,78 @@ details.mais[open] summary{margin-bottom:8px}
 .legenda i{width:22px;height:16px;border-radius:4px;display:inline-block;box-shadow:inset 0 0 0 1px #0002}
 .legenda small{color:var(--ink2);font-size:.85em}
 .fonte-ind{margin:0;font-size:13px;color:var(--ink2)}
+/* Lugares */
+.lug-g{margin-top:22px}
+.lug-g h2{font-size:24px;margin:0}
+.lug-d{color:var(--ink2);margin:2px 0 10px;font-size:17px}
+.lug-grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.lug-cartao{background:var(--bg);border:1px solid var(--linha);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.lug-foto{display:block;border:0;padding:0;margin:0;background:#0b1f2c;cursor:zoom-in;aspect-ratio:3/2;overflow:hidden}
+.lug-foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.lug-foto:hover img{transform:scale(1.03)}
+.lug-txt{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.lug-txt h3{margin:0;font-size:19px}
+.lug-txt p{margin:0}
+.lug-onde{color:var(--ink2);font-weight:700;font-size:14px}
+.lug-txt .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.lug-cred{font-size:12px;color:var(--ink2)}
+.lug-cred a{color:inherit}
+.lug-ecra{position:fixed;inset:0;background:#05121b;z-index:60;display:flex;align-items:center;justify-content:center}
+.lug-ecra img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.lug-leg{position:absolute;left:0;right:0;bottom:0;padding:14px 22px;background:linear-gradient(transparent,#000c);color:#fff;font-size:clamp(18px,2vw,26px)}
+.lug-leg span{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:999px;background:#ffffff26;font-size:.75em}
+.lug-leg small{display:block;font-size:12px;opacity:.75;margin-top:4px}
+.lug-leg small a{color:#fff}
+.lug-x,.lug-ant,.lug-seg{position:absolute;border:0;background:#0008;color:#fff;font-size:34px;width:56px;height:56px;border-radius:50%;cursor:pointer;line-height:1}
+.lug-x{top:14px;right:14px;font-size:26px}
+.lug-ant{left:14px;top:50%;transform:translateY(-50%)}
+.lug-seg{right:14px;top:50%;transform:translateY(-50%)}
+/* Início: atalhos */
+.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:6px}
+.atalho{display:flex;gap:14px;align-items:flex-start;background:var(--sup);border:1px solid var(--linha);border-radius:16px;padding:18px;color:inherit;text-decoration:none;transition:box-shadow .15s,transform .15s}
+.atalho:hover,.atalho:focus-visible{box-shadow:0 6px 20px #0b1f2c1f;transform:translateY(-2px)}
+.atalho .ic{flex:0 0 52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--tejo);color:#fff;font-size:26px}
+.atalho h3{margin:2px 0 4px;font-size:21px}
+.atalho p{margin:0;color:var(--ink2);font-size:15px}
+.treino-box{margin:0 0 22px}
+.treino-box summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
+/* Mapas para imprimir */
+.imp-intro{color:var(--ink2);max-width:760px;margin:0 0 8px}
+.imp-g{font-size:22px;margin:22px 0 10px}
+.imp-grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.imp-cartao{background:var(--bg);border:1px solid var(--linha);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.imp-cartao h3{font-size:17px;margin:0}
+.imp-cartao .acoes{margin-top:auto;display:flex;gap:8px}
+.imp-mini{background:#fff;border:1px solid #e3e7ea;border-radius:8px;display:flex;align-items:center;justify-content:center;height:150px;overflow:hidden}
+.imp-mini img{max-width:100%;max-height:100%;display:block}
+.imp-barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:6px}
+.seg{display:inline-flex;border:2px solid var(--tejo);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--bg);color:var(--tejo);font:inherit;font-weight:700;padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button.on{background:var(--tejo);color:#fff}
+.imp-dica{font-size:14px;color:var(--ink2);margin:0 0 12px}
+.folha{background:#fff;color:#000;box-shadow:0 2px 12px #0002;margin:0 auto;padding:3.4%;display:flex;flex-direction:column;font-family:Arial,Helvetica,sans-serif}
+.folha.h{aspect-ratio:297/210;max-width:1100px}
+.folha.v{aspect-ratio:210/297;max-width:760px}
+.folha-topo h2{font-family:Arial,Helvetica,sans-serif;font-size:clamp(14px,1.8vw,20px);margin:0 0 4px}
+.folha-id{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:clamp(10px,1.1vw,13px);margin-bottom:6px}
+.folha-id i{display:inline-block;border-bottom:1px solid #000;height:1em;vertical-align:baseline}
+.folha-id .l1{width:16em}.folha-id .l2{width:3em}.folha-id .l3{width:6em}
+.folha-mapa{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.folha-mapa svg{width:100%;height:100%;display:block}
+.folha.mudo .nomes{display:none}
+.folha-rodape{font-size:clamp(8px,.9vw,11px);margin-top:4px}
+.folha-rodape p{margin:2px 0}
+.chave span{margin-right:10px;white-space:nowrap}
+@media print{
+ body{background:#fff}
+ .top,footer,.nao-imprimir,#palco,#modal,.aviso,.toast{display:none!important}
+ main,#app,.wrap,.sec,.imp-pag{padding:0!important;margin:0!important;max-width:none!important;background:#fff!important}
+ .folha{box-shadow:none;padding:0;max-width:none;aspect-ratio:auto;break-inside:avoid}
+ .folha{box-sizing:border-box;width:100%!important;overflow:hidden}
+ .folha.h{height:186mm}
+ .folha.v{height:272mm}
+ .folha-topo h2{font-size:14pt}.folha-id{font-size:10pt}.folha-rodape{font-size:7.5pt}
+}
 </style>
 <div id="palco" hidden></div>
 
@@ -294,6 +368,9 @@ details.mais[open] summary{margin-bottom:8px}
 <script src="js/sessao.js"></script>
 <script src="js/professor.js"></script>
 <script src="js/mapas.js"></script>
+<script src="js/imprimir.js"></script>
+<script src="js/lugares-dados.js"></script>
+<script src="js/lugares.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

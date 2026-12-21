@@ -20,11 +20,16 @@ Prioridade pensada para turmas com muitas dificuldades, com aula projetada e equ
 - [x] 7.º ano: 36 perguntas e 4 quizzes (escalas, localização relativa, latitude e longitude, revisão).
 - [x] 7.º ano, resto do ano: 66 perguntas e 8 quizzes (paisagem, mapas e unidades territoriais, tempo e clima, biomas, relevo, rios, litoral, revisão), com 11 desenhos novos.
 - [x] Página "Mapas": continentes e 7 mapas temáticos do mundo (natalidade, mortalidade, fecundidade, mortalidade infantil, esperança de vida, densidade, IDH), com comparar e esconder nomes e valores.
+- [x] Página inicial com atalhos grandes (Quizzes, Mapas, Lugares, Mapas para imprimir, Área do professor). "Atividades" e "Praticar" juntaram-se em "Quizzes": cada quiz tem "Projetar" e "Experimentar".
+- [x] Mapas para imprimir: 13 mapas A4 a preto e branco, mudos ou com nomes (mundo, continentes, cada continente, América Central, Península Ibérica, Portugal por distritos, AML por concelhos, Lisboa por freguesias), com escala e norte.
+- [x] Lugares: fotografias livres de direitos para projetar (plantas ortogonal, irregular e radioconcêntrica; funções urbanas), com "Ver no mapa" em satélite.
+- [x] O site pede ao Google para não aparecer nas pesquisas (noindex).
 
 ## A seguir (por ordem)
-1. [ ] Fotografias reais de Lisboa nas perguntas (o Nuno escolhe; usar só fotos próprias ou com licença livre).
-2. [ ] 7.º ano: acertar as perguntas com o que for dado em cada aula (o Nuno diz o que mudar).
-3. [ ] Modo "pergunta a pergunta para NEE": 3 opções e linguagem ainda mais simples.
+1. [ ] Mais Lugares: Eixample (Barcelona) com foto nítida, bairro residencial, universidade, rural/urbano, relevo.
+2. [ ] Fotografias reais de Lisboa nas perguntas (o Nuno escolhe; usar só fotos próprias ou com licença livre).
+3. [ ] 7.º ano: acertar as perguntas com o que for dado em cada aula (o Nuno diz o que mudar).
+4. [ ] Modo "pergunta a pergunta para NEE": 3 opções e linguagem ainda mais simples.
 
 ## Ideias para mais tarde
 - Conteúdos do 9.º ano.
