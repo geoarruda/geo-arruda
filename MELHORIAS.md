@@ -19,6 +19,7 @@ Prioridade pensada para turmas com muitas dificuldades, com aula projetada e equ
 - [x] 8.º ano, 2.º período: 54 perguntas novas e 6 quizzes, um por aula (rural/urbano com imagens, urbanização, AML, plantas e funções, problemas e soluções, Portugal litoral/interior).
 - [x] 7.º ano: 36 perguntas e 4 quizzes (escalas, localização relativa, latitude e longitude, revisão).
 - [x] 7.º ano, resto do ano: 66 perguntas e 8 quizzes (paisagem, mapas e unidades territoriais, tempo e clima, biomas, relevo, rios, litoral, revisão), com 11 desenhos novos.
+- [x] Página "Mapas": continentes e 7 mapas temáticos do mundo (natalidade, mortalidade, fecundidade, mortalidade infantil, esperança de vida, densidade, IDH), com comparar e esconder nomes e valores.
 
 ## A seguir (por ordem)
 1. [ ] Fotografias reais de Lisboa nas perguntas (o Nuno escolhe; usar só fotos próprias ou com licença livre).

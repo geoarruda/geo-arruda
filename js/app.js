@@ -22,11 +22,12 @@ var ILUSTRACAO = '<svg viewBox="0 0 600 330" role="img" aria-label="Ponte 25 de 
 
 function render() {
   var r = (location.hash || '#inicio').slice(1) || 'inicio';
-  if (['inicio', 'praticar', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
+  if (['inicio', 'praticar', 'mapas', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
   $$('.top nav a').forEach(function (a) { a.classList.toggle('on', a.dataset.r === r); if (a.dataset.r === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   var app = $('#app');
   if (r === 'inicio') renderInicio(app);
   else if (r === 'praticar') renderPraticar(app);
+  else if (r === 'mapas') renderMapas(app);
   else if (r === 'professor') renderProfessor(app);
   else renderAjuda(app);
   $('#modoDados').textContent = { nuvem: 'Dados guardados na conta do professor', firebase: 'Dados guardados na nuvem', cache: 'Sem ligação: a usar a última cópia deste computador', local: 'Dados guardados neste navegador' }[Dados.modo];
