@@ -51,7 +51,7 @@ function ligarCartoes(el) {
 function renderInicio(app) {
   var turmas = cfg().turmas, lista = quizzesVisiveis(HOME.turma, HOME.u, HOME.ano);
   app.innerHTML =
-    '<section class="hero"><div class="wrap"><div><h1>Geografia para jogar em turma</h1><p>Quizzes, mapas, gráficos e desafios por equipas para o 7.º, 8.º e 9.º anos. Projeta no quadro, controla o ritmo e mostra a resposta quando quiseres.</p>' +
+    '<section class="hero"><div class="wrap"><div><h1>Geografia · 3.º ciclo<br>AE Francisco de Arruda</h1><p>Pensar, localizar, compreender.</p>' +
     '<div class="acoes"><a class="btn p" href="#atividades" id="irLista">Escolher atividade</a><a class="btn o" href="#praticar">Treino individual</a></div></div><div class="ilus">' + ILUSTRACAO + '</div></div></section>' +
     '<section class="sec" id="atividades"><div class="wrap"><h2>Atividades</h2><div class="filtros"><button class="chip' + (!HOME.turma ? ' on' : '') + '" data-ht="">Todas as turmas</button>' + turmas.map(function (t) { return '<button class="chip' + (HOME.turma === t ? ' on' : '') + '" data-ht="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') +
     '</div><div class="filtros" style="margin-top:-8px"><button class="chip' + (!HOME.ano ? ' on' : '') + '" data-ha="0">Todos os anos</button>' + ANOS.map(function (n) { return '<button class="chip' + (HOME.ano === n ? ' on' : '') + '" data-ha="' + n + '">' + n + '.º ano</button>'; }).join('') +
