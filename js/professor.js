@@ -3,13 +3,17 @@
    ===================================================================== */
 var PROF = { ok: false, tab: 'perguntas', f: { u: '', c: '', t: '', d: '', x: '' }, edit: null, quiz: null, rf: '' };
 
+function modoContas() { return Dados.modo === 'firebase' || Dados.modo === 'cache'; }
 function renderProfessor(app) {
-  if (!PROF.ok) return ecraPin(app);
+  if (modoContas()) { if (!Dados.prof) return ecraLogin(app); }
+  else if (!PROF.ok) return ecraPin(app);
   var tabs = [['perguntas', 'Perguntas'], ['quizzes', 'Quizzes'], ['resultados', 'Resultados'], ['turmas', 'Turmas e conteúdos'], ['dados', 'Cópias e dados'], ['docs', 'Documentos']];
-  app.innerHTML = '<div class="wrap sec"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px;margin:0;margin-right:auto">Área do professor</h1><button class="btn o s" id="bLock">Bloquear</button></div>' +
+  app.innerHTML = '<div class="wrap sec"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px;margin:0;margin-right:auto">Área do professor</h1>' + (modoContas() ? '<span style="color:var(--ink2);font-size:14px">' + esc(Dados.user && Dados.user.email || '') + '</span><button class="btn o s" id="bLock">Terminar sessão</button>' : '<button class="btn o s" id="bLock">Bloquear</button>') + '</div>' +
     '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" data-t="' + t[0] + '" class="' + (PROF.tab === t[0] ? 'on' : '') + '" aria-selected="' + (PROF.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="pc"></div></div>';
   $$('.tabs button', app).forEach(function (b) { b.onclick = function () { PROF.tab = b.dataset.t; PROF.edit = null; PROF.quiz = null; render(); }; });
-  $('#bLock').onclick = function () { PROF.ok = false; render(); };
+  $('#bLock').onclick = async function () { if (modoContas()) { await sairConta(); toast('Sessão terminada.'); } PROF.ok = false; render(); };
+  var lembrar = ultimaCopiaHa();
+  if (lembrar !== null && lembrar > 30) { var av = document.createElement('div'); av.className = 'aviso'; av.innerHTML = '<b>Cópia de segurança:</b> ' + (lembrar === Infinity ? 'ainda não fizeste nenhuma.' : 'a última foi há ' + lembrar + ' dias.') + ' Vai a <b>Cópias e dados → Exportar tudo</b> e guarda o ficheiro no teu OneDrive.'; $('.tabs', app).before(av); }
   var pc = $('#pc');
   if (PROF.tab === 'perguntas') PROF.edit ? editorPergunta(pc) : listaPerguntas(pc);
   else if (PROF.tab === 'quizzes') PROF.quiz ? editorQuiz(pc) : listaQuizzes(pc);
@@ -19,6 +23,20 @@ function renderProfessor(app) {
   else vistaDados(pc);
 }
 
+function ultimaCopiaHa() {
+  if (!modoContas() && Dados.modo !== 'nuvem') return null;
+  var u = cfgPriv().ultimaCopia; if (!u) return Infinity;
+  var d = new Date(u.slice(0, 10) + 'T12:00'); return Math.floor((Date.now() - d.getTime()) / 86400000);
+}
+function ecraLogin(app) {
+  var h = '<div class="wrap sec" style="max-width:560px"><h1 style="font-size:34px">Área do professor</h1>';
+  if (Dados.modo === 'cache') h += '<div class="aviso">Não há ligação à base de dados neste momento. Podes projetar e treinar com a última cópia guardada neste computador, mas não podes alterar nada. Verifica a internet e recarrega a página.</div>';
+  else if (Dados.user && !Dados.prof) h += '<div class="aviso">A conta <b>' + esc(Dados.user.email) + '</b> não tem acesso à Área do professor. Pede ao professor responsável para a autorizar, ou entra com outra conta.</div><div class="barra-acoes"><button class="btn o" id="bOutra">Entrar com outra conta</button></div>';
+  else h += '<p style="color:var(--ink2)">Entra com a tua conta Google para criar perguntas, organizar quizzes e ver resultados. Só as contas autorizadas têm acesso.</p><div class="barra-acoes"><button class="btn p" id="bGoogle">Entrar com Google</button></div><p class="teclas">No computador da sala, termina a sessão no fim da aula (botão no topo da Área do professor).</p>';
+  app.innerHTML = h + '</div>';
+  var g = $('#bGoogle'); if (g) g.onclick = async function () { g.disabled = true; g.textContent = 'A entrar…'; await entrarGoogle(); render(); };
+  var o = $('#bOutra'); if (o) o.onclick = async function () { await sairConta(); await entrarGoogle(); render(); };
+}
 function ecraPin(app) {
   var temPin = !!cfg().pin;
   app.innerHTML = '<div class="wrap sec" style="max-width:520px"><h1 style="font-size:34px">Área do professor</h1>' +
@@ -322,7 +340,7 @@ function vistaTurmas(pc) {
   var c = cfg();
   var h = '<div class="editor"><div><h3>Turmas</h3><table class="t"><tbody>' + c.turmas.map(function (t, i) { return '<tr><td><input type="text" data-tn="' + i + '" value="' + esc(t) + '"></td><td style="width:1%"><button class="btn s d" data-trm="' + i + '">Remover</button></td></tr>'; }).join('') + '</tbody></table>' +
     '<div class="barra-acoes"><input type="text" id="nt" placeholder="Nova turma, ex.: 7.º A" style="width:auto;flex:1"><button class="btn r" id="addT">Adicionar</button></div><p class="teclas">Mudar o nome de uma turma não altera os resultados antigos.</p>' +
-    '<h3 style="margin-top:24px">Código de acesso</h3><button class="btn o" id="mudaPin">Mudar o código</button></div>';
+    (modoContas() ? blocoAcesso() : '<h3 style="margin-top:24px">Código de acesso</h3><button class="btn o" id="mudaPin">Mudar o código</button>') + '</div>';
   h += '<div><h3>Unidades e conteúdos</h3><p class="teclas" style="margin-top:0">Organizados segundo as Aprendizagens Essenciais do 8.º ano. Podes acrescentar conteúdos teus.</p>' + curriculo().map(function (u) {
     var extra = c.extra[u.id] || [];
     return '<div class="cartao" style="margin-bottom:12px"><h3>' + esc(u.nome) + '</h3><div class="meta">' + u.conteudos.map(function (x) { var e = extra.indexOf(x) >= 0; return '<span class="etq">' + esc(x) + (e ? ' <button class="btn s d" style="min-height:24px;padding:0 6px" data-crm="' + u.id + '" data-cv="' + esc(x) + '" aria-label="Remover ' + esc(x) + '">✕</button>' : '') + '</span>'; }).join('') + '</div><div class="barra-acoes" style="margin:4px 0 0"><input type="text" data-nc="' + u.id + '" placeholder="Novo conteúdo" style="width:auto;flex:1"><button class="btn s r" data-ac="' + u.id + '">Adicionar</button></div></div>';
@@ -333,12 +351,34 @@ function vistaTurmas(pc) {
   $('#addT').onclick = function () { var v = $('#nt').value.trim(); if (!v) return; if (c.turmas.indexOf(v) >= 0) { toast('Essa turma já existe.'); return; } guardarCfg({ turmas: c.turmas.concat([v]) }); render(); };
   $$('[data-ac]').forEach(function (b) { b.onclick = function () { var u = b.dataset.ac, v = $('[data-nc="' + u + '"]').value.trim(); if (!v) return; var x = copia(c.extra); x[u] = (x[u] || []).concat([v]); guardarCfg({ extra: x }); render(); }; });
   $$('[data-crm]').forEach(function (b) { b.onclick = function () { var u = b.dataset.crm, x = copia(c.extra); x[u] = (x[u] || []).filter(function (v) { return v !== b.dataset.cv; }); guardarCfg({ extra: x }); render(); }; });
-  $('#mudaPin').onclick = function () {
+  if (modoContas()) ligarAcesso();
+  if ($('#mudaPin')) $('#mudaPin').onclick = function () {
     abrirModal('<h2>Mudar o código</h2><form id="mp"><label class="campo"><span>Novo código (4 a 8 algarismos)</span><input type="password" id="np" inputmode="numeric" maxlength="8" autocomplete="off"></label><div class="barra-acoes"><button class="btn p">Guardar</button><button type="button" class="btn o" id="npc">Cancelar</button></div></form>', function (m) {
       $('#npc', m).onclick = fecharModal;
       $('#mp', m).onsubmit = async function (e) { e.preventDefault(); var p = $('#np', m).value.trim(); if (!/^\d{4,8}$/.test(p)) { toast('Usa 4 a 8 algarismos.'); return; } guardarCfg({ pin: await hashPin(p) }); fecharModal(); toast('Código alterado.'); };
     });
   };
+}
+
+function blocoAcesso() {
+  var dono = emailDono(), eu = (Dados.user && Dados.user.email || '').toLowerCase(), souDono = eu === dono;
+  return '<h3 style="margin-top:24px">Quem pode entrar na Área do professor</h3><table class="t"><tbody>' +
+    '<tr><td>' + esc(dono || '(e-mail do responsável ainda não definido)') + '</td><td style="width:1%;white-space:nowrap;color:var(--ink2)">responsável</td></tr>' +
+    Dados.acesso.filter(function (e) { return e !== dono; }).map(function (e) { return '<tr><td>' + esc(e) + '</td><td style="width:1%">' + (souDono ? '<button class="btn s d" data-arm="' + esc(e) + '">Remover</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
+    (souDono ? '<div class="barra-acoes"><input type="text" id="novoAcesso" placeholder="e-mail Google da pessoa" style="width:auto;flex:1" autocomplete="off"><button class="btn r" id="addAcesso">Dar acesso</button></div><p class="teclas">A pessoa entra no site com essa conta Google, em Professor → Entrar com Google.</p>' : '<p class="teclas">Só o responsável pode dar ou tirar acessos.</p>');
+}
+function ligarAcesso() {
+  var add = $('#addAcesso');
+  if (add) add.onclick = async function () {
+    var v = $('#novoAcesso').value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { toast('Escreve um e-mail válido.'); return; }
+    if (Dados.acesso.indexOf(v) >= 0 || v === emailDono()) { toast('Essa pessoa já tem acesso.'); return; }
+    try { await guardarAcesso(Dados.acesso.concat([v])); toast('Acesso dado a ' + v + '.'); render(); } catch (e) { toast('Não foi possível guardar. Só o responsável pode dar acessos.'); }
+  };
+  $$('[data-arm]').forEach(function (b) { b.onclick = async function () {
+    if (!(await confirmar('Tirar o acesso a ' + b.dataset.arm + '?', 'Tirar acesso', true))) return;
+    try { await guardarAcesso(Dados.acesso.filter(function (e) { return e !== b.dataset.arm; })); render(); } catch (e) { toast('Não foi possível guardar.'); }
+  }; });
 }
 
 /* -------------------- CÓPIAS E DADOS -------------------- */
@@ -365,16 +405,17 @@ function importarPacote(j) {
 function vistaDados(pc) {
   var nuvem = Dados.modo === 'nuvem';
   var nP = Object.keys(Dados.col.perguntas).length, nQ = Object.keys(Dados.col.quizzes).length, nR = Object.keys(Dados.col.resultados).length;
-  var h = '<div class="aviso' + (nuvem ? ' ok' : '') + '"><b>' + (nuvem ? 'Os teus dados estão guardados na tua conta Claude.' : 'Os teus dados estão guardados só neste navegador, neste computador.') + '</b> ' +
-    (nuvem ? 'Aparecem em qualquer computador onde abras esta página com a tua conta.' : 'Noutro computador não aparecem automaticamente: usa Exportar aqui e Importar no outro. Se limpares o histórico do navegador, perdem-se, por isso faz cópias de segurança.') + '</div>';
+  var fb = Dados.modo === 'firebase';
+  var h = '<div class="aviso' + (nuvem || fb ? ' ok' : '') + '"><b>' + (fb ? 'Os teus dados estão guardados na nuvem (Firebase).' : nuvem ? 'Os teus dados estão guardados na tua conta Claude.' : 'Os teus dados estão guardados só neste navegador, neste computador.') + '</b> ' +
+    (fb ? 'Aparecem em qualquer computador: basta abrir o site e entrar com a tua conta Google. Mesmo assim, exporta uma cópia uma vez por mês e guarda-a no OneDrive.' : nuvem ? 'Aparecem em qualquer computador onde abras esta página com a tua conta.' : 'Noutro computador não aparecem automaticamente: usa Exportar aqui e Importar no outro. Se limpares o histórico do navegador, perdem-se, por isso faz cópias de segurança.') + '</div>';
   h += '<div class="kpis"><div class="kpi"><b>' + nP + '</b><span>perguntas tuas ou alteradas</span></div><div class="kpi"><b>' + nQ + '</b><span>quizzes teus ou alterados</span></div><div class="kpi"><b>' + nR + '</b><span>resultados</span></div></div>';
   h += '<div class="grelha"><div class="cartao"><h3>Cópia de segurança</h3><p>Guarda tudo (perguntas, quizzes, resultados, turmas) num ficheiro .json.</p><div class="acoes"><button class="btn r" id="exp">Exportar tudo</button></div></div>' +
     '<div class="cartao"><h3>Importar</h3><p>Junta uma cópia exportada. O que já existe com o mesmo nome interno é substituído.</p><div class="acoes"><label class="btn o"><input type="file" id="imp" accept=".json,application/json" hidden>Escolher ficheiro</label><button class="btn o" id="impT">Colar texto</button></div></div>' +
-    '<div class="cartao"><h3>Publicar o banco para todas as salas</h3><p>Exporta só perguntas e quizzes como <b>dados.json</b> e põe esse ficheiro na pasta do site (ao lado do index.html). Todos os computadores passam a vê-los. Explicado na Ajuda.</p><div class="acoes"><button class="btn o" id="pub">Exportar dados.json</button></div></div>' +
-    '<div class="cartao"><h3>Recomeçar</h3><p>Apaga as tuas perguntas, quizzes e resultados ' + (nuvem ? 'da tua conta' : 'deste navegador') + '. As perguntas de demonstração voltam ao original.</p><div class="acoes"><button class="btn d" id="rst">Apagar tudo</button></div></div></div>';
+    (fb ? '' : '<div class="cartao"><h3>Publicar o banco para todas as salas</h3><p>Exporta só perguntas e quizzes como <b>dados.json</b> e põe esse ficheiro na pasta do site (ao lado do index.html). Todos os computadores passam a vê-los. Explicado na Ajuda.</p><div class="acoes"><button class="btn o" id="pub">Exportar dados.json</button></div></div>') +
+    '<div class="cartao"><h3>Recomeçar</h3><p>Apaga as tuas perguntas, quizzes e resultados ' + (fb ? 'da nuvem' : nuvem ? 'da tua conta' : 'deste navegador') + '. As perguntas de demonstração voltam ao original.</p><div class="acoes"><button class="btn d" id="rst">Apagar tudo</button></div></div></div>';
   pc.innerHTML = h;
-  $('#exp').onclick = function () { exportar('geo-arruda-copia-' + hojeISO().slice(0, 10) + '.json', JSON.stringify(pacoteDados(false), null, 1), 'application/json'); };
-  $('#pub').onclick = function () { var o = pacoteDados(true); var t = camadas; void t; exportar('dados.json', JSON.stringify({ app: 'geo-arruda', versao: 1, exportado: o.exportado, perguntas: o.perguntas, quizzes: o.quizzes }, null, 1), 'application/json', 'O nome tem de ser exatamente dados.json.'); };
+  $('#exp').onclick = function () { guardarCfgPriv({ ultimaCopia: hojeISO() }); exportar('geo-arruda-copia-' + hojeISO().slice(0, 10) + '.json', JSON.stringify(pacoteDados(false), null, 1), 'application/json'); };
+  if ($('#pub')) $('#pub').onclick = function () { var o = pacoteDados(true); var t = camadas; void t; exportar('dados.json', JSON.stringify({ app: 'geo-arruda', versao: 1, exportado: o.exportado, perguntas: o.perguntas, quizzes: o.quizzes }, null, 1), 'application/json', 'O nome tem de ser exatamente dados.json.'); };
   var aplicar = function (txt) { try { var n = importarPacote(JSON.parse(txt)); toast(n + ' elementos importados.'); render(); } catch (e) { abrirModal('<h2>Não foi possível importar</h2><p>' + esc(e.message) + '</p><div class="barra-acoes"><button class="btn t" id="ok">Fechar</button></div>', function (c) { $('#ok', c).onclick = fecharModal; }); } };
   $('#imp').onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { aplicar(r.result); }; r.readAsText(f); };
   $('#impT').onclick = function () { abrirModal('<h2>Colar cópia</h2><textarea id="tx" rows="10"></textarea><div class="barra-acoes"><button class="btn r" id="ok">Importar</button><button class="btn o" id="no">Cancelar</button></div>', function (c) { $('#no', c).onclick = fecharModal; $('#ok', c).onclick = function () { var t = $('#tx', c).value; fecharModal(); aplicar(t); }; }); };
@@ -390,7 +431,7 @@ function vistaDados(pc) {
    (conta da escola) ou do Google Drive, partilhada só com pessoas concretas.
    Aqui guarda-se apenas o endereço dessa pasta, para a abrir com um clique.   */
 function vistaDocumentos(pc) {
-  var d = (Dados.col.config.geral || {}).docs || {};
+  var d = cfgPriv().docs || (Dados.col.config.geral || {}).docs || {};
   var ok = /^https:\/\//.test(d.url || '');
   pc.innerHTML = '<div class="editor"><div>' +
     (ok ? '<div class="cartao" style="margin-bottom:18px"><h3>' + esc(d.nome || 'Pasta de documentos') + '</h3><p>Abre numa janela nova. Pede o início de sessão da tua conta, se ainda não estiveres ligado nesse computador.</p><div class="acoes"><a class="btn p" href="' + esc(d.url) + '" target="_blank" rel="noopener">Abrir os documentos</a></div></div>' :
@@ -406,7 +447,7 @@ function vistaDocumentos(pc) {
   $('#dG').onclick = function () {
     var u = $('#dU').value.trim();
     if (u && !/^https:\/\//.test(u)) { toast('O endereço tem de começar por https://'); return; }
-    guardarCfg({ docs: { url: u, nome: $('#dN').value.trim() } }); toast('Guardado.'); render();
+    guardarCfgPriv({ docs: { url: u, nome: $('#dN').value.trim() } }); toast('Guardado.'); render();
   };
-  var a = $('#dA'); if (a) a.onclick = function () { guardarCfg({ docs: {} }); render(); };
+  var a = $('#dA'); if (a) a.onclick = function () { guardarCfgPriv({ docs: {} }); render(); };
 }

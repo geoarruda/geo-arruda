@@ -10,8 +10,16 @@ O site é publicado pelo GitHub Pages a partir do ramo `main` deste repositório
 - Sem dependências nem passo de compilação: HTML, CSS e JavaScript simples, em ficheiros separados.
 - Não mudar ids de perguntas e quizzes já existentes, porque os resultados guardados referem-nos.
 
+## Dados (Firebase)
+- O site no GitHub Pages guarda os dados no Firestore do projeto Firebase `geo-arruda` (plano gratuito Spark, sem cartão).
+- `js/config.js` tem a configuração Firebase e o e-mail do responsável (`dono`). `firestore.rules` tem as regras de segurança; quando mudarem, o Nuno tem de as colar em Firebase → Firestore → Regras → Publicar.
+- Coleções: `perguntas`, `quizzes` (leitura pública), `resultados` (só professores), `config/geral` (pública), `config/privado` e `config/acesso` (lista de e-mails autorizados, só o dono altera).
+- O SDK Firebase (compat 13.5.1) está copiado em `js/firebase/` e é carregado só fora do Claude. Não editar.
+- Sem ligação, o site usa a última cópia guardada no navegador (modo "cache") e os resultados ficam pendentes até o professor entrar.
+
 ## Estrutura
 - `index.html`: estrutura e estilos.
+- `js/config.js`: configuração Firebase e e-mail do responsável.
 - `js/banco.js`: currículo (AE do 8.º ano) e perguntas e quizzes de demonstração.
 - `js/mapa.js`: mapa-mundo gerado (Natural Earth 110m, projeção Natural Earth 1, 1000×520). Não editar à mão.
 - `js/nucleo.js`: utilidades e armazenamento (camadas: banco base → dados.json → dados do professor).

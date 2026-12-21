@@ -237,7 +237,7 @@ function desenharFim(c) {
     var erradas = S.perguntas.filter(function (q, i) { return S.prem[i] === false; });
     if (erradas.length) h += '<div class="expl"><b>Para rever:</b><ul style="margin:6px 0 0">' + erradas.map(function (q) { return '<li>' + esc(q.enunciado) + '</li>'; }).join('') + '</ul></div>';
   }
-  if (S.modo === 'projetar') h += '<p class="teclas">' + (S.prem.some(function (x) { return x != null; }) ? 'Resultados guardados na Área do professor.' : 'Não foram marcados pontos, por isso nada foi guardado.') + '</p>';
+  if (S.modo === 'projetar') h += '<p class="teclas">' + (!S.prem.some(function (x) { return x != null; }) ? 'Não foram marcados pontos, por isso nada foi guardado.' : (modoContas() && !Dados.prof) ? 'Resultados guardados neste computador. Vão para a nuvem quando entrares na Área do professor.' : 'Resultados guardados na Área do professor.') + '</p>';
   c.innerHTML = h + '</div>';
 }
 

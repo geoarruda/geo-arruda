@@ -1,0 +1,28 @@
+rules_version = '2';
+// Regras de segurança da base de dados Geo Arruda (Firestore).
+// Copiar este texto para: Firebase → Firestore Database → Regras → Publicar.
+// DONO = e-mail do professor responsável (igual ao de js/config.js).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function dono() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == 'EMAIL_DO_DONO';
+    }
+    function prof() {
+      return dono() || (request.auth != null && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/config/acesso)
+        && request.auth.token.email.lower() in get(/databases/$(database)/documents/config/acesso).data.emails);
+    }
+    // Perguntas e quizzes: todos podem ler (treino e projeção); só professores alteram.
+    match /perguntas/{id} { allow read: if true; allow write: if prof(); }
+    match /quizzes/{id}   { allow read: if true; allow write: if prof(); }
+    // Resultados: só professores.
+    match /resultados/{id} { allow read, write: if prof(); }
+    // Configuração: "geral" (turmas, conteúdos) é pública para leitura;
+    // "acesso" (quem entra) só o dono altera; o resto só professores.
+    match /config/{doc} {
+      allow read: if doc == 'geral' || prof();
+      allow write: if doc == 'acesso' ? dono() : prof();
+    }
+  }
+}

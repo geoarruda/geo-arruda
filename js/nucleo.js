@@ -54,44 +54,113 @@ async function hashPin(pin) {
 }
 
 /* ---------------------------------------------------------------------
-   ARMAZENAMENTO
-   - "nuvem": quando o site abre dentro do Claude, os dados ficam na conta
-     do professor e sincronizam entre computadores.
-   - "local": noutro alojamento (GitHub Pages, Netlify…), os dados ficam
-     neste navegador. Use Exportar/Importar para os levar a outro PC.
-   - Opcional: um ficheiro dados.json ao lado do index.html é carregado
-     como base em todos os computadores.
+   ARMAZENAMENTO — três modos:
+   - "firebase": site no GitHub Pages. Os dados ficam na nuvem (Firestore).
+     Perguntas, quizzes e turmas são públicos para leitura (treino e
+     projeção sem conta). Alterar dados e ver resultados exige entrar com
+     uma conta Google autorizada.
+   - "nuvem": o site aberto dentro do Claude (artefacto). Dados na conta Claude.
+   - "local": sem Firebase configurado. Dados só neste navegador.
+   Em "firebase", se a ligação falhar, usa-se a última cópia guardada neste
+   computador ("cache"), só para leitura, para a aula não parar.
    --------------------------------------------------------------------- */
 var COLS = ['perguntas', 'quizzes', 'resultados', 'config'];
-var CHAVE_LOCAL = 'geoarruda.v1';
-var Dados = { modo: 'local', db: null, col: { perguntas: {}, quizzes: {}, resultados: {}, config: {} }, site: { perguntas: {}, quizzes: {} } };
+var CHAVE_LOCAL = 'geoarruda.v1', CHAVE_CACHE = 'geoarruda.cache', CHAVE_PEND = 'geoarruda.pendentes';
+var Dados = { modo: 'local', db: null, fb: null, user: null, prof: false, acesso: [], col: { perguntas: {}, quizzes: {}, resultados: {}, config: {} }, site: { perguntas: {}, quizzes: {} } };
+
+function lsGet(k) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+function carregarScript(src) { return new Promise(function (ok, falha) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { falha(new Error('script ' + src)); }; document.head.appendChild(s); }); }
+function emailDono() { return ((window.GEO_CONFIG || {}).dono || '').trim().toLowerCase(); }
 
 async function iniciarDados() {
+  if (window.claude && typeof window.claude.use === 'function') { if (await iniciarArtefacto()) return; carregarLocal(); return; }
+  if (window.GEO_CONFIG && window.GEO_CONFIG.firebase && window.GEO_CONFIG.firebase.projectId) { await iniciarFirebase(); return; }
   try {
-    if (/^https?:/.test(location.protocol) && !window.claude) {
+    if (/^https?:/.test(location.protocol)) {
       var r = await comPrazo(fetch('dados.json', { cache: 'no-store' }), 4000);
       if (r.ok) { var j = await r.json(); (j.perguntas || []).forEach(function (p) { Dados.site.perguntas[p.id] = p; }); (j.quizzes || []).forEach(function (q) { Dados.site.quizzes[q.id] = q; }); }
     }
   } catch (e) { /* sem ficheiro de base: normal */ }
-
-  if (window.claude && typeof window.claude.use === 'function') {
-    var db = null;
-    try { db = await Promise.race([window.claude.use('db'), espera(9000).then(function () { return null; })]); } catch (e) { db = null; }
-    if (db) {
-      try {
-        var tmp = {};
-        for (var i = 0; i < COLS.length; i++) {
-          var c = COLS[i]; tmp[c] = {};
-          var snap = await comPrazo(db.collection(c).get(), 10000);
-          snap.docs.forEach(function (d) { var v = Object.assign({}, d.data()); v.id = v.id || d.id; tmp[c][v.id] = v; });
-        }
-        Dados.col = tmp; Dados.db = db; Dados.modo = 'nuvem';
-        return;
-      } catch (e) { console.warn('db indisponível', e); }
-    }
-  }
   carregarLocal();
 }
+
+async function iniciarArtefacto() {
+  var db = null;
+  try { db = await Promise.race([window.claude.use('db'), espera(9000).then(function () { return null; })]); } catch (e) { db = null; }
+  if (!db) return false;
+  try {
+    var tmp = {};
+    for (var i = 0; i < COLS.length; i++) {
+      var c = COLS[i]; tmp[c] = {};
+      var snap = await comPrazo(db.collection(c).get(), 10000);
+      snap.docs.forEach(function (d) { var v = Object.assign({}, d.data()); v.id = v.id || d.id; tmp[c][v.id] = v; });
+    }
+    Dados.col = tmp; Dados.db = db; Dados.modo = 'nuvem';
+    return true;
+  } catch (e) { console.warn('db indisponível', e); return false; }
+}
+
+async function iniciarFirebase() {
+  try {
+    if (!window.firebase) {
+      await carregarScript('js/firebase/firebase-app-compat.js');
+      await Promise.all([carregarScript('js/firebase/firebase-auth-compat.js'), carregarScript('js/firebase/firebase-firestore-compat.js')]);
+    }
+    if (!firebase.apps.length) firebase.initializeApp(window.GEO_CONFIG.firebase);
+    var fs = firebase.firestore(), auth = firebase.auth();
+    Dados.fb = { fs: fs, auth: auth };
+    var publicos = ['perguntas', 'quizzes'];
+    for (var i = 0; i < publicos.length; i++) {
+      var c = publicos[i], snap = await comPrazo(fs.collection(c).get(), 15000);
+      Dados.col[c] = {}; snap.docs.forEach(function (d) { var v = Object.assign({}, d.data()); v.id = v.id || d.id; Dados.col[c][v.id] = v; });
+    }
+    var g = await comPrazo(fs.doc('config/geral').get(), 10000);
+    Dados.col.config = {}; if (g.exists) Dados.col.config.geral = Object.assign({ id: 'geral' }, g.data());
+    Dados.modo = 'firebase';
+    guardarCache();
+    var u = await comPrazo(new Promise(function (res) { var stop = auth.onAuthStateChanged(function (x) { stop(); res(x); }); }), 8000).catch(function () { return null; });
+    if (u) await entrouProf(u);
+    auth.onAuthStateChanged(function (x) { if (!x && Dados.user) { Dados.user = null; Dados.prof = false; Dados.col.resultados = {}; if (window.render) render(); } });
+  } catch (e) {
+    console.warn('Firebase indisponível', e);
+    var c2 = lsGet(CHAVE_CACHE);
+    if (c2) { Dados.col.perguntas = c2.perguntas || {}; Dados.col.quizzes = c2.quizzes || {}; Dados.col.config = c2.config || {}; }
+    Dados.modo = 'cache';
+  }
+}
+function guardarCache() { lsSet(CHAVE_CACHE, { quando: hojeISO(), perguntas: Dados.col.perguntas, quizzes: Dados.col.quizzes, config: { geral: Dados.col.config.geral } }); }
+
+/* Depois de entrar com Google: confirma se a conta tem acesso e carrega o que é privado */
+async function entrouProf(u) {
+  Dados.user = u; Dados.prof = false;
+  var fs = Dados.fb.fs;
+  try {
+    var a = await comPrazo(fs.doc('config/acesso').get(), 10000);
+    Dados.acesso = a.exists ? (a.data().emails || []) : [];
+    var r = await comPrazo(fs.collection('resultados').get(), 15000);
+    Dados.col.resultados = {}; r.docs.forEach(function (d) { var v = Object.assign({}, d.data()); v.id = v.id || d.id; Dados.col.resultados[v.id] = v; });
+    var p = await comPrazo(fs.doc('config/privado').get(), 10000);
+    if (p.exists) Dados.col.config.privado = Object.assign({ id: 'privado' }, p.data());
+    Dados.prof = true;
+    var pend = lsGet(CHAVE_PEND) || [];
+    if (pend.length) { pend.forEach(function (x) { guardar('resultados', x); }); lsSet(CHAVE_PEND, []); toast(pend.length + ' resultado(s) guardado(s) neste computador foram enviados para a nuvem.'); }
+  } catch (e) { console.warn('sem acesso', e); Dados.prof = false; }
+}
+async function entrarGoogle() {
+  try {
+    var prov = new firebase.auth.GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
+    var res = await Dados.fb.auth.signInWithPopup(prov);
+    await entrouProf(res.user);
+  } catch (e) {
+    console.warn(e);
+    if (e && e.code === 'auth/popup-closed-by-user') return;
+    toast(e && e.code === 'auth/unauthorized-domain' ? 'Este endereço ainda não está autorizado no Firebase.' : 'Não foi possível entrar. Tenta outra vez.');
+  }
+}
+async function sairConta() { try { await Dados.fb.auth.signOut(); } catch (e) {} Dados.user = null; Dados.prof = false; Dados.col.resultados = {}; delete Dados.col.config.privado; }
+function podeEscrever() { return Dados.modo === 'local' || Dados.modo === 'nuvem' || (Dados.modo === 'firebase' && Dados.prof); }
+
 function carregarLocal() {
   Dados.modo = 'local';
   try { var s = localStorage.getItem(CHAVE_LOCAL); if (s) { var j = JSON.parse(s); COLS.forEach(function (c) { Dados.col[c] = j[c] || {}; }); } }
@@ -103,15 +172,38 @@ function gravarLocal() {
 }
 function guardar(col, obj) {
   obj = copia(obj);
+  if (Dados.modo === 'firebase' || Dados.modo === 'cache') {
+    if (!(Dados.modo === 'firebase' && Dados.prof)) {
+      if (col === 'resultados') { var pend = lsGet(CHAVE_PEND) || []; pend = pend.filter(function (x) { return x.id !== obj.id; }); pend.push(obj); lsSet(CHAVE_PEND, pend); return 'pendente'; }
+      toast('Para alterar dados, entra na Área do professor.'); return false;
+    }
+    Dados.col[col][obj.id] = obj;
+    Dados.fb.fs.collection(col).doc(obj.id).set(obj).then(function () { if (col !== 'resultados') guardarCache(); }).catch(function (e) { console.error(e); toast('Erro ao guardar na nuvem. Verifica a internet e tenta de novo.'); });
+    return true;
+  }
   Dados.col[col][obj.id] = obj;
   if (Dados.modo === 'nuvem') {
     Dados.db.doc(col + '/' + obj.id).set(obj).catch(function (e) { console.error(e); toast('Erro ao guardar na nuvem. Tenta de novo.'); });
   } else gravarLocal();
+  return true;
 }
 function apagarDoc(col, id) {
+  if (Dados.modo === 'firebase' || Dados.modo === 'cache') {
+    if (!(Dados.modo === 'firebase' && Dados.prof)) { toast('Para apagar, entra na Área do professor.'); return; }
+    delete Dados.col[col][id];
+    Dados.fb.fs.collection(col).doc(id).delete().then(function () { if (col !== 'resultados') guardarCache(); }).catch(function (e) { console.error(e); toast('Erro ao apagar na nuvem.'); });
+    return;
+  }
   delete Dados.col[col][id];
   if (Dados.modo === 'nuvem') Dados.db.doc(col + '/' + id).delete().catch(function (e) { console.error(e); toast('Erro ao apagar na nuvem.'); });
   else gravarLocal();
+}
+function cfgPriv() { return Dados.col.config.privado || {}; }
+function guardarCfgPriv(mud) { var c = Object.assign({ id: 'privado' }, Dados.col.config.privado || {}, mud); guardar('config', c); }
+async function guardarAcesso(emails) {
+  emails = emails.map(function (e) { return e.trim().toLowerCase(); }).filter(Boolean);
+  await Dados.fb.fs.doc('config/acesso').set({ emails: emails });
+  Dados.acesso = emails;
 }
 
 /* ---------- Acesso combinado: base do site + alterações do professor ---------- */
