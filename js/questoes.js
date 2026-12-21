@@ -118,7 +118,7 @@ function criarMapa(el, o) {
   var arr = null;
   svg.addEventListener('pointerdown', function (e) { arr = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y, mov: false }; svg.setPointerCapture(e.pointerId); });
   svg.addEventListener('pointermove', function (e) {
-    if (!arr) { if (o.mostrarNomes) { var t = e.target.closest && e.target.closest('[data-c]'); nome.textContent = t ? nomePais(t.dataset.c, o.base) : ''; } return; }
+    if (!arr) { if (o.mostrarNomes) { var t = e.target.closest && e.target.closest('[data-c]'); nome.textContent = t ? (o.rotulo ? o.rotulo(t.dataset.c) : nomePais(t.dataset.c, o.base)) : (o.semAlvo ? o.semAlvo() : ''); } return; }
     var dx = e.clientX - arr.x, dy = e.clientY - arr.y;
     if (Math.abs(dx) + Math.abs(dy) > 6) arr.mov = true;
     if (arr.mov && vb.w < W) { var k = 1 / escala(); vb.x = arr.vx - dx * k; vb.y = arr.vy - dy * k; limitar(); aplicar(); }
