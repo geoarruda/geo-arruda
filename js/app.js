@@ -1,5 +1,5 @@
 /* =====================================================================
-   APP: navegação e páginas públicas (Atividades, Praticar, Ajuda)
+   APP: navegação e páginas públicas (Início, Quizzes, Ajuda)
    ===================================================================== */
 var HOME = { turma: '', ano: 0, u: '' };
 var TREINO = { u: '', c: '', d: '', n: 10, tempo: false };
@@ -22,12 +22,17 @@ var ILUSTRACAO = '<svg viewBox="0 0 600 330" role="img" aria-label="Ponte 25 de 
 
 function render() {
   var r = (location.hash || '#inicio').slice(1) || 'inicio';
-  if (['inicio', 'praticar', 'mapas', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
-  $$('.top nav a').forEach(function (a) { a.classList.toggle('on', a.dataset.r === r); if (a.dataset.r === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (r === 'praticar' || r === 'atividades') r = 'quizzes';
+  if (['inicio', 'quizzes', 'mapas', 'imprimir', 'lugares', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
+  var rn = r === 'imprimir' ? 'mapas' : r;
+  $$('.top nav a').forEach(function (a) { a.classList.toggle('on', a.dataset.r === rn); if (a.dataset.r === rn) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   var app = $('#app');
+  if (r !== 'imprimir') IMP.sel = '';
   if (r === 'inicio') renderInicio(app);
-  else if (r === 'praticar') renderPraticar(app);
+  else if (r === 'quizzes') renderQuizzes(app);
   else if (r === 'mapas') renderMapas(app);
+  else if (r === 'imprimir') renderImprimir(app);
+  else if (r === 'lugares') renderLugares(app);
   else if (r === 'professor') renderProfessor(app);
   else renderAjuda(app);
   $('#modoDados').textContent = { nuvem: 'Dados guardados na conta do professor', firebase: 'Dados guardados na nuvem', cache: 'Sem ligação: a usar a última cópia deste computador', local: 'Dados guardados neste navegador' }[Dados.modo];
@@ -37,48 +42,52 @@ function render() {
 function quizzesVisiveis(turma, u, ano) {
   return todosQuizzes().filter(function (q) { return perguntasDoQuiz(q).length && (!turma || (q.turmas || []).indexOf(turma) >= 0) && (!u || unidadesDoQuiz(q).indexOf(u) >= 0) && (!ano || anosDoQuiz(q).indexOf(ano) >= 0); });
 }
-function cartaoQuiz(q, soTreino) {
+function cartaoQuiz(q) {
   var ps = perguntasDoQuiz(q), tipos = tiposDoQuiz(q);
   return '<article class="cartao"><span class="unid">' + anosDoQuiz(q).map(function (x) { return x + '.º ano'; }).join(', ') + ' · ' + unidadesDoQuiz(q).map(nomeUnidade).join(' · ') + '</span><h3>' + esc(q.titulo) + '</h3><p>' + esc(q.descricao || '') + '</p>' +
     '<div class="meta"><span class="etq">' + ps.length + ' perguntas</span>' + tipos.map(function (t) { return '<span class="etq">' + TIPOS[t].n + '</span>'; }).join('') + '</div>' +
-    '<div class="acoes">' + (soTreino ? '' : '<button class="btn p" data-proj="' + q.id + '">Projetar</button>') + '<button class="btn ' + (soTreino ? 'r' : 'o') + '" data-treino="' + q.id + '">Treinar</button></div></article>';
+    '<div class="acoes"><button class="btn p" data-proj="' + q.id + '">Projetar</button><button class="btn o" data-treino="' + q.id + '" title="Fazer o quiz sozinho, com correção imediata">Experimentar</button></div></article>';
 }
 function ligarCartoes(el) {
   $$('[data-proj]', el).forEach(function (b) { b.onclick = function () { prepararSessao(b.dataset.proj); }; });
   $$('[data-treino]', el).forEach(function (b) { b.onclick = function () { var q = getQuiz(b.dataset.treino); iniciarTreino(q, perguntasDoQuiz(q), false); }; });
 }
 
+var ATALHOS = [
+  ['#quizzes', '🎯', 'Quizzes', 'Projetar na aula ou experimentar sozinho antes.'],
+  ['#mapas', '🌍', 'Mapas', 'Continentes, natalidade, IDH e outros mapas do mundo, por cores.'],
+  ['#lugares', '📷', 'Lugares', 'Fotos de sítios reais, com ligação ao Google Maps em satélite.'],
+  ['#imprimir', '🖨️', 'Mapas para imprimir', 'Mapas A4 mudos ou com nomes: mundo, continentes, Portugal, Lisboa.'],
+  ['#professor', '📁', 'Área do professor', 'Perguntas, resultados das turmas e documentos.']
+];
 function renderInicio(app) {
-  var turmas = cfg().turmas, lista = quizzesVisiveis(HOME.turma, HOME.u, HOME.ano);
   app.innerHTML =
-    '<section class="hero"><div class="wrap"><div><h1>Geografia · 3.º ciclo<br>AE Francisco de Arruda</h1><p>Pensar, localizar, compreender.</p>' +
-    '<div class="acoes"><a class="btn p" href="#atividades" id="irLista">Escolher atividade</a><a class="btn o" href="#praticar">Treino individual</a></div></div><div class="ilus">' + ILUSTRACAO + '</div></div></section>' +
-    '<section class="sec" id="atividades"><div class="wrap"><h2>Atividades</h2><div class="filtros"><button class="chip' + (!HOME.turma ? ' on' : '') + '" data-ht="">Todas as turmas</button>' + turmas.map(function (t) { return '<button class="chip' + (HOME.turma === t ? ' on' : '') + '" data-ht="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') +
-    '</div><div class="filtros" style="margin-top:-8px"><button class="chip' + (!HOME.ano ? ' on' : '') + '" data-ha="0">Todos os anos</button>' + ANOS.map(function (n) { return '<button class="chip' + (HOME.ano === n ? ' on' : '') + '" data-ha="' + n + '">' + n + '.º ano</button>'; }).join('') +
-    (HOME.ano ? '<span style="width:12px"></span><button class="chip' + (!HOME.u ? ' on' : '') + '" data-hu="">Todos os temas</button>' + window.CURRICULO.filter(function (u) { return u.ano === HOME.ano; }).map(function (u) { return '<button class="chip' + (HOME.u === u.id ? ' on' : '') + '" data-hu="' + u.id + '">' + esc(u.nome) + '</button>'; }).join('') : '') + '</div>' +
-    (lista.length ? '<div class="grelha">' + lista.map(function (q) { return cartaoQuiz(q, false); }).join('') + '</div>' : '<div class="vazio">' + (HOME.ano ? 'Ainda não há atividades para o ' + HOME.ano + '.º ano com estes filtros. Podes criá-las na Área do professor, ou pedir-me para as preparar.' : 'Não há atividades com estes filtros. Cria uma na Área do professor.') + '</div>') + '</div></section>' +
-    '<section class="faixa"><div class="wrap">' +
-    [['Escolhe e projeta', 'Liga o computador ao projetor, escolhe um quiz e carrega em Projetar.'], ['Equipas ou turma toda', 'Até 6 equipas, todas a responder ou por turnos. Sem contas nem nomes de alunos.'], ['Tu controlas o ritmo', 'Seta → avança, R mostra a resposta, T liga o cronómetro, F põe em ecrã inteiro.'], ['Resultados guardados', 'Na Área do professor vês o que correu bem e os conteúdos com mais dificuldades.']].map(function (x) { return '<div><h3>' + x[0] + '</h3><p>' + x[1] + '</p></div>'; }).join('') +
-    '</div></section>';
-  $('#irLista').onclick = function (e) { e.preventDefault(); $('#atividades').scrollIntoView({ behavior: 'smooth' }); };
-  $$('[data-ht]').forEach(function (b) { b.onclick = function () { HOME.turma = b.dataset.ht; renderInicio(app); $('#atividades').scrollIntoView(); }; });
-  $$('[data-hu]').forEach(function (b) { b.onclick = function () { HOME.u = b.dataset.hu; renderInicio(app); $('#atividades').scrollIntoView(); }; });
-  $$('[data-ha]').forEach(function (b) { b.onclick = function () { HOME.ano = +b.dataset.ha; HOME.u = ''; renderInicio(app); $('#atividades').scrollIntoView(); }; });
-  ligarCartoes(app);
+    '<section class="hero"><div class="wrap"><div><h1>Geografia · 3.º ciclo<br>AE Francisco de Arruda</h1><p>Pensar, localizar, compreender.</p></div><div class="ilus">' + ILUSTRACAO + '</div></div></section>' +
+    '<section class="sec"><div class="wrap"><div class="atalhos">' + ATALHOS.map(function (a) {
+      return '<a class="atalho" href="' + a[0] + '"><span class="ic" aria-hidden="true">' + a[1] + '</span><span><h3>' + a[2] + '</h3><p>' + a[3] + '</p></span></a>';
+    }).join('') + '</div></div></section>';
 }
 
-function renderPraticar(app) {
-  var t = TREINO;
-  app.innerHTML = '<div class="wrap sec"><h1 style="font-size:clamp(30px,4vw,44px)">Treino individual</h1><p style="color:var(--ink2);max-width:640px;margin-top:0">Para treinar sozinho, no computador, tablet ou telemóvel. A correção é imediata. Não precisas de conta e nada fica registado.</p>' +
-    '<div class="cartao" style="margin:18px 0 28px"><h3>Treino à medida</h3><div class="linha2" style="align-items:end">' +
+function renderQuizzes(app) {
+  var turmas = cfg().turmas, lista = quizzesVisiveis(HOME.turma, HOME.u, HOME.ano), t = TREINO;
+  app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Quizzes</h1></div>' +
+    '<p class="imp-intro"><b>Projetar</b> abre o quiz para a turma, com equipas. <b>Experimentar</b> deixa-te fazê-lo sozinho, com correção imediata, para preparar a aula.</p>' +
+    '<div class="filtros"><button class="chip' + (!HOME.turma ? ' on' : '') + '" data-ht="">Todas as turmas</button>' + turmas.map(function (x) { return '<button class="chip' + (HOME.turma === x ? ' on' : '') + '" data-ht="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') +
+    '</div><div class="filtros" style="margin-top:-8px"><button class="chip' + (!HOME.ano ? ' on' : '') + '" data-ha="0">Todos os anos</button>' + ANOS.map(function (n) { return '<button class="chip' + (HOME.ano === n ? ' on' : '') + '" data-ha="' + n + '">' + n + '.º ano</button>'; }).join('') +
+    (HOME.ano ? '<span style="width:12px"></span><button class="chip' + (!HOME.u ? ' on' : '') + '" data-hu="">Todos os temas</button>' + window.CURRICULO.filter(function (u) { return u.ano === HOME.ano; }).map(function (u) { return '<button class="chip' + (HOME.u === u.id ? ' on' : '') + '" data-hu="' + u.id + '">' + esc(u.nome) + '</button>'; }).join('') : '') + '</div>' +
+    '<details class="cartao treino-box"' + (t.aberto ? ' open' : '') + ' id="tBox"><summary>Experimentar perguntas soltas, por tema e dificuldade</summary><div class="linha2" style="align-items:end">' +
     '<label class="campo"><span>Tema</span><select id="tU">' + opcoesUnidades(t.u, true) + '</select></label>' +
     '<label class="campo"><span>Conteúdo</span><select id="tC">' + opcoesConteudos(t.u, t.c, true) + '</select></label>' +
     '<label class="campo"><span>Dificuldade</span><select id="tD"><option value="">Qualquer</option>' + [1, 2, 3].map(function (d) { return '<option value="' + d + '"' + (t.d === String(d) ? ' selected' : '') + '>' + DIF[d] + '</option>'; }).join('') + '</select></label>' +
     '<label class="campo"><span>Perguntas</span><select id="tN">' + [5, 10, 15, 20].map(function (n) { return '<option' + (t.n === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label></div>' +
-    '<label style="margin-bottom:12px;display:block"><input type="checkbox" id="tT"' + (t.tempo ? ' checked' : '') + '> Contra o relógio (20 segundos por pergunta)</label><div class="acoes"><button class="btn p" id="tGo">Começar treino</button><span id="tInfo" style="color:var(--ink2);align-self:center"></span></div></div>' +
-    '<h2>Ou escolhe um quiz</h2><div class="grelha">' + quizzesVisiveis('', '', 0).map(function (q) { return cartaoQuiz(q, true); }).join('') + '</div></div>';
+    '<label style="margin-bottom:12px;display:block"><input type="checkbox" id="tT"' + (t.tempo ? ' checked' : '') + '> Contra o relógio (20 segundos por pergunta)</label><div class="acoes"><button class="btn p" id="tGo">Começar</button><span id="tInfo" style="color:var(--ink2);align-self:center"></span></div></details>' +
+    (lista.length ? '<div class="grelha">' + lista.map(function (q) { return cartaoQuiz(q); }).join('') + '</div>' : '<div class="vazio">' + (HOME.ano ? 'Ainda não há quizzes para o ' + HOME.ano + '.º ano com estes filtros. Podes criá-los na Área do professor, ou pedir-me para os preparar.' : 'Não há quizzes com estes filtros. Cria um na Área do professor.') + '</div>') + '</div>';
+  $$('[data-ht]', app).forEach(function (b) { b.onclick = function () { HOME.turma = b.dataset.ht; renderQuizzes(app); }; });
+  $$('[data-hu]', app).forEach(function (b) { b.onclick = function () { HOME.u = b.dataset.hu; renderQuizzes(app); }; });
+  $$('[data-ha]', app).forEach(function (b) { b.onclick = function () { HOME.ano = +b.dataset.ha; HOME.u = ''; renderQuizzes(app); }; });
   var info = function () { var n = filtrarPerguntas({ u: t.u, c: t.c, d: t.d, t: '', x: '' }).length; $('#tInfo').textContent = n + ' perguntas disponíveis'; };
-  $('#tU').onchange = function () { t.u = this.value; t.c = ''; renderPraticar(app); };
+  $('#tBox').ontoggle = function () { t.aberto = this.open; };
+  $('#tU').onchange = function () { t.u = this.value; t.c = ''; t.aberto = true; renderQuizzes(app); };
   $('#tC').onchange = function () { t.c = this.value; info(); };
   $('#tD').onchange = function () { t.d = this.value; info(); };
   $('#tN').onchange = function () { t.n = +this.value; };
@@ -94,11 +103,12 @@ function renderPraticar(app) {
 function renderAjuda(app) {
   var sec = function (t, c) { return '<section style="margin-bottom:28px"><h2 style="font-size:24px">' + t + '</h2>' + c + '</section>'; };
   app.innerHTML = '<div class="wrap sec" style="max-width:860px"><h1 style="font-size:clamp(30px,4vw,44px)">Ajuda</h1>' +
-    sec('Usar na aula', '<ol><li>Liga o computador ao projetor e abre o endereço do site no navegador (Chrome ou Edge).</li><li>Em <b>Atividades</b>, filtra pela turma e carrega em <b>Projetar</b> no quiz que queres.</li><li>Escolhe a turma, se jogam em <b>equipas</b> (2 a 6) ou a <b>turma toda</b>, e o tempo por pergunta.</li><li>Lê a pergunta. Quando quiseres, carrega em <b>Mostrar resposta</b>: aparece a resposta certa e a explicação.</li><li>Marca as equipas que acertaram (ou se a turma acertou) e passa à seguinte. No fim aparece a classificação.</li></ol>' +
+    sec('Usar na aula', '<ol><li>Liga o computador ao projetor e abre o endereço do site no navegador (Chrome ou Edge).</li><li>Em <b>Quizzes</b>, filtra pela turma e carrega em <b>Projetar</b> no quiz que queres.</li><li>Escolhe a turma, se jogam em <b>equipas</b> (2 a 6) ou a <b>turma toda</b>, e o tempo por pergunta.</li><li>Lê a pergunta. Quando quiseres, carrega em <b>Mostrar resposta</b>: aparece a resposta certa e a explicação.</li><li>Marca as equipas que acertaram (ou se a turma acertou) e passa à seguinte. No fim aparece a classificação.</li></ol>' +
       '<p>Se um aluno disser a resposta, podes clicar nela antes de a revelar: fica marcada e o site sugere logo se a turma acertou.</p>' +
       '<table class="t"><tbody><tr><td><kbd>→</kbd> ou <kbd>Espaço</kbd></td><td>Mostra a resposta; se já estiver à vista, passa à seguinte</td></tr><tr><td><kbd>←</kbd></td><td>Volta à pergunta anterior</td></tr><tr><td><kbd>R</kbd></td><td>Mostra a resposta (nos turnos, se a equipa ainda não respondeu, conta como ninguém acertou)</td></tr><tr><td><kbd>L</kbd></td><td>Lê a pergunta em voz alta (outra vez para parar). Também há o botão 🔊 Ouvir</td></tr><tr><td><kbd>T</kbd></td><td>Inicia ou pausa o cronómetro</td></tr><tr><td><kbd>F</kbd></td><td>Ecrã inteiro</td></tr><tr><td><kbd>Esc</kbd></td><td>Sair da atividade</td></tr></tbody></table>' +
       '<p>Funciona bem com um comando de apresentações sem fios (as setas avançam e recuam).</p>') +
     sec('Tipos de atividade', '<ul><li><b>Escolha múltipla</b> e <b>Verdadeiro ou falso</b>.</li><li><b>Resposta rápida</b>: a pergunta aparece, os alunos respondem no caderno ou no quadro branco, tu mostras a resposta e marcas quem acertou.</li><li><b>Mapa</b>: clicar num país ou no sítio de uma cidade, no mapa-mundo, no mapa de Portugal (distritos) ou no mapa da Área Metropolitana de Lisboa (concelhos). Usa + e − para aproximar.</li><li><b>Imagens</b>: as perguntas de escolha múltipla, verdadeiro ou falso, resposta rápida e caça ao erro podem ter uma ilustração do site ou uma fotografia tua.</li><li><b>Gráfico ou tabela</b>: ler barras, linhas, pirâmides etárias ou tabelas e responder.</li><li><b>Caça ao erro</b>: encontrar a palavra errada na frase e escolher a correção.</li><li><b>Desafio relâmpago</b>: qualquer quiz com 10 ou 20 segundos e resposta automática no fim do tempo.</li></ul>') +
+    sec('Mapas, Lugares e mapas para imprimir', '<ul><li><b>Mapas</b>: o mapa-mundo por cores (continentes, natalidade, IDH…). Clica num país para ver o valor. Podes comparar dois mapas e esconder os nomes.</li><li><b>Lugares</b>: fotos de sítios reais. Clica na foto para a projetar em ecrã inteiro e usa as setas para passar à seguinte. “Ver no mapa” abre o Google Maps em satélite.</li><li><b>Mapas para imprimir</b> (dentro de Mapas): escolhe o mapa, “Mudo” ou “Com nomes”, e carrega em Imprimir.</li></ul>') +
     sec('Área do professor', '<p>' + (modoContas() ? 'Protegida por início de sessão com Google: só entram as contas autorizadas (tu e quem tu autorizares, como a coordenadora).' : 'Protegida por um código teu (é uma fechadura simples, para os alunos não entrarem quando o ecrã está projetado; não é uma palavra-passe de segurança).') + ' Lá podes:</p><ul><li>criar, editar, duplicar e apagar perguntas, com pré-visualização;</li><li>montar quizzes à mão ou gerá-los por tema, conteúdo e dificuldade;</li><li>escolher para que turmas é cada quiz;</li><li>ver resultados por turma, os conteúdos com mais dificuldades e exportar para Excel;</li><li>acrescentar turmas e conteúdos e fazer cópias de segurança.</li></ul>') +
     sec('Onde ficam os dados', '<p>' + (modoContas() ? 'Tudo o que crias fica guardado na nuvem (Firebase) e aparece em qualquer computador. Para alterar dados ou ver resultados, entra na Área do professor com a tua conta Google. Para projetar ou treinar não é preciso entrar. Se projetares sem sessão iniciada, os resultados ficam neste computador e são enviados quando entrares.' : Dados.modo === 'nuvem' ? 'Neste momento estás a usar a versão dentro do Claude: tudo o que crias fica guardado na tua conta e aparece em qualquer computador onde entres.' : 'Nesta versão, tudo o que crias fica guardado <b>neste navegador</b>. Para levar para outro computador: Área do professor → Cópias e dados → Exportar tudo, e no outro computador, Importar.') + '</p>' +
       '<p>Para que as tuas perguntas apareçam em <b>todos</b> os computadores da escola sem importar nada: exporta o <b>dados.json</b> (Área do professor → Cópias e dados) e coloca-o na pasta do site, ao lado do index.html. Se usares o GitHub: no teu repositório, <i>Add file → Upload files</i>, arrasta o dados.json e carrega em <i>Commit changes</i>. Em 1 a 2 minutos o site atualiza.</p>') +
@@ -107,13 +117,12 @@ function renderAjuda(app) {
 }
 
 /* ---------------- Arranque ---------------- */
-window.addEventListener('hashchange', function () { if (location.hash === '#atividades') return; if (S) return; render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', function () { if (S) return; render(); window.scrollTo(0, 0); });
 $('#modal').addEventListener('click', function (e) { if (e.target.id === 'modal') fecharModal(); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#modal').hidden) { e.stopPropagation(); fecharModal(); } }, true);
 (async function () {
   var t = setTimeout(function () { $('#app').innerHTML = '<div class="wrap sec"><p>A carregar os teus dados…</p></div>'; }, 400);
   await iniciarDados();
   clearTimeout(t);
-  if (location.hash === '#atividades') location.hash = '#inicio';
   render();
 })();

@@ -33,7 +33,7 @@ function renderMapas(app) {
   app.innerHTML = '<div class="mapas-pag"><div class="wrap"><div class="mapas-topo"><h1>Mapas</h1>' +
     '<label class="tg-op"><input type="checkbox" id="mCmp"' + (MAPAS.comparar ? ' checked' : '') + '> Comparar dois mapas</label>' +
     '<label class="tg-op"><input type="checkbox" id="mEsc"' + (MAPAS.esconder ? ' checked' : '') + '> Esconder nomes e valores</label>' +
-    '<button class="btn o s" id="mEcra">Ecrã inteiro</button></div>' +
+    '<button class="btn o s" id="mEcra">Ecrã inteiro</button><a class="btn o s" href="#imprimir">Mapas para imprimir</a></div>' +
     '<div class="mapas-grid' + (MAPAS.comparar ? ' dois' : '') + '" id="mGrid">' + painelMapaHTML('a') + (MAPAS.comparar ? painelMapaHTML('b') : '') + '</div></div></div>';
   $('#mCmp').onchange = function () { MAPAS.comparar = this.checked; renderMapas(app); };
   $('#mEsc').onchange = function () { MAPAS.esconder = this.checked; renderMapas(app); };

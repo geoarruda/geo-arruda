@@ -26,6 +26,9 @@ O site é publicado pelo GitHub Pages a partir do ramo `main` deste repositório
 - `js/imagens.js`: ilustrações originais em SVG para as perguntas (`imagem: { id: '…' }`); fotografias por endereço com `imagem: { url, alt, fonte }`.
 - `js/indicadores.js`: dados dos mapas temáticos por país (Banco Mundial e ONU/PNUD), gerados. Não editar à mão.
 - `js/mapas.js`: página "Mapas" (continentes e mapas temáticos, comparar, esconder nomes e valores).
+- `js/imprimir.js` e `imprimir/*.svg`: "Mapas para imprimir" (A4, preto e branco, mudo ou com nomes). Os SVG são gerados (Natural Earth e CAOP): não editar à mão. Os nomes estão no grupo `.nomes`; os números dos países pequenos e a chave em `data-chave`.
+- `js/lugares.js`, `js/lugares-dados.js` e `img/lugares/`: página "Lugares" (fotos livres de direitos do Wikimedia Commons, 1280 px, com autor e licença, e ligação ao Google Maps em satélite). Para acrescentar um lugar: uma entrada em `lugares-dados.js` e a foto na pasta.
+- O site tem `<meta name="robots" content="noindex, nofollow">` para não aparecer no Google.
 - `js/nucleo.js`: utilidades e armazenamento (camadas: banco base → dados.json → dados do professor).
 - `js/questoes.js`: desenho dos 6 tipos de pergunta, gráficos e mapa.
 - `js/sessao.js`: projeção na aula (turma ou equipas) e treino individual.
