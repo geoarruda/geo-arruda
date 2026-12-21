@@ -162,6 +162,7 @@ table.t tr:hover td{background:var(--sup)}
 .op .fm{flex:none;width:34px;height:34px;background:#ffffff33;border-radius:10px;display:grid;place-items:center;font-size:18px}
 .op .fm i{display:block;width:16px;height:16px;background:#fff}
 .op.sel{box-shadow:0 0 0 5px var(--ink) inset,0 0 0 3px var(--bg) inset}
+.op.fora{opacity:.22;text-decoration:line-through;cursor:not-allowed}
 .rev .op{opacity:.35}
 .rev .op.certa{opacity:1;box-shadow:0 0 0 5px var(--certo)}
 .rev .op.sel.errada{opacity:.85;outline:4px dashed var(--errado);outline-offset:3px}
@@ -216,6 +217,9 @@ table.t tr:hover td{background:var(--sup)}
 @media(max-width:800px){.pcorpo{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.eq{display:flex;justify-content:space-between}.eq .bar{display:none}.lado{width:auto;flex-direction:row;flex-wrap:wrap;order:-1;padding:8px}.lado h3{display:none}.eq{flex:1 1 140px;padding:6px 10px}.eq .pts{font-size:20px}}
 .pont{border-radius:16px;padding:14px 16px;background:var(--sup);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .pont .lbl{margin-right:6px}
+.vezban{flex-direction:column;align-items:flex-start;gap:2px}.vezban b{font-size:clamp(20px,2.2vw,30px)}.vezban span{opacity:.9;font-size:15px}
+.festa{background:var(--c);color:#fff;border-radius:12px;padding:10px 16px;font-weight:800;font-size:clamp(20px,2.4vw,32px);animation:salta .5s}
+@keyframes salta{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 .tg{border:3px solid var(--c);background:transparent;color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:800;min-height:48px;font-size:17px}
 .tg.on{background:var(--c);color:#fff}
 .pf{display:flex;gap:10px;padding:10px 16px;border-top:1px solid var(--linha);align-items:center;flex-wrap:wrap;background:var(--bg)}

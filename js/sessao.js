@@ -5,46 +5,97 @@ var S = null;
 
 function pontosDe(q) { return q.pontos || (q.dificuldade || 1) * 10; }
 
+/* ---------- Escolha das perguntas: sorteio justo ----------
+   Mantém a ordem do quiz nas perguntas sorteadas. Se o quiz não chegar,
+   completa com perguntas dos mesmos conteúdos que não estão no quiz.        */
+function escolherPerguntas(qz, ps, total) {
+  if (!total || total === ps.length) return { lista: ps.slice(), extra: 0, falta: 0 };
+  if (total < ps.length) {
+    var idx = baralhar(ps.map(function (_, i) { return i; })).slice(0, total).sort(function (a, b) { return a - b; });
+    return { lista: idx.map(function (i) { return ps[i]; }), extra: 0, falta: 0 };
+  }
+  var dentro = {}, conts = {};
+  ps.forEach(function (p) { dentro[p.id] = 1; conts[p.conteudo] = 1; });
+  var extra = baralhar(todasPerguntas().filter(function (p) { return !dentro[p.id] && conts[p.conteudo]; })).slice(0, total - ps.length);
+  return { lista: ps.concat(extra), extra: extra.length, falta: total - ps.length - extra.length };
+}
+function disponiveisPara(qz, ps) {
+  var dentro = {}, conts = {}; ps.forEach(function (p) { dentro[p.id] = 1; conts[p.conteudo] = 1; });
+  return ps.length + todasPerguntas().filter(function (p) { return !dentro[p.id] && conts[p.conteudo]; }).length;
+}
+
 /* ---------- Janela de preparação antes de projetar ---------- */
 function prepararSessao(quizId) {
   var qz = getQuiz(quizId); if (!qz) return;
   var ps = perguntasDoQuiz(qz);
   if (!ps.length) { toast('Este quiz não tem perguntas.'); return; }
+  var disp = disponiveisPara(qz, ps);
   var turmas = cfg().turmas;
   var turmaPref = (qz.turmas || []).filter(function (t) { return turmas.indexOf(t) >= 0; })[0] || turmas[0];
-  var nEq = 4;
   abrirModal(
-    '<h2>Projetar: ' + esc(qz.titulo) + '</h2><p style="margin-top:0;color:var(--ink2)">' + ps.length + ' perguntas</p>' +
+    '<h2>Projetar: ' + esc(qz.titulo) + '</h2><p style="margin-top:0;color:var(--ink2)">O quiz tem ' + ps.length + ' perguntas' + (disp > ps.length ? ' (e há mais ' + (disp - ps.length) + ' dos mesmos conteúdos para completar, se for preciso)' : '') + '.</p>' +
     '<div class="linha2"><label class="campo"><span>Turma</span><select id="sTurma">' + turmas.map(function (t) { return '<option' + (t === turmaPref ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '<option value="">Sem turma (demonstração)</option></select></label>' +
-    '<label class="campo"><span>Quem joga?</span><select id="sModo"><option value="turma">A turma toda</option><option value="equipas" selected>Equipas</option></select></label></div>' +
-    '<div id="sEq"><div class="linha2"><label class="campo"><span>N.º de equipas</span><select id="sN">' + [2, 3, 4, 5, 6].map(function (n) { return '<option' + (n === nEq ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
-    '<label class="campo"><span>Como respondem?</span><select id="sME"><option value="todas">Todas respondem a cada pergunta</option><option value="turnos">Por turnos, uma equipa de cada vez</option></select></label></div><div id="sNomes" class="linha2"></div></div>' +
-    '<div class="linha2"><label class="campo"><span>Tempo por pergunta</span><select id="sTempo"><option value="p">O definido em cada pergunta</option><option value="10">10 segundos</option><option value="20"' + (qz.relampago ? ' selected' : '') + '>20 segundos</option><option value="30">30 segundos</option><option value="60">60 segundos</option><option value="0">Sem cronómetro</option></select></label>' +
+    '<label class="campo"><span>Quem joga?</span><select id="sModo"><option value="equipas" selected>Equipas</option><option value="turma">A turma toda</option></select></label></div>' +
+    '<div id="sEq"><div class="linha2"><label class="campo"><span>N.º de equipas</span><select id="sN">' + [2, 3, 4, 5, 6].map(function (n) { return '<option' + (n === 4 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+    '<label class="campo"><span>Como respondem?</span><select id="sME"><option value="turnos" selected>Por turnos: uma equipa de cada vez</option><option value="todas">Todas respondem a cada pergunta</option></select></label></div><div id="sNomes" class="linha2"></div></div>' +
+    '<div class="linha2"><label class="campo"><span id="sQL">Perguntas por equipa</span><select id="sQ"></select><small id="sQI"></small></label>' +
+    '<label class="campo"><span>Tempo por pergunta</span><select id="sTempo"><option value="p">O definido em cada pergunta</option><option value="10">10 segundos</option><option value="20"' + (qz.relampago ? ' selected' : '') + '>20 segundos</option><option value="30">30 segundos</option><option value="60">60 segundos</option><option value="0">Sem cronómetro</option></select></label></div>' +
     '<div class="campo"><span>Opções</span>' +
+    '<label id="sResL"><input type="checkbox" id="sRes" checked> Ressalto: se a equipa falha, a seguinte pode responder (metade dos pontos)</label>' +
     '<label><input type="checkbox" id="sAuto"' + (qz.relampago ? ' checked' : '') + '> Cronómetro arranca sozinho</label>' +
     '<label><input type="checkbox" id="sRev"' + (qz.relampago ? ' checked' : '') + '> Mostrar a resposta quando o tempo acaba</label>' +
-    '<label><input type="checkbox" id="sBP"> Baralhar a ordem das perguntas</label>' +
-    '<label><input type="checkbox" id="sBO" checked> Baralhar as opções de resposta</label></div></div>' +
+    '<label><input type="checkbox" id="sBO" checked> Baralhar as opções de resposta</label></div>' +
     '<div class="barra-acoes"><button class="btn p" id="sGo">Começar</button><button class="btn o" id="sCancel">Cancelar</button></div>',
     function (c) {
       var nomes = NOMES_EQ.slice();
+      var v = function (id) { return $(id, c).value; }, k = function (id) { return $(id, c).checked; };
+      function turnos() { return v('#sModo') === 'equipas' && v('#sME') === 'turnos'; }
       function desenharNomes() {
-        var n = +$('#sN', c).value;
+        var n = +v('#sN');
         $('#sNomes', c).innerHTML = Array.from({ length: n }, function (_, i) { return '<label class="campo"><span style="color:' + CORES_EQ[i] + '">Equipa ' + (i + 1) + '</span><input type="text" id="sNome' + i + '" value="' + esc(nomes[i]) + '" maxlength="24"></label>'; }).join('');
         $$('#sNomes input', c).forEach(function (inp, i) { inp.oninput = function () { nomes[i] = inp.value; }; });
       }
-      desenharNomes();
-      $('#sN', c).onchange = desenharNomes;
-      $('#sModo', c).onchange = function () { $('#sEq', c).hidden = $('#sModo', c).value !== 'equipas'; };
+      /* Em turnos escolhe-se por equipa (o total é sempre múltiplo do n.º de equipas: justo).
+         Nos outros modos escolhe-se o total. */
+      function desenharQuantas() {
+        var sel = $('#sQ', c), ant = sel.value;
+        if (turnos()) {
+          var n = +v('#sN'), max = Math.max(1, Math.floor(disp / n)), sug = Math.max(1, Math.min(max, Math.round(ps.length / n) || 1));
+          $('#sQL', c).textContent = 'Perguntas por equipa';
+          sel.innerHTML = Array.from({ length: Math.min(max, 15) }, function (_, i) { return '<option value="' + (i + 1) + '"' + (i + 1 === sug ? ' selected' : '') + '>' + (i + 1) + '</option>'; }).join('');
+          if (ant && +ant <= Math.min(max, 15) && sel.dataset.modo === 'turnos' && sel.dataset.n == n) sel.value = ant;
+          sel.dataset.modo = 'turnos'; sel.dataset.n = n;
+        } else {
+          $('#sQL', c).textContent = 'Número de perguntas';
+          var ops = [5, 8, 10, 12, 15, 20].filter(function (x) { return x < ps.length; });
+          sel.innerHTML = '<option value="0" selected>Todas (' + ps.length + ')</option>' + ops.map(function (x) { return '<option value="' + x + '">' + x + ' sorteadas</option>'; }).join('');
+          if (sel.dataset.modo === 'total' && ant) sel.value = ant;
+          sel.dataset.modo = 'total';
+        }
+        info();
+      }
+      function info() {
+        var t = turnos() ? +v('#sQ') * +v('#sN') : (+v('#sQ') || ps.length);
+        $('#sQI', c).textContent = turnos() ? 'Total: ' + t + ' perguntas (' + v('#sQ') + ' para cada equipa)' + (t > ps.length ? ', ' + (t - ps.length) + ' delas de outros quizzes do mesmo tema.' : '.') : '';
+        $('#sResL', c).hidden = !turnos();
+      }
+      desenharNomes(); desenharQuantas();
+      $('#sN', c).onchange = function () { desenharNomes(); desenharQuantas(); };
+      $('#sME', c).onchange = desenharQuantas;
+      $('#sQ', c).onchange = info;
+      $('#sModo', c).onchange = function () { $('#sEq', c).hidden = v('#sModo') !== 'equipas'; desenharQuantas(); };
       $('#sCancel', c).onclick = fecharModal;
       $('#sGo', c).onclick = function () {
-        var eq = null, v = function (id) { return $(id, c).value; }, k = function (id) { return $(id, c).checked; };
+        var eq = null;
         if (v('#sModo') === 'equipas') { var n = +v('#sN'); eq = Array.from({ length: n }, function (_, i) { return { nome: (nomes[i] || '').trim() || ('Equipa ' + (i + 1)), cor: CORES_EQ[i] }; }); }
+        var total = turnos() ? +v('#sQ') * eq.length : +v('#sQ');
+        var esc2 = escolherPerguntas(qz, ps, total);
         var t = v('#sTempo');
-        var conf = { quiz: qz, perguntas: k('#sBP') ? baralhar(ps) : ps, modo: 'projetar', turma: v('#sTurma'), equipas: eq, modoEq: v('#sME'),
+        var conf = { quiz: qz, perguntas: esc2.lista, modo: 'projetar', turma: v('#sTurma'), equipas: eq, modoEq: v('#sME'), ressalto: k('#sRes'),
           tempo: t === 'p' ? 'p' : +t, autoTempo: k('#sAuto'), autoRevelar: k('#sRev'), baralharOps: k('#sBO') };
         fecharModal();
         iniciarSessao(conf);
+        if (esc2.falta) toast('Não havia perguntas suficientes: faltam ' + esc2.falta + '.');
       };
     });
 }
@@ -55,7 +106,8 @@ function iniciarTreino(qz, perguntas, comTempo) {
 
 function iniciarSessao(c) {
   S = Object.assign({ i: 0, fim: false, resId: null }, c);
-  S.est = S.perguntas.map(function (q) { return novoEstado(q, S.baralharOps); });
+  S.turnos = S.modo === 'projetar' && !!S.equipas && S.modoEq === 'turnos';
+  S.est = S.perguntas.map(function (q, i) { var st = novoEstado(q, S.baralharOps); if (S.turnos) st.resp = i % S.equipas.length; return st; });
   S.prem = S.perguntas.map(function () { return null; });
   S.timer = { rest: 0, total: 0, on: false, h: null };
   var p = $('#palco'); p.hidden = false; p.className = S.modo; document.body.style.overflow = 'hidden';
@@ -88,12 +140,58 @@ function preencherPremio(i) {
   var r = avaliar(S.perguntas[i], S.est[i]);
   if (S.modo === 'praticar') { S.prem[i] = r === true; return; }
   if (!S.equipas) { if (r !== null) S.prem[i] = r; return; }
-  if (S.modoEq === 'turnos' && r !== null) S.prem[i] = r ? [i % S.equipas.length] : [];
+  /* em turnos, os pontos são dados no momento de cada tentativa (ver tentativa) */
 }
 function pontosEquipas() {
   var t = S.equipas.map(function () { return 0; });
-  S.prem.forEach(function (p, i) { if (Array.isArray(p)) p.forEach(function (e) { t[e] += pontosDe(S.perguntas[i]); }); });
+  S.prem.forEach(function (p, i) {
+    if (Array.isArray(p)) p.forEach(function (e) { t[e] += pontosDe(S.perguntas[i]); });
+    else if (p && typeof p === 'object') Object.keys(p).forEach(function (e) { t[+e] += p[e]; });
+  });
   return t;
+}
+
+/* ---------- Turnos: tentativa, ressalto e ajuda ----------
+   A equipa da vez responde (o professor clica na resposta dita pelo porta-voz,
+   ou usa Acertou/Errou). Se falhar e houver ressalto, a resposta errada fica
+   riscada e a equipa seguinte tenta, valendo metade.                          */
+function valorTentativa(q, st) {
+  if (q.tipo === 'mapa') return q.mapa.modo === 'pais' ? st.sel.pais : { x: st.sel.x, y: st.sel.y };
+  if (q.tipo === 'erro') return st.corr;
+  return st.sel;
+}
+function tentativa(certo) {
+  var q = S.perguntas[S.i], st = S.est[S.i], i = S.i, n = S.equipas.length, k = st.resp;
+  var base = pontosDe(q) * (st.ajuda ? 0.5 : 1), pts = Math.round(st.ressalto ? base / 2 : base);
+  if (certo) {
+    var o = {}; o[k] = pts; S.prem[i] = o; S.festa = { k: k, pts: pts };
+    st.revelada = true; pararTempo(); bip(880, 0.15);
+  } else {
+    if (q.tipo !== 'rapida' && st.sel != null || st.corr != null) { st.excl.push(valorTentativa(q, st)); }
+    st.sel = null; st.corr = null;
+    var opcoesRestantes = q.opcoes ? q.opcoes.length - st.excl.length - st.ocultas.length : 2;
+    if (S.ressalto && !st.ressalto && n > 1 && q.tipo !== 'vf' && opcoesRestantes > 1) {
+      st.ressalto = true; st.resp = (k + 1) % n;
+      pararTempo(); S.timer.rest = S.timer.total; if (S.timer.total && S.autoTempo) setTimeout(iniciarTempo, 50);
+    } else { S.prem[i] = {}; st.revelada = true; pararTempo(); S.festa = null; }
+  }
+  desenharPalco();
+}
+function podeAjudar(q, st) {
+  if (st.revelada || st.ajuda) return false;
+  if (q.tipo === 'mapa') return true;
+  if (q.tipo === 'escolha' || q.tipo === 'grafico') return q.opcoes.length - st.excl.length >= 3;
+  return false;
+}
+function usarAjuda() {
+  var q = S.perguntas[S.i], st = S.est[S.i]; if (!podeAjudar(q, st)) return;
+  st.ajuda = true;
+  if (q.opcoes) {
+    var erradas = q.opcoes.map(function (_, i) { return i; }).filter(function (i) { return i !== q.correta && st.excl.indexOf(i) < 0; });
+    var tirar = (q.opcoes.length - st.excl.length) >= 4 ? 2 : 1;
+    st.ocultas = baralhar(erradas).slice(0, tirar);
+  }
+  desenharPalco();
 }
 
 /* ---------- Cronómetro ---------- */
@@ -106,6 +204,7 @@ function iniciarTempo() {
     if (S.timer.rest <= 3 && S.timer.rest > 0) bip(660, 0.08);
     if (S.timer.rest <= 0) {
       pararTempo(); bip(330, 0.4);
+      if (S.turnos && !S.est[S.i].revelada) { tentativa(false); return; }
       if (S.autoRevelar) { if (S.modo === 'praticar') { S.est[S.i].revelada = true; S.prem[S.i] = avaliar(S.perguntas[S.i], S.est[S.i]) === true; desenharPalco(); } else revelar(); }
     }
   }, 1000);
@@ -149,24 +248,47 @@ function desenharPalco() {
   if (S.fim) { desenharFim(cont); desenharRodape(); desenharRelogio(); return; }
   var corpo = document.createElement('div'); corpo.style.cssText = 'display:flex;flex-direction:column;gap:16px';
   cont.appendChild(corpo);
-  if (S.equipas && S.modoEq === 'turnos' && S.modo === 'projetar') {
-    var e = S.equipas[S.i % S.equipas.length];
-    var ban = document.createElement('div'); ban.className = 'pont'; ban.style.background = e.cor; ban.style.color = '#fff';
-    ban.innerHTML = '<b style="font-size:20px">Responde a equipa ' + esc(e.nome) + '</b>'; cont.insertBefore(ban, corpo);
+  if (S.turnos && !st.revelada) {
+    var e = S.equipas[st.resp];
+    var ban = document.createElement('div'); ban.className = 'pont vezban'; ban.style.background = e.cor; ban.style.color = '#fff';
+    ban.innerHTML = st.ressalto ? '<b>Ressalto! Responde a equipa ' + esc(e.nome) + '</b><span>vale metade dos pontos</span>' : '<b>Responde a equipa ' + esc(e.nome) + '</b><span>O porta-voz responde. Da próxima vez fala outro colega.</span>';
+    cont.insertBefore(ban, corpo);
   }
   desenharQuestao(corpo, q, st, { modo: S.modo, aoMudar: function () {
     if (S.modo === 'praticar' && st.revelada) { S.prem[S.i] = avaliar(q, st) === true; pararTempo(); }
+    if (S.turnos && !st.revelada) { var r = avaliar(q, st); if (r !== null) { tentativa(r); return; } }
     desenharPalco();
   } });
+  if (S.modo === 'projetar' && !st.revelada) cont.appendChild(painelAntes(q, st));
   if (st.revelada && S.modo === 'projetar') cont.appendChild(painelPontos());
   desenharRodape(); desenharRelogio();
 }
 
+function painelAntes(q, st) {
+  var d = document.createElement('div'); d.className = 'pont';
+  var h = '';
+  if (S.turnos) h += '<span class="lbl">Resposta dita em voz alta?</span><button type="button" class="tg" style="--c:var(--certo)" id="tOk">Acertou</button><button type="button" class="tg" style="--c:var(--errado)" id="tNo">Errou</button>';
+  if (podeAjudar(q, st)) h += '<button type="button" class="btn o" id="tAj" style="margin-left:auto">' + (q.tipo === 'mapa' ? 'Ajuda: aproximar o mapa' : 'Ajuda: tirar ' + ((q.opcoes.length - st.excl.length) >= 4 ? 'duas opções' : 'uma opção')) + (S.turnos ? ' (vale metade)' : '') + '</button>';
+  else if (st.ajuda) h += '<span class="etq" style="margin-left:auto">Ajuda usada</span>';
+  if (!h) { d.hidden = true; return d; }
+  d.innerHTML = h;
+  var on = function (id, f) { var b = $('#' + id, d); if (b) b.onclick = f; };
+  on('tOk', function () { tentativa(true); }); on('tNo', function () { tentativa(false); }); on('tAj', usarAjuda);
+  return d;
+}
 function painelPontos() {
   var d = document.createElement('div'); d.className = 'pont';
   var q = S.perguntas[S.i], i = S.i, pts = pontosDe(q);
+  var p0 = S.prem[i];
+  if (S.equipas && p0 && !Array.isArray(p0) && !S.corrigir) {
+    var ks = Object.keys(p0);
+    d.innerHTML = ks.length ? ks.map(function (k) { var e = S.equipas[+k]; return '<span class="festa" style="--c:' + e.cor + '">Boa, equipa ' + esc(e.nome) + '! +' + p0[k] + '</span>'; }).join('') : '<span class="lbl" style="font-size:18px">Desta vez ninguém acertou. Fica a saber para a próxima!</span>';
+    d.innerHTML += '<button type="button" class="btn s o" id="corr" style="margin-left:auto">Corrigir pontos</button>';
+    $('#corr', d).onclick = function () { S.prem[i] = Object.keys(p0).map(Number); desenharPalco(); };
+    return d;
+  }
   if (S.equipas) {
-    var sel = S.prem[i] || [];
+    var sel = Array.isArray(p0) ? p0 : [];
     d.innerHTML = '<span class="lbl">Quem acertou? (+' + pts + ' pts)</span>' + S.equipas.map(function (e, k) { return '<button type="button" class="tg' + (sel.indexOf(k) >= 0 ? ' on' : '') + '" data-k="' + k + '" style="--c:' + e.cor + '" aria-pressed="' + (sel.indexOf(k) >= 0) + '">' + esc(e.nome) + '</button>'; }).join('') +
       '<button type="button" class="btn s o" id="ninguem">Ninguém</button>';
     $$('.tg', d).forEach(function (b) { b.onclick = function () { var k = +b.dataset.k, a = (S.prem[i] || []).slice(), j = a.indexOf(k); if (j >= 0) a.splice(j, 1); else a.push(k); S.prem[i] = a; desenharPalco(); }; });
@@ -217,7 +339,7 @@ function guardarResultado() {
   S.resId = S.resId || uid('r');
   var r = { id: S.resId, data: S.data || (S.data = hojeISO()), turma: S.turma || '', quizId: S.quiz.id, titulo: S.quiz.titulo,
     modo: S.equipas ? 'equipas' : 'turma', completo: !!S.fim,
-    perguntas: S.perguntas.map(function (q, i) { var p = S.prem[i]; return { id: q.id, txt: q.enunciado.slice(0, 120), conteudo: q.conteudo, pts: pontosDe(q), v: Array.isArray(p) ? p.length : (p == null ? null : (p ? 1 : 0)), de: S.equipas ? S.equipas.length : 1 }; }) };
+    perguntas: S.perguntas.map(function (q, i) { var p = S.prem[i]; return { id: q.id, txt: q.enunciado.slice(0, 120), conteudo: q.conteudo, pts: pontosDe(q), v: Array.isArray(p) ? p.length : (p == null ? null : (typeof p === 'object' ? Object.keys(p).length : (p ? 1 : 0))), de: S.equipas ? S.equipas.length : 1 }; }) };
   if (S.equipas) { var pts = pontosEquipas(); r.equipas = S.equipas.map(function (e, k) { return { nome: e.nome, cor: e.cor, pontos: pts[k] }; }); }
   guardar('resultados', r);
 }

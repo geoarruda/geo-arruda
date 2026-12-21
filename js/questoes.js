@@ -134,7 +134,7 @@ function criarMapa(el, o) {
 
 /* ---------------- Estado e avaliação de cada pergunta ---------------- */
 function novoEstado(q, baralharOpcoes) {
-  var st = { sel: null, revelada: false };
+  var st = { sel: null, revelada: false, excl: [], ocultas: [] };
   if (q.opcoes) { var ord = q.opcoes.map(function (_, i) { return i; }); st.ordem = baralharOpcoes ? baralhar(ord) : ord; }
   if (q.tipo === 'erro' && q.erro) st.ordemCorr = baralhar([q.erro.correcao].concat(q.erro.alternativas || []));
   return st;
@@ -163,7 +163,8 @@ function desenharQuestao(cont, q, st, o) {
   h += '<h2 class="enun">' + esc(q.enunciado) + '</h2>';
   var ops = function () {
     return '<div class="opcs' + (rev ? ' rev' : '') + '">' + st.ordem.map(function (i, pos) {
-      var cl = 'op' + (st.sel === i ? ' sel' : '') + (rev && i === q.correta ? ' certa' : '') + (rev && st.sel === i && i !== q.correta ? ' errada' : '');
+      var fora = !rev && ((st.excl || []).indexOf(i) >= 0 || (st.ocultas || []).indexOf(i) >= 0);
+      var cl = 'op' + (st.sel === i ? ' sel' : '') + (fora ? ' fora' : '') + (rev && i === q.correta ? ' certa' : '') + (rev && (st.sel === i || (st.excl || []).indexOf(i) >= 0) && i !== q.correta ? ' errada' : '');
       var mk = rev ? (i === q.correta ? '<span class="marca2" aria-label="certa">✓</span>' : (st.sel === i ? '<span class="marca2" aria-label="errada">✗</span>' : '')) : '';
       return '<button type="button" class="' + cl + '" data-i="' + i + '" style="--c:' + CORES_OP[pos % 6] + '"><span class="fm"><i style="clip-path:' + FORMAS[pos % 6] + '"></i></span><span>' + esc(q.opcoes[i]) + '</span>' + mk + '</button>';
     }).join('') + '</div>';
@@ -172,7 +173,7 @@ function desenharQuestao(cont, q, st, o) {
   else if (q.tipo === 'grafico') h += '<div class="gq">' + graficoHTML(q.grafico) + ops() + '</div>';
   else if (q.tipo === 'vf') {
     h += '<div class="vfw opcs' + (rev ? ' rev' : '') + '">' + [[true, 'Verdadeiro', 'var(--rio)'], [false, 'Falso', 'var(--ponte)']].map(function (v) {
-      var cl = 'op' + (st.sel === v[0] ? ' sel' : '') + (rev && q.resposta === v[0] ? ' certa' : '') + (rev && st.sel === v[0] && q.resposta !== v[0] ? ' errada' : '');
+      var cl = 'op' + (st.sel === v[0] ? ' sel' : '') + (!rev && (st.excl || []).indexOf(v[0]) >= 0 ? ' fora' : '') + (rev && q.resposta === v[0] ? ' certa' : '') + (rev && (st.sel === v[0] || (st.excl || []).indexOf(v[0]) >= 0) && q.resposta !== v[0] ? ' errada' : '');
       return '<button type="button" class="' + cl + '" data-v="' + v[0] + '" style="--c:' + v[2] + '">' + v[1] + (rev && q.resposta === v[0] ? ' ✓' : '') + '</button>';
     }).join('') + '</div>';
   }
@@ -193,7 +194,7 @@ function desenharQuestao(cont, q, st, o) {
       h += '<p class="frase">' + pals(e.frase.slice(0, k), false) + erroHTML + pals(e.frase.slice(k + e.errado.length), false) + '</p>';
       if (st.achou || rev) {
         h += '<div><p class="lbl" style="font-size:18px;margin:6px 0 10px">' + (st.achou ? 'Encontrado! Qual é a correção?' : 'Qual é a correção?') + '</p><div class="opcs' + (rev ? ' rev' : '') + '">' + st.ordemCorr.map(function (t, pos) {
-          var cl = 'op' + (st.corr === t ? ' sel' : '') + (rev && t === e.correcao ? ' certa' : '') + (rev && st.corr === t && t !== e.correcao ? ' errada' : '');
+          var cl = 'op' + (st.corr === t ? ' sel' : '') + (!rev && (st.excl || []).indexOf(t) >= 0 ? ' fora' : '') + (rev && t === e.correcao ? ' certa' : '') + (rev && (st.corr === t || (st.excl || []).indexOf(t) >= 0) && t !== e.correcao ? ' errada' : '');
           return '<button type="button" class="' + cl + '" data-corr="' + esc(t) + '" style="--c:' + CORES_OP[pos % 6] + '"><span class="fm"><i style="clip-path:' + FORMAS[pos % 6] + '"></i></span><span>' + esc(t) + '</span></button>';
         }).join('') + '</div></div>';
       } else h += '<div class="teclas">Clica na palavra ou expressão que está errada.</div>';
@@ -205,8 +206,8 @@ function desenharQuestao(cont, q, st, o) {
 
   var mudou = function () { if (o.aoMudar) o.aoMudar(); };
   var bloquear = function () { return rev && o.modo !== 'previa'; };
-  if (q.opcoes && q.tipo !== 'erro') $$('.op[data-i]', cont).forEach(function (b) { b.onclick = function () { if (bloquear()) return; st.sel = +b.dataset.i; if (pr) st.revelada = true; mudou(); }; });
-  $$('.op[data-v]', cont).forEach(function (b) { b.onclick = function () { if (bloquear()) return; st.sel = b.dataset.v === 'true'; if (pr) st.revelada = true; mudou(); }; });
+  if (q.opcoes && q.tipo !== 'erro') $$('.op[data-i]', cont).forEach(function (b) { b.onclick = function () { if (bloquear() || b.classList.contains('fora')) return; st.sel = +b.dataset.i; if (pr) st.revelada = true; mudou(); }; });
+  $$('.op[data-v]', cont).forEach(function (b) { b.onclick = function () { if (bloquear() || b.classList.contains('fora')) return; st.sel = b.dataset.v === 'true'; if (pr) st.revelada = true; mudou(); }; });
   $$('[data-auto]', cont).forEach(function (b) { b.onclick = function () { st.auto = b.dataset.auto === '1'; mudou(); }; });
   $$('.pal', cont).forEach(function (b) {
     b.onclick = function () {
@@ -215,24 +216,35 @@ function desenharQuestao(cont, q, st, o) {
       else { st.falhas = (st.falhas || 0) + 1; b.classList.add('x', 'fail'); }
     };
   });
-  $$('.op[data-corr]', cont).forEach(function (b) { b.onclick = function () { if (bloquear()) return; st.corr = b.dataset.corr; if (pr) st.revelada = true; mudou(); }; });
+  $$('.op[data-corr]', cont).forEach(function (b) { b.onclick = function () { if (bloquear() || b.classList.contains('fora')) return; st.corr = b.dataset.corr; if (pr) st.revelada = true; mudou(); }; });
 
   if (q.tipo === 'mapa') {
     var mp = criarMapa($('#mapaQ', cont), { mostrarNomes: rev || o.modo === 'previa', onClique: function (c) {
       if (bloquear()) return;
-      if (q.mapa.modo === 'pais') { if (!c.pais) return; st.sel = { pais: c.pais }; }
+      if (q.mapa.modo === 'pais') { if (!c.pais || (st.excl || []).indexOf(c.pais) >= 0) return; st.sel = { pais: c.pais }; }
       else st.sel = { x: c.x, y: c.y };
       if (pr) st.revelada = true;
       mudou();
     } });
+    if (!st.vista && q.mapa.vista) st.vista = { x: q.mapa.vista.x, y: q.mapa.vista.y, w: q.mapa.vista.w };
+    if (st.ajuda && !st.ajudaMapa) {
+      /* ajuda: aproxima a zona da resposta, sem a pôr exatamente ao centro */
+      var alvo = null;
+      if (q.mapa.modo === 'pais') { var n0 = $('#mapaQ [data-c="' + q.mapa.alvos[0] + '"]', cont); if (n0) { var bb = n0.getBBox(); alvo = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2, w: Math.max(bb.width, bb.height) }; } }
+      else if (q.mapa.ponto) alvo = { x: q.mapa.ponto.x, y: q.mapa.ponto.y, w: 0 };
+      if (alvo) { var w = Math.min(1000, Math.max(q.mapa.modo === "pais" ? 220 : 150, alvo.w * 3.2)); st.vista = { x: alvo.x + (Math.random() - 0.5) * w * 0.35, y: alvo.y + (Math.random() - 0.5) * w * 0.15, w: w }; }
+      st.ajudaMapa = true;
+    }
     if (st.vista) mp.centrar(st.vista.x, st.vista.y, st.vista.w);
     var cls = {}, pinsA = [];
     if (q.mapa.modo === 'pais') {
       if (st.sel) cls.sel = [st.sel.pais];
-      if (rev) { cls.alvo = q.mapa.alvos; if (st.sel && q.mapa.alvos.indexOf(st.sel.pais) < 0) cls.errado = [st.sel.pais]; mp.setNome('Resposta: ' + q.mapa.alvos.map(nomePais).join(', ') + (st.sel ? ' · Escolhido: ' + nomePais(st.sel.pais) : '')); }
+      cls.errado = (st.excl || []).slice();
+      if (rev) { cls.alvo = q.mapa.alvos; if (st.sel && q.mapa.alvos.indexOf(st.sel.pais) < 0) cls.errado.push(st.sel.pais); mp.setNome('Resposta: ' + q.mapa.alvos.map(nomePais).join(', ') + (st.sel ? ' · Escolhido: ' + nomePais(st.sel.pais) : '')); }
       else if (st.sel && o.modo !== 'projetar') mp.setNome('Escolhido: ' + nomePais(st.sel.pais));
     } else if (q.mapa.ponto) {
       var pt = q.mapa.ponto;
+      (st.excl || []).forEach(function (e) { pinsA.push({ x: e.x, y: e.y, cor: '#C62F2F' }); });
       if (st.sel) pinsA.push({ x: st.sel.x, y: st.sel.y, cor: rev ? (avaliar(q, st) ? '#1E8F4E' : '#C62F2F') : '#2D5DA8', linha: rev ? [pt.x, pt.y] : null });
       if (rev || o.modo === 'previa') pinsA.push({ x: pt.x, y: pt.y, cor: '#1E8F4E', nome: pt.nome, raio: o.modo === 'previa' ? (q.mapa.tol || 25) : 0 });
       if (rev) { mp.setNome('Resposta: ' + pt.nome); var v = mp.vista(); if (v.w < 1000 && (pt.x < v.x || pt.x > v.x + v.w || pt.y < v.y || pt.y > v.y + v.h)) mp.centrar((pt.x + (st.sel ? st.sel.x : pt.x)) / 2, (pt.y + (st.sel ? st.sel.y : pt.y)) / 2, Math.max(v.w, st.sel ? Math.abs(pt.x - st.sel.x) * 1.6 : 0)); }

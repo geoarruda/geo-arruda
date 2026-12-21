@@ -56,7 +56,12 @@ window.CURRICULO = [
 
 (function () {
   var C = function (lon, lat) { return window.geoProj(lon, lat); };
-  var cidade = function (nome, lon, lat, tol) { var p = C(lon, lat); return { modo: 'cidade', ponto: { x: p[0], y: p[1], nome: nome }, tol: tol || 25 }; };
+  var cidade = function (nome, lon, lat, tol, vista) { var p = C(lon, lat); var m = { modo: 'cidade', ponto: { x: p[0], y: p[1], nome: nome }, tol: tol || 25 }; if (vista) m.vista = vista; return m; };
+  var ce = C(12, 50), EUROPA = { x: ce[0], y: ce[1], w: 300 };
+  var pais = function (alvos, vista) { var m = { modo: 'pais', alvos: alvos }; if (vista) m.vista = vista; return m; };
+  /* pergunta de mapa curta: cidade */
+  var mc = function (id, d, nome, lon, lat, texto, expl, tol, vista) { return { id: id, tipo: 'mapa', unidade: 'pop', conteudo: 'Urbanização e áreas metropolitanas', dificuldade: d, enunciado: texto, mapa: cidade(nome, lon, lat, tol, vista), explicacao: expl }; };
+  var mp = function (id, d, cont, alvos, texto, expl, vista) { return { id: id, tipo: 'mapa', unidade: 'pop', conteudo: cont, dificuldade: d, enunciado: texto, mapa: pais(alvos, vista), explicacao: expl }; };
 
   var P = [
   /* ---------- Crescimento da população ---------- */
@@ -250,7 +255,7 @@ window.CURRICULO = [
     enunciado: 'Onde fica a Cidade do México?', mapa: cidade('Cidade do México', -99.13, 19.43),
     explicacao: 'É a capital do México, na América do Norte, e uma das maiores aglomerações urbanas do mundo.' },
   { id: 'b48', tipo: 'mapa', unidade: 'pop', conteudo: 'Urbanização e áreas metropolitanas', dificuldade: 1,
-    enunciado: 'Onde fica Lisboa? (Usa o + para aproximar o mapa.)', mapa: cidade('Lisboa', -9.14, 38.72, 10),
+    enunciado: 'Onde fica Lisboa?', mapa: cidade('Lisboa', -9.14, 38.72, 12, EUROPA),
     explicacao: 'Lisboa fica na costa oeste de Portugal, junto ao estuário do Tejo. É a capital e o centro da AML.' },
   { id: 'b49', tipo: 'vf', unidade: 'pop', conteudo: 'Urbanização e áreas metropolitanas', dificuldade: 2,
     enunciado: 'Há conurbação quando duas ou mais cidades crescem tanto que se juntam.', resposta: true,
@@ -332,6 +337,57 @@ window.CURRICULO = [
     explicacao: 'Graças aos Açores e à Madeira, Portugal tem uma das maiores ZEE da União Europeia.' }
   ];
 
+  /* ---------- Mais jogos de mapa (cidades) ---------- */
+  P.push(
+    mc('b70', 1, 'Madrid', -3.70, 40.42, 'Onde fica Madrid?', 'Madrid é a capital de Espanha, o nosso país vizinho. Fica no centro da Península Ibérica.', 14, EUROPA),
+    mc('b71', 1, 'Paris', 2.35, 48.86, 'Onde fica Paris?', 'Paris é a capital de França. Foi o grande destino dos emigrantes portugueses nos anos 60.', 14, EUROPA),
+    mc('b72', 1, 'Londres', -0.13, 51.51, 'Onde fica Londres?', 'Londres é a capital do Reino Unido, na ilha da Grã-Bretanha.', 14, EUROPA),
+    mc('b73', 1, 'Roma', 12.50, 41.90, 'Onde fica Roma?', 'Roma é a capital de Itália, o país em forma de bota.', 14, EUROPA),
+    mc('b74', 2, 'Berlim', 13.40, 52.52, 'Onde fica Berlim?', 'Berlim é a capital da Alemanha, no centro da Europa.', 14, EUROPA),
+    mc('b75', 2, 'Moscovo', 37.62, 55.75, 'Onde fica Moscovo?', 'Moscovo é a capital da Rússia, o maior país do mundo.', 18, EUROPA),
+    mc('b76', 2, 'Istambul', 28.98, 41.01, 'Onde fica Istambul?', 'Istambul é a maior cidade da Turquia. Fica entre a Europa e a Ásia.', 16, EUROPA),
+    mc('b77', 1, 'Cairo', 31.24, 30.04, 'Onde fica o Cairo?', 'O Cairo é a capital do Egito, em África, junto ao rio Nilo.'),
+    mc('b78', 2, 'Luanda', 13.23, -8.84, 'Onde fica Luanda?', 'Luanda é a capital de Angola, em África. Em Angola fala-se português.'),
+    mc('b79', 2, 'Maputo', 32.57, -25.97, 'Onde fica Maputo?', 'Maputo é a capital de Moçambique, no sudeste de África. Em Moçambique fala-se português.'),
+    mc('b80', 3, 'Kinshasa', 15.27, -4.32, 'Onde fica Kinshasa?', 'Kinshasa é a capital da República Democrática do Congo, no centro de África. É uma das maiores cidades africanas.'),
+    mc('b81', 3, 'Joanesburgo', 28.05, -26.20, 'Onde fica Joanesburgo?', 'Joanesburgo é a maior cidade da África do Sul. Vivem lá muitos portugueses e descendentes.'),
+    mc('b82', 3, 'Nairobi', 36.82, -1.29, 'Onde fica Nairobi?', 'Nairobi é a capital do Quénia, no leste de África, muito perto do equador.'),
+    mc('b83', 1, 'Rio de Janeiro', -43.17, -22.91, 'Onde fica o Rio de Janeiro?', 'O Rio de Janeiro fica no Brasil, junto ao oceano Atlântico. É famoso pelo Carnaval e pelo Cristo Redentor.'),
+    mc('b84', 2, 'Buenos Aires', -58.38, -34.60, 'Onde fica Buenos Aires?', 'Buenos Aires é a capital da Argentina, na América do Sul.'),
+    mc('b85', 3, 'Lima', -77.04, -12.05, 'Onde fica Lima?', 'Lima é a capital do Peru, na costa do oceano Pacífico.'),
+    mc('b86', 3, 'Bogotá', -74.07, 4.71, 'Onde fica Bogotá?', 'Bogotá é a capital da Colômbia, no norte da América do Sul, nas montanhas dos Andes.'),
+    mc('b87', 1, 'Nova Iorque', -74.01, 40.71, 'Onde fica Nova Iorque?', 'Nova Iorque é a maior cidade dos Estados Unidos, na costa do oceano Atlântico.'),
+    mc('b88', 2, 'Los Angeles', -118.24, 34.05, 'Onde fica Los Angeles?', 'Los Angeles fica na costa oeste dos Estados Unidos, junto ao oceano Pacífico. É a cidade de Hollywood.'),
+    mc('b89', 3, 'Toronto', -79.38, 43.65, 'Onde fica Toronto?', 'Toronto é a maior cidade do Canadá. Tem uma grande comunidade portuguesa.'),
+    mc('b90', 2, 'Xangai', 121.47, 31.23, 'Onde fica Xangai?', 'Xangai é uma das maiores cidades da China, junto ao mar. Tem um dos portos mais movimentados do mundo.'),
+    mc('b91', 2, 'Pequim', 116.41, 39.90, 'Onde fica Pequim?', 'Pequim é a capital da China.'),
+    mc('b92', 3, 'Seul', 126.98, 37.57, 'Onde fica Seul?', 'Seul é a capital da Coreia do Sul, na Ásia oriental.'),
+    mc('b93', 3, 'Daca', 90.41, 23.81, 'Onde fica Daca?', 'Daca é a capital do Bangladesh, um dos países com mais gente por km².'),
+    mc('b94', 2, 'Deli', 77.21, 28.61, 'Onde fica Deli?', 'Em Deli fica Nova Deli, a capital da Índia. É uma das maiores aglomerações urbanas do mundo.'),
+    mc('b95', 3, 'Carachi', 67.01, 24.86, 'Onde fica Carachi?', 'Carachi é a maior cidade do Paquistão, junto ao mar Arábico.'),
+    mc('b96', 3, 'Jacarta', 106.85, -6.21, 'Onde fica Jacarta?', 'Jacarta é a maior cidade da Indonésia, um país feito de milhares de ilhas.'),
+    mc('b97', 3, 'Manila', 120.98, 14.60, 'Onde fica Manila?', 'Manila é a capital das Filipinas, um país de ilhas no sudeste da Ásia.'),
+    mc('b98', 2, 'Sydney', 151.21, -33.87, 'Onde fica Sydney?', 'Sydney é a maior cidade da Austrália. Quase toda a população australiana vive perto do mar.')
+  );
+  /* ---------- Mais jogos de mapa (países) ---------- */
+  P.push(
+    mp('b100', 1, 'Distribuição da população', ['CN'], 'Clica na China, o segundo país mais populoso do mundo.', 'A China fica na Ásia oriental. Tem mais de 1400 milhões de habitantes.'),
+    mp('b101', 2, 'Distribuição da população', ['US'], 'Clica no terceiro país mais populoso do mundo, depois da Índia e da China.', 'São os Estados Unidos da América, na América do Norte.'),
+    mp('b102', 2, 'Distribuição da população', ['NG'], 'Clica no país mais populoso de África.', 'É a Nigéria, no oeste de África, junto ao golfo da Guiné.'),
+    mp('b103', 1, 'Distribuição da população', ['RU'], 'Clica no maior país do mundo (em área).', 'É a Rússia. É enorme, mas grande parte do território é muito fria e tem pouca gente.'),
+    mp('b104', 2, 'Distribuição da população', ['AU'], 'Clica num país onde quase toda a gente vive junto ao mar, porque o interior é um deserto.', 'É a Austrália. O interior é muito seco e as cidades estão no litoral.'),
+    mp('b105', 2, 'Distribuição da população', ['EG'], 'Clica no país onde quase toda a população vive junto ao rio Nilo.', 'É o Egito. À volta do Nilo há água e terras férteis; o resto é deserto.'),
+    mp('b106', 1, 'Distribuição da população', ['JP'], 'Clica no Japão.', 'O Japão é um país de ilhas na Ásia oriental. Tóquio é a capital.'),
+    mp('b107', 1, 'Mobilidade e migrações', ['AO'], 'Clica em Angola, um país onde se fala português.', 'Angola fica no sudoeste de África. Há muitos angolanos em Portugal e muitos portugueses em Angola.'),
+    mp('b108', 1, 'Mobilidade e migrações', ['MZ'], 'Clica em Moçambique, um país onde se fala português.', 'Moçambique fica no sudeste de África, junto ao oceano Índico.'),
+    mp('b109', 2, 'Mobilidade e migrações', ['CV'], 'Clica em Cabo Verde (é um ponto pequenino no Atlântico).', 'Cabo Verde é um arquipélago ao largo de África. Há uma grande comunidade cabo-verdiana em Lisboa.'),
+    mp('b110', 2, 'Mobilidade e migrações', ['CH'], 'Clica na Suíça, um dos destinos da emigração portuguesa mais recente.', 'A Suíça fica no centro da Europa, entre França, Alemanha e Itália.', EUROPA),
+    mp('b111', 2, 'Mobilidade e migrações', ['DE'], 'Clica na Alemanha, outro destino dos emigrantes portugueses nos anos 60 e 70.', 'A Alemanha fica no centro da Europa. Nos anos 60 precisava de muitos trabalhadores para as fábricas.', EUROPA),
+    mp('b112', 2, 'Mobilidade e migrações', ['GB'], 'Clica no Reino Unido, um destino de muitos jovens portugueses nos últimos anos.', 'O Reino Unido fica nas ilhas a noroeste da Europa. Londres é a capital.', EUROPA),
+    mp('b113', 3, 'Mobilidade e migrações', ['IN', 'NP', 'BD'], 'Clica num país da Ásia do Sul de onde vieram muitos imigrantes para Portugal nos últimos anos.', 'Índia, Nepal e Bangladesh. Muitos destes imigrantes trabalham na agricultura, na restauração e nas entregas.'),
+    mp('b114', 1, 'Distribuição da população', ['BR'], 'Clica no Brasil.', 'O Brasil é o maior país da América do Sul. Fala-se português.')
+  );
+
   var todos = function (ids) { return ids; };
   var Q = [
     { id: 'z01', titulo: 'Demografia: revisão do 1.º período', descricao: 'Natalidade, mortalidade, crescimento natural e efetivo, migrações.', perguntas: todos(['b01','b02','b03','b04','b05','b06','b07','b26','b28','b08','b09','b10','b11']) },
@@ -339,8 +395,9 @@ window.CURRICULO = [
     { id: 'z03', titulo: 'Lisboa não acaba em Lisboa', descricao: 'Aula 3: AML, suburbanização, movimentos pendulares, conurbação.', perguntas: ['b38','b42','b39','b40','b41','b49','b35'] },
     { id: 'z04', titulo: 'As formas e as funções da cidade', descricao: 'Aulas 4 e 5: plantas (Alfama, Baixa), funções urbanas, Alcântara.', perguntas: ['b50','b51','b52','b58','b53','b54','b55','b56','b57'] },
     { id: 'z05', titulo: 'O que corre mal nas cidades?', descricao: 'Aula 6: problemas urbanos e soluções.', perguntas: ['b59','b61','b60','b62','b63'] },
-    { id: 'z06', titulo: 'Mapa: grandes cidades do mundo', descricao: 'Jogo de localização no mapa-mundo.', perguntas: ['b48','b43','b44','b45','b46','b47'] },
-    { id: 'z07', titulo: 'Mapa: população e migrações', descricao: 'Localizar países ligados à distribuição da população e às migrações.', perguntas: ['b17','b18','b19','b24','b25','b21','b22'] },
+    { id: 'z06', titulo: 'Mapa: grandes cidades do mundo', descricao: 'Jogo de localização no mapa-mundo. São 35 cidades: em cada jogo saem só as que escolheres, sorteadas.', perguntas: ['b48','b70','b71','b72','b73','b74','b75','b76','b77','b78','b79','b80','b81','b82','b83','b84','b85','b86','b87','b88','b89','b43','b44','b45','b46','b47','b90','b91','b92','b93','b94','b95','b96','b97','b98'] },
+    { id: 'z07', titulo: 'Mapa: população e migrações', descricao: 'Localizar países ligados à distribuição da população e às migrações. São 20 países, sorteados em cada jogo.', perguntas: ['b17','b100','b101','b102','b103','b18','b104','b105','b106','b19','b114','b24','b111','b110','b112','b25','b107','b108','b109','b113'] },
+    { id: 'z12', titulo: 'Mapa: capitais da Europa', descricao: 'Para começar devagar: mapa já aproximado à Europa.', perguntas: ['b48','b70','b71','b72','b73','b74','b75','b76'] },
     { id: 'z08', titulo: 'Desafio relâmpago: cidades', descricao: 'Respostas rápidas e verdadeiro/falso. Bom para os últimos 10 minutos.', perguntas: ['b39','b27','b58','b22','b32','b37','b54','b61','b05','b63'], relampago: true },
     { id: 'z09', titulo: 'Pirâmides etárias', descricao: 'Ler pirâmides e perceber o envelhecimento.', perguntas: ['b12','b13','b14','b15','b16'] },
     { id: 'z10', titulo: 'Atividades económicas: primeiros passos', descricao: 'Setores de atividade.', perguntas: ['b64','b66','b65','b34','b67'] },
