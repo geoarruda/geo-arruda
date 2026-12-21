@@ -9,7 +9,8 @@ window.CURRICULO = [
   { id: 't7', ano: 7, nome: 'A Terra: estudos e representações', conteudos: [
     'A Geografia e o território',
     'Representação da superfície terrestre (mapas e escalas)',
-    'Localização relativa e absoluta (coordenadas)'
+    'Localização relativa e absoluta (coordenadas)',
+    'Descrição da paisagem'
   ]},
   { id: 'm7', ano: 7, nome: 'Meio natural', conteudos: [
     'Clima: elementos e fatores',
@@ -525,6 +526,97 @@ window.CURRICULO = [
     ER('s36', LO, 1, 'Lisboa fica no hemisfério sul, porque está abaixo do Equador.', 'no hemisfério sul, porque está abaixo', 'no hemisfério norte, porque está acima', ['no hemisfério sul, porque está acima', 'no hemisfério este, porque está abaixo'], 'Lisboa fica a norte do Equador, a cerca de 39° N.', 't7')
   );
 
+  /* =====================================================================
+     7.º ANO — resto do ano: paisagem, mapas, clima e biomas, relevo, rios, litoral
+     Linguagem muito simples, muitas imagens, quase sempre 3 opções.
+     ===================================================================== */
+  var M7 = function (id, cont, d, enun, ops, expl, img) { var q = E(id, cont, d, enun, ops, expl, img); q.unidade = 'm7'; return q; };
+  var PA = 'Descrição da paisagem', CL = 'Clima: elementos e fatores', BI = 'Climas e formações vegetais', RE = 'Relevo', RI = 'Rios e bacias hidrográficas', LI = 'Litoral';
+  var MWm = function (id, cont, d, alvos, enun, expl) { return { id: id, tipo: 'mapa', unidade: 'm7', conteudo: cont, dificuldade: d, enunciado: enun, mapa: { modo: 'pais', alvos: alvos }, explicacao: expl }; };
+  var T_LX = { tipo: 'linha', titulo: 'Temperatura média em Lisboa', unidade: '°C', fonte: 'IPMA, normais climatológicas 1981-2010 (valores arredondados)', cab: ['Mês', '°C'], linhas: [['Jan', 12], ['Mar', 15], ['Mai', 18], ['Jul', 23], ['Set', 22], ['Nov', 15]] };
+  var P_LX = { tipo: 'barras', titulo: 'Precipitação em Lisboa', unidade: 'mm', fonte: 'IPMA, normais climatológicas 1981-2010 (valores arredondados)', cab: ['Mês', 'mm'], linhas: [['Jan', 100], ['Mar', 54], ['Mai', 52], ['Jul', 4], ['Set', 34], ['Nov', 118]] };
+  P.push(
+    /* ---- Paisagem ---- */
+    E7('s37', PA, 1, 'O que é uma paisagem?', ['Tudo o que vemos à nossa volta num lugar', 'Só as árvores', 'Só os prédios'], 'A paisagem é o que vemos num lugar: o relevo, a água, as plantas, as casas, as estradas…'),
+    E7('s38', PA, 1, 'Qual destes é um elemento natural da paisagem?', ['Um rio', 'Uma estrada', 'Uma casa'], 'Os elementos naturais não foram feitos pelas pessoas: rios, montanhas, plantas, o mar.'),
+    E7('s39', PA, 1, 'Qual destes é um elemento humano da paisagem?', ['Uma ponte', 'Uma montanha', 'O mar'], 'Os elementos humanos foram construídos pelas pessoas: pontes, casas, estradas, campos cultivados.'),
+    E7('s40', PA, 1, 'O que está no primeiro plano (1)?', ['Um campo com flores', 'As montanhas', 'A aldeia'], 'O primeiro plano é o que está mais perto de quem observa, na parte de baixo da imagem.', 'planos-paisagem'),
+    E7('s41', PA, 1, 'O que está no último plano (3)?', ['As montanhas', 'As flores', 'As casas'], 'O último plano é o que está mais longe, lá ao fundo.', 'planos-paisagem'),
+    E7('s42', PA, 1, 'Esta paisagem é natural ou humanizada?', ['Humanizada', 'Natural'], 'Há prédios, carros e estradas: as pessoas mudaram muito a paisagem. É humanizada.', 'cidade'),
+    E7('s43', PA, 2, 'Observar a paisagem através de uma fotografia é…', ['Observação indireta', 'Observação direta'], 'Direta: no próprio lugar, com os nossos olhos. Indireta: através de fotografias, vídeos ou mapas.'),
+    V('s44', PA, 1, 'As pessoas podem transformar a paisagem.', true, 'Ex.: construir casas e estradas, cortar florestas, fazer campos de cultivo.', null, 't7'),
+    RQ('s45', PA, 1, 'Diz um elemento natural e um elemento humano que vês da janela da escola.', 'Ex.: natural – o rio Tejo, o céu, as árvores; humano – a ponte 25 de Abril, os prédios, as ruas', 'Natural: não foi feito pelas pessoas. Humano: foi construído pelas pessoas.', 't7'),
+
+    /* ---- Formas de representar e unidades territoriais ---- */
+    E7('s46', ES, 1, 'Qual é a forma de representar a Terra que é redonda, como ela?', ['O globo', 'O planisfério', 'A planta'], 'O globo é uma bola, como a Terra. O planisfério é o mundo todo numa folha plana.'),
+    E7('s47', ES, 1, 'Um mapa do mundo inteiro numa folha chama-se…', ['Planisfério', 'Planta', 'Itinerário'], 'Planisfério = planeta numa superfície plana.'),
+    E7('s48', ES, 1, 'Para ver as ruas e os prédios de um bairro, usas…', ['Uma planta', 'Um planisfério', 'Um globo'], 'A planta mostra uma área pequena, como um bairro ou uma casa, com muitos pormenores.'),
+    E7('s49', ES, 2, 'Uma fotografia tirada de um satélite, lá do espaço, é…', ['Uma imagem de satélite', 'Um mapa mental', 'Um itinerário'], 'Os satélites andam à volta da Terra e tiram fotografias. O Google Earth usa estas imagens.'),
+    E7('s50', ES, 1, 'O desenho que fazes de memória do caminho de casa para a escola é…', ['Um mapa mental', 'Um planisfério', 'Uma imagem de satélite'], 'Mapa mental: desenhado de cabeça, com o que nos lembramos.'),
+    E7('s51', ES, 2, 'Ordena do mais pequeno para o maior: freguesia, município, distrito.', ['Freguesia → município → distrito', 'Distrito → município → freguesia', 'Município → freguesia → distrito'], 'Um município (concelho) tem várias freguesias. Um distrito tem vários municípios.'),
+    E7('s52', ES, 1, 'Alcântara é uma freguesia de que município?', ['Lisboa', 'Porto', 'Almada'], 'Alcântara é uma das freguesias do município (concelho) de Lisboa.'),
+    MR('s53', ES, 1, 'portugal', ['lisboa'], 'Clica no distrito onde fica a nossa escola.', 'A escola fica em Alcântara, no município de Lisboa, no distrito de Lisboa.', 't7'),
+    MR('s54', ES, 1, 'aml', ['lisboa'], 'Clica no município (concelho) de Lisboa.', 'Lisboa é o município onde fica Alcântara e a nossa escola.', 't7'),
+
+    /* ---- Estado do tempo e clima ---- */
+    M7('s55', CL, 1, '"Hoje está a chover em Lisboa." Isto é…', ['O estado do tempo', 'O clima'], 'O estado do tempo é o que acontece num momento: hoje, agora, amanhã.'),
+    M7('s56', CL, 2, '"Em Lisboa, os verões costumam ser quentes e secos." Isto é…', ['O clima', 'O estado do tempo'], 'O clima é o que costuma acontecer, durante muitos anos (30 anos ou mais).'),
+    M7('s57', CL, 1, 'Que instrumento mede a temperatura?', ['O termómetro (A)', 'O udómetro (B)'], 'O termómetro mede a temperatura, em graus Celsius (°C).', 'termometro-udometro'),
+    M7('s58', CL, 1, 'Que instrumento mede a chuva?', ['O udómetro (B)', 'O termómetro (A)'], 'O udómetro recolhe a chuva. Mede-se em milímetros (mm).', 'termometro-udometro'),
+    M7('s59', CL, 1, 'A chuva, a neve e o granizo são formas de…', ['Precipitação', 'Temperatura', 'Vento'], 'Precipitação é a água que cai do céu: chuva, neve ou granizo.'),
+    { id: 's60', tipo: 'grafico', unidade: 'm7', conteudo: CL, dificuldade: 1, enunciado: 'Qual é o mês mais quente em Lisboa?', grafico: T_LX, opcoes: ['Julho', 'Janeiro', 'Novembro'], correta: 0, explicacao: 'O ponto mais alto da linha é julho: 23 °C.' },
+    { id: 's61', tipo: 'grafico', unidade: 'm7', conteudo: CL, dificuldade: 1, enunciado: 'Em que mês chove menos em Lisboa?', grafico: P_LX, opcoes: ['Julho', 'Novembro', 'Janeiro'], correta: 0, explicacao: 'A barra mais pequena é a de julho: quase não chove.' },
+    { id: 's62', tipo: 'grafico', unidade: 'm7', conteudo: CL, dificuldade: 2, enunciado: 'Em Lisboa chove mais…', grafico: P_LX, opcoes: ['No inverno', 'No verão'], correta: 0, explicacao: 'As barras de novembro e janeiro são as maiores. O verão é seco.' },
+    M7('s63', CL, 1, 'Onde podes ver a previsão do estado do tempo para amanhã?', ['No site do IPMA', 'Num atlas antigo', 'Num globo'], 'O IPMA (Instituto Português do Mar e da Atmosfera) faz a previsão do tempo em Portugal.'),
+
+    /* ---- Zonas climáticas e biomas ---- */
+    M7('s64', BI, 1, 'Junto ao Equador fica a zona…', ['Quente (A)', 'Temperada (B)', 'Fria (C)'], 'No Equador o Sol aquece muito durante todo o ano.', 'zonas-climaticas'),
+    M7('s65', BI, 1, 'Junto aos polos fica a zona…', ['Fria (C)', 'Quente (A)', 'Temperada (B)'], 'Nos polos faz muito frio: há gelo e neve quase todo o ano.', 'zonas-climaticas'),
+    M7('s66', BI, 2, 'Portugal fica na zona…', ['Temperada', 'Quente', 'Fria'], 'Portugal fica entre o Equador e o polo norte, na zona temperada: verões quentes e invernos frescos.'),
+    M7('s67', BI, 1, 'Que bioma é este?', ['Floresta equatorial', 'Deserto quente', 'Tundra'], 'Árvores altas, muito verde e muita chuva: é a floresta equatorial, como a Amazónia.', 'bioma-floresta'),
+    M7('s68', BI, 1, 'Que bioma é este?', ['Savana', 'Tundra', 'Floresta equatorial'], 'Erva alta, poucas árvores e girafas: é a savana, em África.', 'bioma-savana'),
+    M7('s69', BI, 1, 'Que bioma é este?', ['Deserto quente', 'Savana', 'Tundra'], 'Areia, muito calor e quase nenhuma chuva: é o deserto quente, como o Saara.', 'bioma-deserto'),
+    M7('s70', BI, 2, 'Que bioma é este?', ['Tundra', 'Deserto quente', 'Savana'], 'Muito frio, plantas muito baixas e nenhuma árvore: é a tundra, perto do polo norte.', 'bioma-tundra'),
+    V('s71', BI, 1, 'Na floresta equatorial chove muito durante todo o ano.', true, 'Muito calor e muita chuva fazem crescer muitas plantas.', 'bioma-floresta', 'm7'),
+    MWm('s72', BI, 1, ['BR'], 'Clica no país onde fica a maior parte da floresta da Amazónia.', 'É o Brasil, na América do Sul.'),
+    MWm('s73', BI, 2, ['DZ', 'LY', 'EG', 'ML', 'NE', 'TD', 'SD', 'MR', 'EH'], 'Clica num país onde fica o deserto do Saara.', 'O Saara fica no norte de África: Argélia, Líbia, Egito, Mali, Níger, Chade…'),
+    M7('s74', BI, 1, 'Cortar muitas árvores de uma floresta chama-se…', ['Desflorestação', 'Urbanização', 'Precipitação'], 'A desflorestação destrói a casa de muitos animais e plantas.'),
+
+    /* ---- Relevo ---- */
+    M7('s75', RE, 1, 'Qual letra mostra uma montanha?', ['A', 'C', 'D'], 'A montanha é alta e tem o topo em bico.', 'relevo-formas'),
+    M7('s76', RE, 1, 'Qual letra mostra uma planície?', ['D', 'A', 'C'], 'A planície é baixa e plana.', 'relevo-formas'),
+    M7('s77', RE, 2, 'Qual letra mostra um planalto?', ['C', 'D', 'E'], 'O planalto é plano, como a planície, mas fica alto.', 'relevo-formas'),
+    M7('s78', RE, 1, 'O que é a letra B, onde passa o rio?', ['Um vale', 'Uma montanha', 'Uma planície'], 'O vale é a parte baixa entre montanhas, por onde costuma passar um rio.', 'relevo-formas'),
+    M7('s79', RE, 1, 'A altitude é…', ['A altura de um lugar em relação ao nível do mar', 'A distância ao Equador', 'A temperatura de um lugar'], 'O nível do mar é o 0 metros. A Serra da Estrela tem quase 2000 m de altitude.'),
+    M7('s80', RE, 2, 'Em que elevação a subida é mais inclinada (maior declive)?', ['A, onde as curvas estão juntas', 'B, onde as curvas estão afastadas'], 'Curvas de nível muito juntas = terreno muito inclinado.', 'curvas-nivel'),
+    M7('s81', RE, 2, 'Num mapa hipsométrico, as cores castanhas mostram…', ['As terras mais altas', 'As terras mais baixas', 'O mar'], 'Verde = terras baixas. Amarelo e castanho = terras cada vez mais altas.'),
+    MR('s82', RE, 2, 'portugal', ['guarda', 'castelo-branco'], 'Clica num distrito onde fica a Serra da Estrela, a montanha mais alta de Portugal continental.', 'A Serra da Estrela fica entre os distritos da Guarda e de Castelo Branco. O ponto mais alto é a Torre, com quase 2000 m.', 'm7'),
+    MWm('s83', RE, 2, ['NP', 'CN', 'IN', 'BT'], 'Clica num país onde ficam os Himalaias, as montanhas mais altas do mundo.', 'Nos Himalaias fica o Evereste, com mais de 8800 m. Ficam no Nepal, na China, na Índia e no Butão.'),
+    MWm('s84', RE, 2, ['CL', 'AR', 'PE', 'BO', 'EC', 'CO', 'VE'], 'Clica num país atravessado pela cordilheira dos Andes.', 'Os Andes vão de norte a sul da América do Sul, junto ao oceano Pacífico.'),
+
+    /* ---- Rios ---- */
+    M7('s85', RI, 1, 'Onde começa o rio (A)?', ['Na nascente', 'Na foz', 'No afluente'], 'A nascente é o sítio onde o rio nasce, normalmente numa montanha.', 'rio-percurso'),
+    M7('s86', RI, 1, 'Onde o rio chega ao mar (C) chama-se…', ['Foz', 'Nascente', 'Afluente'], 'A foz é o fim do rio, onde ele entra no mar.', 'rio-percurso'),
+    M7('s87', RI, 1, 'O rio mais pequeno que se junta ao rio principal (B) chama-se…', ['Afluente', 'Foz', 'Nascente'], 'Os afluentes levam água para o rio principal.', 'rio-percurso'),
+    M7('s88', RI, 1, 'Que rio passa em Lisboa, ao lado de Alcântara?', ['Tejo', 'Douro', 'Guadiana'], 'O Tejo nasce em Espanha e chega ao mar em Lisboa.'),
+    V('s89', RI, 2, 'O rio Tejo nasce em Espanha.', true, 'O Tejo nasce em Espanha e é o rio mais comprido da Península Ibérica.', null, 'm7'),
+    M7('s90', RI, 2, 'A quantidade de água que passa num rio chama-se…', ['Caudal', 'Altitude', 'Foz'], 'No inverno o caudal costuma ser maior, porque chove mais.'),
+    M7('s91', RI, 2, 'A bacia hidrográfica é…', ['Toda a área que leva água para um rio e os seus afluentes', 'Uma bacia para lavar a roupa', 'O sítio onde o rio nasce'], 'É como um grande funil: a chuva que cai nessa área vai parar ao mesmo rio.'),
+    MWm('s92', RI, 1, ['EG'], 'Clica no país onde o rio Nilo chega ao mar.', 'É o Egito. O Nilo é um dos maiores rios do mundo.'),
+    V('s93', RI, 2, 'A água dos rios desgasta as rochas e transporta areia e pedras.', true, 'Chama-se erosão fluvial: o rio vai escavando o vale.', null, 'm7'),
+
+    /* ---- Litoral ---- */
+    M7('s94', LI, 1, 'O litoral é…', ['A zona onde a terra encontra o mar', 'O interior do país', 'O alto de uma montanha'], 'Portugal tem muito litoral, virado para o oceano Atlântico.'),
+    M7('s95', LI, 1, 'O que é a letra B, junto ao mar, com areia?', ['Uma praia', 'Uma arriba', 'Uma ilha'], 'A praia é feita de areia ou de pequenas pedras, junto ao mar.', 'litoral-formas'),
+    M7('s96', LI, 2, 'A parede de rocha alta junto ao mar (A) chama-se…', ['Arriba', 'Praia', 'Baía'], 'As arribas são rochas altas que o mar vai desgastando.', 'litoral-formas'),
+    M7('s97', LI, 1, 'Um bocado de terra com mar à volta (E) é…', ['Uma ilha', 'Um cabo', 'Uma praia'], 'Uma ilha tem água por todos os lados. Um conjunto de ilhas é um arquipélago (ex.: Açores).', 'litoral-formas'),
+    M7('s98', LI, 2, 'A terra que entra pelo mar dentro (C) chama-se…', ['Cabo', 'Baía', 'Ilha'], 'O cabo entra pelo mar. A baía é o contrário: é o mar que entra pela terra.', 'litoral-formas'),
+    M7('s99', LI, 2, 'O mar que entra pela terra (D) chama-se…', ['Baía', 'Cabo', 'Arriba'], 'Na baía o mar fica mais calmo. Muitas vezes há lá uma praia.', 'litoral-formas'),
+    MR('s100', LI, 2, 'aml', ['sintra'], 'Clica no concelho onde fica o Cabo da Roca, o ponto mais a oeste da Europa continental.', 'O Cabo da Roca fica no concelho de Sintra.', 'm7'),
+    V('s101', LI, 1, 'O Tejo chega ao mar em Lisboa através de um estuário.', true, 'O estuário é a foz larga de um rio, onde a água doce se mistura com a água do mar.', null, 'm7'),
+    M7('s102', LI, 2, 'Construir muitos prédios mesmo em cima das praias e das dunas…', ['Estraga o litoral', 'Protege o litoral', 'Não muda nada'], 'Chama-se pressão urbanística. Destrói as dunas e deixa a costa mais exposta ao mar.')
+  );
+
   var todos = function (ids) { return ids; };
   var Q = [
     { id: 'z01', titulo: 'Demografia: revisão do 1.º período', descricao: 'Natalidade, mortalidade, crescimento natural e efetivo, migrações.', perguntas: todos(['b01','b02','b03','b04','b05','b06','b07','b26','b28','b08','b09','b10','b11']) },
@@ -550,7 +642,15 @@ window.CURRICULO = [
     { id: 'z13', titulo: 'Escalas: medir no mapa', descricao: 'Escala numérica e gráfica, medir com a régua, grande e pequena escala.', perguntas: ['s01','s02','s03','s07','s06','s04','s05','s08','s09','s10','s11','s12'], turmas: ['7.º A', '7.º B'] },
     { id: 'z14', titulo: 'Onde fica? Localização relativa', descricao: 'Pontos cardeais e colaterais, rosa dos ventos e planta do bairro.', perguntas: ['s13','s14','s15','s16','s17','s18','s19','s20','s21','s24','s22','s23'], turmas: ['7.º A', '7.º B'] },
     { id: 'z15', titulo: 'Latitude e longitude', descricao: 'Equador, Greenwich, hemisférios e coordenadas geográficas.', perguntas: ['s25','s26','s30','s31','s32','s27','s28','s29','s35','s36','s33','s34'], turmas: ['7.º A', '7.º B'] },
-    { id: 'z16', titulo: 'Revisão 7.º ano: escalas e localização', descricao: 'Um pouco de tudo, para rever antes da questão-aula.', perguntas: ['s02','s05','s06','s08','s13','s15','s18','s21','s25','s27','s29','s35'], turmas: ['7.º A', '7.º B'] }
+    { id: 'z16', titulo: 'Revisão 7.º ano: escalas e localização', descricao: 'Um pouco de tudo, para rever antes da questão-aula.', perguntas: ['s02','s05','s06','s08','s13','s15','s18','s21','s25','s27','s29','s35'], turmas: ['7.º A', '7.º B'] },
+    { id: 'z23', titulo: 'O que é a paisagem?', descricao: '1.º período: elementos naturais e humanos, planos de observação.', perguntas: ['s37','s38','s39','s40','s41','s42','s43','s44','s45'], turmas: ['7.º A', '7.º B'] },
+    { id: 'z24', titulo: 'Mapas, plantas e globos', descricao: '1.º período: formas de representar a Terra; freguesia, município e distrito.', perguntas: ['s46','s47','s48','s50','s49','s52','s51','s53','s54'], turmas: ['7.º A', '7.º B'] },
+    { id: 'z25', titulo: 'Estado do tempo e clima', descricao: '2.º período: tempo ou clima, temperatura e precipitação, gráficos de Lisboa.', perguntas: ['s55','s56','s57','s58','s59','s60','s61','s62','s63'], turmas: ['7.º A', '7.º B'] },
+    { id: 'z26', titulo: 'Zonas climáticas e biomas', descricao: '2.º período: zona quente, temperada e fria; floresta, savana, deserto e tundra.', perguntas: ['s64','s65','s66','s67','s68','s69','s70','s71','s72','s73','s74'], turmas: ['7.º A', '7.º B'] },
+    { id: 'z27', titulo: 'Formas de relevo', descricao: '2.º e 3.º períodos: montanha, planície, planalto, vale, altitude e grandes montanhas.', perguntas: ['s75','s76','s78','s77','s79','s80','s81','s82','s83','s84'], turmas: ['7.º A', '7.º B'] },
+    { id: 'z28', titulo: 'Os rios', descricao: '3.º período: nascente, afluente, foz, caudal, o Tejo e o Nilo.', perguntas: ['s85','s86','s87','s88','s89','s90','s91','s92','s93'], turmas: ['7.º A', '7.º B'] },
+    { id: 'z29', titulo: 'O litoral', descricao: '3.º período: praia, arriba, cabo, baía, ilha e estuário.', perguntas: ['s94','s95','s96','s97','s98','s99','s100','s101','s102'], turmas: ['7.º A', '7.º B'] },
+    { id: 'z30', titulo: 'Revisão 7.º ano: meio natural', descricao: 'Um pouco de tudo: clima, biomas, relevo, rios e litoral.', perguntas: ['s55','s57','s64','s67','s69','s75','s78','s85','s86','s88','s95','s97'], turmas: ['7.º A', '7.º B'] }
   ];
   Q.forEach(function (q) { q.turmas = q.turmas || ['8.º A', '8.º B']; q.base = true; });
   /* No banco a opção certa está escrita em primeiro lugar; aqui roda-se para
