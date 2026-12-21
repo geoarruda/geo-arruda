@@ -6,7 +6,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function dono() {
       return request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() == 'EMAIL_DO_DONO';
+        && request.auth.token.email.lower() == 'nunoguerracapelas@gmail.com';
     }
     function prof() {
       return dono() || (request.auth != null && request.auth.token.email_verified == true

@@ -15,5 +15,5 @@ window.GEO_CONFIG = {
     messagingSenderId: '327928060503',
     appId: '1:327928060503:web:eaa6b45d146131200be112'
   },
-  dono: ''
+  dono: 'nunoguerracapelas@gmail.com'
 };
