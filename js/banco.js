@@ -1,11 +1,25 @@
 /* =====================================================================
-   BANCO DE PERGUNTAS DE DEMONSTRAÇÃO — Geografia 8.º ano
+   BANCO DE PERGUNTAS DE DEMONSTRAÇÃO — Geografia (3.º ciclo)
    Estas perguntas vêm com o site. As que criares na Área do professor
    ficam guardadas à parte (e podes editar ou esconder estas).
    Dados marcados como "ilustrativos" são inventados para o exercício.
    ===================================================================== */
 window.CURRICULO = [
-  { id: 'pop', nome: 'População e povoamento', conteudos: [
+  /* ---- 7.º ano ---- */
+  { id: 't7', ano: 7, nome: 'A Terra: estudos e representações', conteudos: [
+    'A Geografia e o território',
+    'Representação da superfície terrestre (mapas e escalas)',
+    'Localização relativa e absoluta (coordenadas)'
+  ]},
+  { id: 'm7', ano: 7, nome: 'Meio natural', conteudos: [
+    'Clima: elementos e fatores',
+    'Climas e formações vegetais',
+    'Relevo',
+    'Rios e bacias hidrográficas',
+    'Litoral'
+  ]},
+  /* ---- 8.º ano ---- */
+  { id: 'pop', ano: 8, nome: 'População e povoamento', conteudos: [
     'Crescimento da população',
     'Estrutura etária e pirâmides',
     'Distribuição da população',
@@ -16,7 +30,7 @@ window.CURRICULO = [
     'Morfologia e funções urbanas',
     'Problemas urbanos e qualidade de vida'
   ]},
-  { id: 'eco', nome: 'Atividades económicas', conteudos: [
+  { id: 'eco', ano: 8, nome: 'Atividades económicas', conteudos: [
     'Recursos naturais',
     'Setores de atividade',
     'Agricultura',
@@ -25,6 +39,18 @@ window.CURRICULO = [
     'Serviços e comércio',
     'Turismo',
     'Transportes e comunicações'
+  ]},
+  /* ---- 9.º ano ---- */
+  { id: 'd9', ano: 9, nome: 'Contrastes de desenvolvimento', conteudos: [
+    'Países desenvolvidos e em desenvolvimento',
+    'Indicadores de desenvolvimento (IDH)',
+    'Interdependência e cooperação'
+  ]},
+  { id: 'r9', ano: 9, nome: 'Riscos, ambiente e sociedade', conteudos: [
+    'Riscos naturais',
+    'Riscos mistos',
+    'Proteção e controlo do ambiente',
+    'Alterações climáticas'
   ]}
 ];
 

@@ -1,6 +1,6 @@
-# Instruções para o Claude — Geo Arruda
+# Instruções para o Claude — Geo Farruda (repositório geo-arruda)
 
-Plataforma de Geografia (8.º ano) do professor Nuno Capelas, EB Francisco de Arruda (Alcântara, Lisboa).
+Plataforma de Geografia do 3.º ciclo (7.º, 8.º e 9.º anos; nome visível "Geo Farruda") do professor Nuno Capelas, EB Francisco de Arruda (Alcântara, Lisboa).
 O site é publicado pelo GitHub Pages a partir do ramo `main` deste repositório.
 
 ## Regras
@@ -20,7 +20,7 @@ O site é publicado pelo GitHub Pages a partir do ramo `main` deste repositório
 ## Estrutura
 - `index.html`: estrutura e estilos.
 - `js/config.js`: configuração Firebase e e-mail do responsável.
-- `js/banco.js`: currículo (AE do 8.º ano) e perguntas e quizzes de demonstração.
+- `js/banco.js`: currículo por ano (AE de 7.º, 8.º e 9.º), unidades com campo `ano` e perguntas e quizzes de demonstração.
 - `js/mapa.js`: mapa-mundo gerado (Natural Earth 110m, projeção Natural Earth 1, 1000×520). Não editar à mão.
 - `js/nucleo.js`: utilidades e armazenamento (camadas: banco base → dados.json → dados do professor).
 - `js/questoes.js`: desenho dos 6 tipos de pergunta, gráficos e mapa.

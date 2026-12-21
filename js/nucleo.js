@@ -227,13 +227,16 @@ function todosResultados() { return Object.keys(Dados.col.resultados).map(functi
 
 function cfg() {
   var c = Dados.col.config.geral || {};
-  return { turmas: c.turmas || ['8.º A', '8.º B'], extra: c.extra || {}, pin: c.pin || null };
+  return { turmas: c.turmas || ['7.º A', '7.º B', '8.º A', '8.º B'], extra: c.extra || {}, pin: c.pin || null };
 }
 function guardarCfg(mud) { var c = Object.assign({ id: 'geral' }, Dados.col.config.geral || {}, mud); guardar('config', c); }
 function curriculo() {
   var x = cfg().extra;
-  return window.CURRICULO.map(function (u) { return { id: u.id, nome: u.nome, conteudos: u.conteudos.concat(x[u.id] || []) }; });
+  return window.CURRICULO.map(function (u) { return { id: u.id, ano: u.ano, nome: u.nome, conteudos: u.conteudos.concat(x[u.id] || []) }; });
 }
+var ANOS = [7, 8, 9];
+function anoUnidade(id) { var u = window.CURRICULO.filter(function (u) { return u.id === id; })[0]; return u ? u.ano : null; }
+function anosDoQuiz(q) { var s = {}; unidadesDoQuiz(q).forEach(function (u) { var a = anoUnidade(u); if (a) s[a] = 1; }); return Object.keys(s).map(Number).sort(); }
 function nomeUnidade(id) { var u = window.CURRICULO.filter(function (u) { return u.id === id; })[0]; return u ? u.nome : id; }
 function perguntasDoQuiz(q) { var m = perguntasMap(); return (q.perguntas || []).map(function (id) { return m[id]; }).filter(Boolean); }
 function unidadesDoQuiz(q) { var s = {}; perguntasDoQuiz(q).forEach(function (p) { s[p.unidade] = 1; }); return Object.keys(s); }

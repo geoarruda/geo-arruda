@@ -1,7 +1,7 @@
 /* =====================================================================
    APP: navegação e páginas públicas (Atividades, Praticar, Ajuda)
    ===================================================================== */
-var HOME = { turma: '', u: '' };
+var HOME = { turma: '', ano: 0, u: '' };
 var TREINO = { u: '', c: '', d: '', n: 10, tempo: false };
 
 var ILUSTRACAO = '<svg viewBox="0 0 600 330" role="img" aria-label="Ponte 25 de Abril sobre o Tejo, vista de Alcântara">' +
@@ -33,12 +33,12 @@ function render() {
   if (Dados.modo === 'cache' && r !== 'professor') { var av = document.createElement('div'); av.className = 'wrap'; av.innerHTML = '<p class="aviso">Sem ligação à base de dados. Estás a usar a última cópia guardada neste computador. Os resultados ficam guardados aqui e são enviados mais tarde.</p>'; app.prepend(av); }
 }
 
-function quizzesVisiveis(turma, u) {
-  return todosQuizzes().filter(function (q) { return perguntasDoQuiz(q).length && (!turma || (q.turmas || []).indexOf(turma) >= 0) && (!u || unidadesDoQuiz(q).indexOf(u) >= 0); });
+function quizzesVisiveis(turma, u, ano) {
+  return todosQuizzes().filter(function (q) { return perguntasDoQuiz(q).length && (!turma || (q.turmas || []).indexOf(turma) >= 0) && (!u || unidadesDoQuiz(q).indexOf(u) >= 0) && (!ano || anosDoQuiz(q).indexOf(ano) >= 0); });
 }
 function cartaoQuiz(q, soTreino) {
   var ps = perguntasDoQuiz(q), tipos = tiposDoQuiz(q);
-  return '<article class="cartao"><span class="unid">' + unidadesDoQuiz(q).map(nomeUnidade).join(' · ') + '</span><h3>' + esc(q.titulo) + '</h3><p>' + esc(q.descricao || '') + '</p>' +
+  return '<article class="cartao"><span class="unid">' + anosDoQuiz(q).map(function (x) { return x + '.º ano'; }).join(', ') + ' · ' + unidadesDoQuiz(q).map(nomeUnidade).join(' · ') + '</span><h3>' + esc(q.titulo) + '</h3><p>' + esc(q.descricao || '') + '</p>' +
     '<div class="meta"><span class="etq">' + ps.length + ' perguntas</span>' + tipos.map(function (t) { return '<span class="etq">' + TIPOS[t].n + '</span>'; }).join('') + '</div>' +
     '<div class="acoes">' + (soTreino ? '' : '<button class="btn p" data-proj="' + q.id + '">Projetar</button>') + '<button class="btn ' + (soTreino ? 'r' : 'o') + '" data-treino="' + q.id + '">Treinar</button></div></article>';
 }
@@ -48,19 +48,21 @@ function ligarCartoes(el) {
 }
 
 function renderInicio(app) {
-  var turmas = cfg().turmas, lista = quizzesVisiveis(HOME.turma, HOME.u);
+  var turmas = cfg().turmas, lista = quizzesVisiveis(HOME.turma, HOME.u, HOME.ano);
   app.innerHTML =
-    '<section class="hero"><div class="wrap"><div><h1>Geografia para jogar em turma</h1><p>Quizzes, mapas, gráficos e desafios por equipas para o 8.º ano. Projeta no quadro, controla o ritmo e mostra a resposta quando quiseres.</p>' +
+    '<section class="hero"><div class="wrap"><div><h1>Geografia para jogar em turma</h1><p>Quizzes, mapas, gráficos e desafios por equipas para o 7.º, 8.º e 9.º anos. Projeta no quadro, controla o ritmo e mostra a resposta quando quiseres.</p>' +
     '<div class="acoes"><a class="btn p" href="#atividades" id="irLista">Escolher atividade</a><a class="btn o" href="#praticar">Treino individual</a></div></div><div class="ilus">' + ILUSTRACAO + '</div></div></section>' +
     '<section class="sec" id="atividades"><div class="wrap"><h2>Atividades</h2><div class="filtros"><button class="chip' + (!HOME.turma ? ' on' : '') + '" data-ht="">Todas as turmas</button>' + turmas.map(function (t) { return '<button class="chip' + (HOME.turma === t ? ' on' : '') + '" data-ht="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') +
-    '<span style="width:12px"></span><button class="chip' + (!HOME.u ? ' on' : '') + '" data-hu="">Todos os temas</button>' + window.CURRICULO.map(function (u) { return '<button class="chip' + (HOME.u === u.id ? ' on' : '') + '" data-hu="' + u.id + '">' + esc(u.nome) + '</button>'; }).join('') + '</div>' +
-    (lista.length ? '<div class="grelha">' + lista.map(function (q) { return cartaoQuiz(q, false); }).join('') + '</div>' : '<div class="vazio">Não há atividades com estes filtros. Cria uma na Área do professor.</div>') + '</div></section>' +
+    '</div><div class="filtros" style="margin-top:-8px"><button class="chip' + (!HOME.ano ? ' on' : '') + '" data-ha="0">Todos os anos</button>' + ANOS.map(function (n) { return '<button class="chip' + (HOME.ano === n ? ' on' : '') + '" data-ha="' + n + '">' + n + '.º ano</button>'; }).join('') +
+    (HOME.ano ? '<span style="width:12px"></span><button class="chip' + (!HOME.u ? ' on' : '') + '" data-hu="">Todos os temas</button>' + window.CURRICULO.filter(function (u) { return u.ano === HOME.ano; }).map(function (u) { return '<button class="chip' + (HOME.u === u.id ? ' on' : '') + '" data-hu="' + u.id + '">' + esc(u.nome) + '</button>'; }).join('') : '') + '</div>' +
+    (lista.length ? '<div class="grelha">' + lista.map(function (q) { return cartaoQuiz(q, false); }).join('') + '</div>' : '<div class="vazio">' + (HOME.ano ? 'Ainda não há atividades para o ' + HOME.ano + '.º ano com estes filtros. Podes criá-las na Área do professor, ou pedir-me para as preparar.' : 'Não há atividades com estes filtros. Cria uma na Área do professor.') + '</div>') + '</div></section>' +
     '<section class="faixa"><div class="wrap">' +
     [['Escolhe e projeta', 'Liga o computador ao projetor, escolhe um quiz e carrega em Projetar.'], ['Equipas ou turma toda', 'Até 6 equipas, todas a responder ou por turnos. Sem contas nem nomes de alunos.'], ['Tu controlas o ritmo', 'Seta → avança, R mostra a resposta, T liga o cronómetro, F põe em ecrã inteiro.'], ['Resultados guardados', 'Na Área do professor vês o que correu bem e os conteúdos com mais dificuldades.']].map(function (x) { return '<div><h3>' + x[0] + '</h3><p>' + x[1] + '</p></div>'; }).join('') +
     '</div></section>';
   $('#irLista').onclick = function (e) { e.preventDefault(); $('#atividades').scrollIntoView({ behavior: 'smooth' }); };
   $$('[data-ht]').forEach(function (b) { b.onclick = function () { HOME.turma = b.dataset.ht; renderInicio(app); $('#atividades').scrollIntoView(); }; });
   $$('[data-hu]').forEach(function (b) { b.onclick = function () { HOME.u = b.dataset.hu; renderInicio(app); $('#atividades').scrollIntoView(); }; });
+  $$('[data-ha]').forEach(function (b) { b.onclick = function () { HOME.ano = +b.dataset.ha; HOME.u = ''; renderInicio(app); $('#atividades').scrollIntoView(); }; });
   ligarCartoes(app);
 }
 
@@ -73,7 +75,7 @@ function renderPraticar(app) {
     '<label class="campo"><span>Dificuldade</span><select id="tD"><option value="">Qualquer</option>' + [1, 2, 3].map(function (d) { return '<option value="' + d + '"' + (t.d === String(d) ? ' selected' : '') + '>' + DIF[d] + '</option>'; }).join('') + '</select></label>' +
     '<label class="campo"><span>Perguntas</span><select id="tN">' + [5, 10, 15, 20].map(function (n) { return '<option' + (t.n === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label></div>' +
     '<label style="margin-bottom:12px;display:block"><input type="checkbox" id="tT"' + (t.tempo ? ' checked' : '') + '> Contra o relógio (20 segundos por pergunta)</label><div class="acoes"><button class="btn p" id="tGo">Começar treino</button><span id="tInfo" style="color:var(--ink2);align-self:center"></span></div></div>' +
-    '<h2>Ou escolhe um quiz</h2><div class="grelha">' + quizzesVisiveis('', '').map(function (q) { return cartaoQuiz(q, true); }).join('') + '</div></div>';
+    '<h2>Ou escolhe um quiz</h2><div class="grelha">' + quizzesVisiveis('', '', 0).map(function (q) { return cartaoQuiz(q, true); }).join('') + '</div></div>';
   var info = function () { var n = filtrarPerguntas({ u: t.u, c: t.c, d: t.d, t: '', x: '' }).length; $('#tInfo').textContent = n + ' perguntas disponíveis'; };
   $('#tU').onchange = function () { t.u = this.value; t.c = ''; renderPraticar(app); };
   $('#tC').onchange = function () { t.c = this.value; info(); };

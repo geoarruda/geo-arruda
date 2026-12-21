@@ -1,6 +1,6 @@
-# Geo Arruda — Geografia 8.º ano
+# Geo Farruda — Geografia (7.º, 8.º e 9.º anos)
 
-Plataforma de quizzes, mapas e desafios por equipas para projetar na aula.
+Plataforma de quizzes, mapas e desafios por equipas para projetar na aula. Nome visível: Geo Farruda (o repositório e o projeto Firebase chamam-se geo-arruda).
 EB Francisco de Arruda (Alcântara, Lisboa).
 
 ## O que está nesta pasta

@@ -59,7 +59,7 @@ function ecraPin(app) {
 }
 
 /* -------------------- PERGUNTAS -------------------- */
-function opcoesUnidades(sel, todas) { return (todas ? '<option value="">Todas as unidades</option>' : '') + curriculo().map(function (u) { return '<option value="' + u.id + '"' + (u.id === sel ? ' selected' : '') + '>' + esc(u.nome) + '</option>'; }).join(''); }
+function opcoesUnidades(sel, todas) { var cur = curriculo(); return (todas ? '<option value="">Todas as unidades</option>' : '') + ANOS.map(function (a) { return '<optgroup label="' + a + '.º ano">' + cur.filter(function (u) { return u.ano === a; }).map(function (u) { return '<option value="' + u.id + '"' + (u.id === sel ? ' selected' : '') + '>' + esc(u.nome) + '</option>'; }).join('') + '</optgroup>'; }).join(''); }
 function opcoesConteudos(u, sel, todos) {
   var us = curriculo().filter(function (x) { return !u || x.id === u; });
   return (todos ? '<option value="">Todos os conteúdos</option>' : '') + us.map(function (x) { return x.conteudos.map(function (c) { return '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join(''); }).join('');
@@ -244,7 +244,7 @@ function listaQuizzes(pc) {
   var qs = todosQuizzes();
   pc.innerHTML = '<div class="barra-acoes"><button class="btn p" id="novoQ">+ Novo quiz</button><span style="color:var(--ink2)">' + qs.length + ' quizzes</span></div><div class="grelha">' + qs.map(function (q) {
     var n = perguntasDoQuiz(q).length;
-    return '<article class="cartao"><span class="unid">' + unidadesDoQuiz(q).map(nomeUnidade).join(' · ') + '</span><h3>' + esc(q.titulo) + '</h3><p>' + esc(q.descricao || '') + '</p><div class="meta"><span class="etq">' + n + ' perguntas</span>' + (q.turmas || []).map(function (t) { return '<span class="etq">' + esc(t) + '</span>'; }).join('') + (q.relampago ? '<span class="etq">relâmpago</span>' : '') + '</div>' +
+    return '<article class="cartao"><span class="unid">' + anosDoQuiz(q).map(function (a) { return a + '.º ano'; }).join(', ') + ' · ' + unidadesDoQuiz(q).map(nomeUnidade).join(' · ') + '</span><h3>' + esc(q.titulo) + '</h3><p>' + esc(q.descricao || '') + '</p><div class="meta"><span class="etq">' + n + ' perguntas</span>' + (q.turmas || []).map(function (t) { return '<span class="etq">' + esc(t) + '</span>'; }).join('') + (q.relampago ? '<span class="etq">relâmpago</span>' : '') + '</div>' +
       '<div class="acoes"><button class="btn s p" data-a="proj" data-id="' + q.id + '">Projetar</button><button class="btn s o" data-a="ed" data-id="' + q.id + '">Editar</button><button class="btn s o" data-a="dup" data-id="' + q.id + '">Duplicar</button><button class="btn s d" data-a="del" data-id="' + q.id + '">Apagar</button></div></article>';
   }).join('') + '</div>';
   $('#novoQ').onclick = function () { PROF.quiz = { id: uid('z'), titulo: '', descricao: '', turmas: cfg().turmas.slice(), perguntas: [], novo: true }; PROF.qf = { u: '', c: '', t: '', d: '', x: '' }; render(); };
@@ -341,9 +341,9 @@ function vistaTurmas(pc) {
   var h = '<div class="editor"><div><h3>Turmas</h3><table class="t"><tbody>' + c.turmas.map(function (t, i) { return '<tr><td><input type="text" data-tn="' + i + '" value="' + esc(t) + '"></td><td style="width:1%"><button class="btn s d" data-trm="' + i + '">Remover</button></td></tr>'; }).join('') + '</tbody></table>' +
     '<div class="barra-acoes"><input type="text" id="nt" placeholder="Nova turma, ex.: 7.º A" style="width:auto;flex:1"><button class="btn r" id="addT">Adicionar</button></div><p class="teclas">Mudar o nome de uma turma não altera os resultados antigos.</p>' +
     (modoContas() ? blocoAcesso() : '<h3 style="margin-top:24px">Código de acesso</h3><button class="btn o" id="mudaPin">Mudar o código</button>') + '</div>';
-  h += '<div><h3>Unidades e conteúdos</h3><p class="teclas" style="margin-top:0">Organizados segundo as Aprendizagens Essenciais do 8.º ano. Podes acrescentar conteúdos teus.</p>' + curriculo().map(function (u) {
+  h += '<div><h3>Unidades e conteúdos</h3><p class="teclas" style="margin-top:0">Organizados por ano, segundo as Aprendizagens Essenciais de Geografia. Podes acrescentar conteúdos teus.</p>' + curriculo().map(function (u) {
     var extra = c.extra[u.id] || [];
-    return '<div class="cartao" style="margin-bottom:12px"><h3>' + esc(u.nome) + '</h3><div class="meta">' + u.conteudos.map(function (x) { var e = extra.indexOf(x) >= 0; return '<span class="etq">' + esc(x) + (e ? ' <button class="btn s d" style="min-height:24px;padding:0 6px" data-crm="' + u.id + '" data-cv="' + esc(x) + '" aria-label="Remover ' + esc(x) + '">✕</button>' : '') + '</span>'; }).join('') + '</div><div class="barra-acoes" style="margin:4px 0 0"><input type="text" data-nc="' + u.id + '" placeholder="Novo conteúdo" style="width:auto;flex:1"><button class="btn s r" data-ac="' + u.id + '">Adicionar</button></div></div>';
+    return '<div class="cartao" style="margin-bottom:12px"><span class="unid">' + u.ano + '.º ano</span><h3>' + esc(u.nome) + '</h3><div class="meta">' + u.conteudos.map(function (x) { var e = extra.indexOf(x) >= 0; return '<span class="etq">' + esc(x) + (e ? ' <button class="btn s d" style="min-height:24px;padding:0 6px" data-crm="' + u.id + '" data-cv="' + esc(x) + '" aria-label="Remover ' + esc(x) + '">✕</button>' : '') + '</span>'; }).join('') + '</div><div class="barra-acoes" style="margin:4px 0 0"><input type="text" data-nc="' + u.id + '" placeholder="Novo conteúdo" style="width:auto;flex:1"><button class="btn s r" data-ac="' + u.id + '">Adicionar</button></div></div>';
   }).join('') + '</div></div>';
   pc.innerHTML = h;
   $$('[data-tn]').forEach(function (i) { i.onchange = function () { var t = c.turmas.slice(); var v = i.value.trim(); if (!v) return; t[+i.dataset.tn] = v; guardarCfg({ turmas: t }); toast('Turma atualizada.'); }; });
@@ -397,7 +397,7 @@ function pacoteDados(semResultados) {
   return o;
 }
 function importarPacote(j) {
-  if (!j || j.app !== 'geo-arruda') throw new Error('Este ficheiro não parece ser uma cópia do Geo Arruda.');
+  if (!j || j.app !== 'geo-arruda') throw new Error('Este ficheiro não parece ser uma cópia do Geo Farruda.');
   var n = 0;
   COLS.forEach(function (c) { (j[c] || []).forEach(function (x) { if (x && x.id) { guardar(c, x); n++; } }); });
   return n;
@@ -440,7 +440,7 @@ function vistaDocumentos(pc) {
     '<label class="campo"><span>Endereço da pasta (começa por https://)</span><input type="text" id="dU" value="' + esc(d.url || '') + '" placeholder="https://…sharepoint.com/… ou https://drive.google.com/…"><small>O endereço sozinho não dá acesso a ninguém: só entra quem tu convidaste.</small></label>' +
     '<div class="barra-acoes"><button class="btn r" id="dG">Guardar</button>' + (ok ? '<button class="btn d" id="dA">Remover ligação</button>' : '') + '</div></div>' +
     '<div class="prev"><h3 style="margin-top:0">Como preparar a pasta (uma vez)</h3><ol style="padding-left:20px;margin:0 0 12px">' +
-    '<li>Entra no <b>OneDrive</b> com a tua conta da escola (ou no Google Drive).</li><li>Cria uma pasta, por exemplo <i>Geografia 8.º ano 26-27</i>, e dentro as subpastas que quiseres.</li>' +
+    '<li>Entra no <b>OneDrive</b> com a tua conta da escola (ou no Google Drive).</li><li>Cria uma pasta, por exemplo <i>Geografia 26-27</i>, e dentro as subpastas que quiseres.</li>' +
     '<li>Clica na pasta com o botão direito → <b>Partilhar</b>. Escolhe <b>Pessoas específicas</b>, escreve o e-mail da coordenadora e dá-lhe permissão para editar (ou só ver).</li>' +
     '<li>Copia o endereço da pasta (barra de endereço do navegador) e cola-o aqui ao lado.</li></ol>' +
     '<p style="margin:0;color:var(--ink2);font-size:15px">Os ficheiros ficam como os carregaste (PowerPoint, Word, Excel, PDF, imagens). Abrem no navegador sem instalar nada, descarregam-se, renomeiam-se e movem-se entre pastas. Ficheiros apagados vão para a reciclagem e cada ficheiro guarda versões anteriores.</p></div></div>';
