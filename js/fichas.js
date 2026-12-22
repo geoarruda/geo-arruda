@@ -11,7 +11,9 @@
 var FICHAS = [
   { id: 'volta-ao-mundo', onde: [7, 8], tema: 'Países e continentes', t: 'Volta ao mundo em 12 paragens', d: 'Descobrem 12 países por pistas e traçam a rota no mapa.', tempo: '30 min', modo: 'Pares' },
   { id: 'caca-ao-tesouro', onde: [7], tema: 'Localização', t: 'Caça ao tesouro com coordenadas', d: 'A latitude e a longitude dão as letras do nome de uma ilha.', tempo: '30 min', modo: 'Individual ou pares' },
-  { id: 'constroi-a-tua-cidade', onde: [8], tema: 'Espaços urbanos', t: 'Constrói a tua cidade', d: 'Põem casas, lojas e fábricas numa planta, com oito regras.', tempo: '40 min', modo: 'Grupo' }
+  { id: 'constroi-a-tua-cidade', onde: [8], tema: 'Espaços urbanos', t: 'Constrói a tua cidade', d: 'Põem casas, lojas e fábricas numa planta, com oito regras.', tempo: '40 min', modo: 'Grupo' },
+  { id: 'detetives-do-bairro', onde: [8], tema: 'Espaços urbanos', t: 'Detetives do bairro', d: 'Encontram dez problemas urbanos num desenho e propõem soluções.', tempo: '35 min', modo: 'Individual ou pares' },
+  { id: 'desenha-a-ilha', onde: [7], tema: 'Relevo, rios e litoral', t: 'Desenha a ilha', d: 'Desenham uma ilha passo a passo e usam a rosa dos ventos e a escala.', tempo: '40 min', modo: 'Individual' }
 ];
 var FICHAS_SITIOS = [[7, '7.º ano'], [8, '8.º ano'], [9, '9.º ano'], ['sozinho', '📁 Fichas para fazer sozinho']];
 var FIC = { onde: '' };
