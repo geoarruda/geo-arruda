@@ -26,6 +26,9 @@ O site é publicado pelo GitHub Pages a partir do ramo `main` deste repositório
 - `js/mapa-pt.js`: mapas de Portugal continental (distritos) e da AML (concelhos), gerados a partir da CAOP (DGT) simplificada. Não editar à mão. Numa pergunta: `mapa: { base: 'portugal' | 'aml', … }`.
 - `js/imagens.js`: ilustrações originais em SVG para as perguntas (`imagem: { id: '…' }`); fotografias por endereço com `imagem: { url, alt, fonte }`.
 - `js/indicadores.js`: dados dos mapas temáticos por país (Banco Mundial e ONU/PNUD), gerados. Não editar à mão.
+- `js/antartida.js`: contorno da Antártida para a página "Mapas" (Natural Earth 110m), gerado. Não editar à mão.
+- `js/capitais.js`: capitais por país, mostradas na página "Mapas". Nos quizzes não aparecem, para não dar respostas.
+- Continentes: seguir sempre o manual, com seis (África, América, Antártida, Ásia, Europa e Oceânia). América do Norte, Central e do Sul são partes da América, não continentes.
 - `js/mapas.js`: página "Mapas" (continentes e mapas temáticos, comparar, esconder nomes e valores).
 - `js/imprimir.js` e `imprimir/*.svg`: "Mapas para imprimir" (A4, preto e branco, mudo ou com nomes). Os SVG são gerados (Natural Earth e CAOP): não editar à mão. Os nomes estão no grupo `.nomes`; os números dos países pequenos e a chave em `data-chave`.
 - `js/fichas.js` e `fichas/`: página "Fichas de aula" (`#fichas`), por ano e tema, com botões Ficha, Soluções e Word. Para acrescentar uma ficha: uma entrada em `FICHAS` e os ficheiros `<id>.pdf`, `<id>-solucoes.pdf`, `<id>.docx` e `<id>.png` (miniatura). O Nuno decidiu (22/12/2026) ter as soluções no site, porque só os professores o usam. As fichas partem do modelo Word da escola; os programas que as geram estão na pasta do projeto, em `Fichas de aula/gerador`. Nunca pôr dados de alunos nas fichas nem nas propriedades dos ficheiros.

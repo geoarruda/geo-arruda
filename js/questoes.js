@@ -82,7 +82,7 @@ function nomePais(c, base) {
   var m = window.GEO_MAPA; var x = m.countries.filter(function (p) { return p.c === c; })[0] || m.dots.filter(function (p) { return p.c === c; })[0]; return x ? x.n : c;
 }
 function criarMapa(el, o) {
-  var B = dadosBase(o.base), M = window.GEO_MAPA, W = B ? B.W : 1000, H = B ? B.H : 520, R = H / W, api = {};
+  var B = dadosBase(o.base), M = window.GEO_MAPA, AQ = !B && o.antartida && window.GEO_ANTARTIDA, W = B ? B.W : 1000, H = B ? B.H : AQ ? 540 : 520, R = H / W, api = {};
   var vb = { x: 0, y: 0, w: W, h: H };
   el.classList.add('mapa');
   var conteudo = B
@@ -90,7 +90,7 @@ function criarMapa(el, o) {
       B.regioes.map(function (c) { return '<path class="c" data-c="' + c.c + '" d="' + c.d + '"/>'; }).join('') + '</g><g class="rot">' +
       (B.rotulos || []).map(function (t) { var p = window.geoProjBase(o.base, t.lon, t.lat); return '<text x="' + p[0] + '" y="' + p[1] + '"' + (t.v ? ' transform="rotate(-90 ' + p[0] + ' ' + p[1] + ')"' : '') + ' text-anchor="middle">' + esc(t.t) + '</text>'; }).join('') + '</g>'
     : '<path class="esf" d="' + M.sphere + '"/><path class="grat" d="' + M.graticule + '"/><g>' +
-      M.countries.map(function (c) { return '<path class="c" data-c="' + c.c + '" d="' + c.d + '"/>'; }).join('') +
+      (AQ ? '<path class="c" data-c="AQ" d="' + AQ.d + '"/>' : '') + M.countries.map(function (c) { return '<path class="c" data-c="' + c.c + '" d="' + c.d + '"/>'; }).join('') +
       M.dots.map(function (c) { return '<circle class="c" data-c="' + c.c + '" cx="' + c.x + '" cy="' + c.y + '" r="3.2"/>'; }).join('') + '</g>';
   el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-label="' + esc(NOMES_BASE[o.base] || NOMES_BASE.mundo) + '"' + (B ? ' class="base-pt"' : '') + '>' + conteudo + '<g class="pins"></g></svg>' +
     '<div class="zoom"><button type="button" data-z="1" aria-label="Aproximar">+</button><button type="button" data-z="-1" aria-label="Afastar">−</button><button type="button" data-z="0" aria-label="Ver o mapa todo">○</button></div><div class="nome"></div>';
