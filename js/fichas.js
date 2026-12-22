@@ -8,11 +8,12 @@
    onde: 7, 8, 9 ou 'sozinho' (pasta à parte, que só abre no seu botão; entradas em js/fichas-sozinho.js). Uma ficha pode estar em mais do que um sítio.
    Os casos Murdoku (js/murdoku.js) entram aqui sozinhos, no 8.º ano.
    ===================================================================== */
+/* Imprimir sempre só de um lado: quando a ficha tem duas páginas, os alunos precisam das duas à vista. */
 var FICHAS = [
   { id: 'volta-ao-mundo', onde: [7, 8], tema: 'Países e continentes', t: 'Volta ao mundo em 12 paragens', d: 'Descobrem 12 países por pistas e traçam a rota no mapa.', tempo: '30 min', modo: 'Pares' },
   { id: 'caca-ao-tesouro', onde: [7], tema: 'Localização', t: 'Caça ao tesouro com coordenadas', d: 'A latitude e a longitude dão as letras do nome de uma ilha.', tempo: '30 min', modo: 'Individual ou pares' },
   { id: 'constroi-a-tua-cidade', onde: [8], tema: 'Espaços urbanos', t: 'Constrói a tua cidade', d: 'Põem casas, lojas e fábricas numa planta, com oito regras.', tempo: '40 min', modo: 'Grupo' },
-  { id: 'detetives-do-bairro', onde: [8], tema: 'Espaços urbanos', t: 'Detetives do bairro', d: 'Encontram dez problemas urbanos num desenho e propõem soluções.', tempo: '35 min', modo: 'Individual ou pares' },
+  { id: 'detetives-do-bairro', onde: [8], tema: 'Espaços urbanos', t: 'Detetives do bairro', d: 'Observam uma rua, descobrem o que é problema urbano e propõem soluções.', tempo: '35 min', modo: 'Individual ou pares' },
   { id: 'desenha-a-ilha', onde: [7], tema: 'Relevo, rios e litoral', t: 'Desenha a ilha', d: 'Desenham uma ilha passo a passo e usam a rosa dos ventos e a escala.', tempo: '40 min', modo: 'Individual' }
 ];
 var FICHAS_SITIOS = [[7, '7.º ano'], [8, '8.º ano'], [9, '9.º ano'], ['sozinho', '📁 Fichas para fazer sozinho']];
@@ -36,7 +37,7 @@ function renderFichas(app) {
   if (MUR.sel) return renderMurFolha(app);
   var sitios = FICHAS_SITIOS.filter(function (s) { return FICHAS.some(function (f) { return f.onde.indexOf(s[0]) >= 0; }); });
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Fichas de aula</h1></div>' +
-    '<p class="imp-intro">Folhas A4 para imprimir antes da aula. <b>Ficha</b> abre a folha dos alunos e <b>Soluções</b> abre a do professor. Imprime em frente e verso.</p>' +
+    '<p class="imp-intro">Folhas A4 para imprimir antes da aula. <b>Ficha</b> abre a folha dos alunos e <b>Soluções</b> abre a do professor. As fichas com duas páginas são para imprimir <b>só de um lado</b>, em duas folhas, para os alunos as terem lado a lado.</p>' +
     '<div class="filtros">' + [['', 'Todas']].concat(sitios).map(function (s) { return '<button class="chip' + (String(FIC.onde) === String(s[0]) ? ' on' : '') + '" data-onde="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' +
     sitios.filter(function (s) { return FIC.onde ? String(s[0]) === FIC.onde : s[0] !== 'sozinho'; }).map(function (s) {
       var l = FICHAS.filter(function (f) { return f.onde.indexOf(s[0]) >= 0; }).map(function (f) { return { tema: f.tema, h: fichaCartao(f) }; }), temas = [];
