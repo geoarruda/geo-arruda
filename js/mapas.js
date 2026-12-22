@@ -1,7 +1,7 @@
 /* =====================================================================
    MAPAS TEMÁTICOS: um ecrã para projetar na parte de "visualizar" da aula.
    Escolhe-se o indicador e o mapa-mundo muda de cores (5 classes, do claro
-   para o escuro). Clicar num país mostra o nome e o valor.
+   para o escuro). Passar a seta (ou clicar) num país mostra o nome, o valor e a capital.
    Dados: js/indicadores.js (Banco Mundial e ONU).
    ===================================================================== */
 var MAPAS = { a: 'continentes', b: 'natalidade', comparar: false, esconder: false };
@@ -9,12 +9,21 @@ var COR_SEQ = ['#cce3fd', '#84b9f3', '#338ced', '#1b64be', '#0e3d7e'];
 var COR_SEM = '#d9dde0';
 var CONTINENTES = [
   { k: 'af', n: 'África', cor: '#257de0', lon: 20, lat: 5 },
-  { k: 'an', n: 'América do Norte e Central', cor: '#f47230', lon: -100, lat: 45 },
-  { k: 'asul', n: 'América do Sul', cor: '#00b894', lon: -60, lat: -15 },
+  { k: 'am', n: 'América', cor: '#f47230', lon: -84, lat: 14 },
+  { k: 'an', n: 'Antártida', cor: '#a78bda', lon: 20, lat: -79 },
   { k: 'as', n: 'Ásia', cor: '#f2a600', lon: 95, lat: 45 },
   { k: 'eu', n: 'Europa', cor: '#ee7fac', lon: 20, lat: 54 },
   { k: 'oc', n: 'Oceânia', cor: '#008a17', lon: 135, lat: -25 }
 ];
+/* Os seis continentes do manual: a América é um só continente. Os dados distinguem
+   América do Norte e Central ('an') e América do Sul ('asul'); aqui juntam-se. */
+function continenteDe(c) {
+  var parte = window.GEO_PARTES.filter(function (p) { return p.c === c; })[0];
+  if (parte) return CONTINENTES.filter(function (x) { return x.k === parte.cont; })[0];
+  var k = c === 'AQ' ? 'an' : window.GEO_IND.continentes[c];
+  if (c !== 'AQ' && (k === 'an' || k === 'asul')) k = 'am';
+  return CONTINENTES.filter(function (x) { return x.k === k; })[0];
+}
 function camadaMapa(k) { return k === 'continentes' ? null : window.GEO_IND.mundo[k]; }
 function opcoesCamadas(sel) {
   var I = window.GEO_IND.mundo;
@@ -45,40 +54,49 @@ function painelMapaHTML(lado) {
     '<p class="ind-expl"></p><div class="mapa-t"></div><div class="legenda"></div><p class="fonte-ind"></p></section>';
 }
 function montarPainel(lado) {
-  var el = $('#pm' + lado), k = MAPAS[lado], L = camadaMapa(k), cont = window.GEO_IND.continentes;
+  var el = $('#pm' + lado), k = MAPAS[lado], L = camadaMapa(k);
   $('select', el).onchange = function () { MAPAS[lado] = this.value; montarPainel(lado); };
   var rotulo = function (c) {
     if (MAPAS.esconder) return '';
-    var nome = nomePais(c);
-    if (!L) { var ct = CONTINENTES.filter(function (x) { return x.k === cont[c]; })[0]; return nome + (ct ? ' · ' + ct.n : ''); }
+    if (c === 'AQ') return window.GEO_ANTARTIDA.n + '\nNão tem países nem capital';
+    if (c === 'FR-gf') return 'Guiana Francesa · América\nCapital: Caiena (território de França)';
+    if (!L && (c === 'RU' || c === 'RU-as')) return 'Rússia · Europa e Ásia\nCapital: ' + window.GEO_CAPITAIS.RU;
+    var nome = nomePais(c), cap = window.GEO_CAPITAIS[c], linha2 = cap ? '\nCapital: ' + cap : '';
+    if (!L) { var ct = continenteDe(c); return nome + (ct ? ' · ' + ct.n : '') + linha2; }
     var v = L.valores[c];
-    return nome + ': ' + (v == null ? 'sem dados' : fmtValor(v, L));
+    return nome + ': ' + (v == null ? 'sem dados' : fmtValor(v, L)) + linha2;
   };
   var foco = null;
-  var mp = criarMapa($('.mapa-t', el), { mostrarNomes: true, rotulo: rotulo, semAlvo: function () { return foco ? rotulo(foco) : ''; }, onClique: function (c) {
+  var mp = criarMapa($('.mapa-t', el), { antartida: true, mostrarNomes: true, rotulo: rotulo, semAlvo: function () { return foco ? rotulo(foco) : ''; }, onClique: function (c) {
     if (!c.pais) return;
     foco = c.pais; $$('.foco', el).forEach(function (n) { n.classList.remove('foco'); });
-    $$('[data-c="' + c.pais + '"]', el).forEach(function (n) { n.classList.add('foco'); });
+    $$(c.pais.indexOf('RU') === 0 ? '[data-c^="RU"]' : '[data-c="' + c.pais + '"]', el).forEach(function (n) { n.classList.add('foco'); });
     mp.setNome(rotulo(c.pais));
   } });
+  /* no mapa dos continentes, a Rússia divide-se nos Urais e a Guiana Francesa fica na América */
+  if (!L) {
+    var gp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    gp.innerHTML = window.GEO_PARTES.map(function (p) { return '<path class="c" data-c="' + p.c + '" d="' + p.d + '"/>'; }).join('');
+    var sv = $('.mapa-t svg', el); sv.insertBefore(gp, sv.querySelector('.pins'));
+  }
   /* cores */
   var cores = L ? coresDe(L) : null;
   $$('.mapa-t [data-c]', el).forEach(function (n) {
     var c = n.dataset.c, f = COR_SEM;
-    if (!L) { var ct = CONTINENTES.filter(function (x) { return x.k === cont[c]; })[0]; if (ct) f = ct.cor; }
+    if (!L) { var ct = continenteDe(c); if (ct) f = ct.cor; }
     else if (L.valores[c] != null) f = cores[classeDe(L.valores[c], L.cortes)];
     n.style.fill = f;
   });
   /* nomes dos continentes escritos no mapa */
-  if (!L) {
+  if (!L && !MAPAS.esconder) {
     var g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'rot-cont');
     g.innerHTML = CONTINENTES.map(function (x) { var p = window.geoProj(x.lon, x.lat); return '<text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" text-anchor="middle">' + esc(x.n) + '</text>'; }).join('');
     var svg = $('.mapa-t svg', el); svg.insertBefore(g, svg.querySelector('.pins'));
   }
   /* explicação, legenda e fonte */
-  $('.ind-expl', el).textContent = L ? L.explicacao : 'Os seis continentes habitados. Clica num país para ver o nome.';
+  $('.ind-expl', el).textContent = L ? L.explicacao : MAPAS.esconder ? 'Que continentes são estes?' : 'Os seis continentes. Passa a seta por um país, ou toca nele, para ver o nome e a capital.';
   var leg = '';
-  if (!L) leg = CONTINENTES.map(function (x) { return '<span class="li"><i style="background:' + x.cor + '"></i>' + esc(x.n) + '</span>'; }).join('');
+  if (!L) leg = CONTINENTES.map(function (x) { return '<span class="li"><i style="background:' + x.cor + '"></i>' + (MAPAS.esconder ? '?' : esc(x.n)) + '</span>'; }).join('');
   else {
     var iv = intervalos(L);
     leg = L.palavras.map(function (p, i) { return '<span class="li"><i style="background:' + cores[i] + '"></i><b>' + esc(p) + '</b>' + (MAPAS.esconder ? '' : ' <small>' + esc(iv[i]) + '</small>') + '</span>'; }).join('') +
