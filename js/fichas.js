@@ -16,7 +16,7 @@ var FICHAS = [
   { id: 'detetives-do-bairro', onde: [8], tema: 'Espaços urbanos', t: 'Detetives do bairro', d: 'Observam uma rua, descobrem o que é problema urbano e propõem soluções.', tempo: '35 min', modo: 'Individual ou pares' },
   { id: 'desenha-a-ilha', onde: [7], tema: 'Relevo, rios e litoral', t: 'Desenha a ilha', d: 'Desenham uma ilha passo a passo e usam a rosa dos ventos e a escala.', tempo: '40 min', modo: 'Individual' }
 ];
-var FICHAS_SITIOS = [[7, '7.º ano'], [8, '8.º ano'], [9, '9.º ano'], ['sozinho', '📁 Fichas para fazer sozinho']];
+var FICHAS_SITIOS = [[7, '7.º ano'], [8, '8.º ano'], [9, '9.º ano'], ['sozinho', '📁 NEE']];
 var FIC = { onde: '' };
 
 function fichaCartao(f) {
