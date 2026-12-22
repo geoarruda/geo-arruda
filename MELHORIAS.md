@@ -23,6 +23,7 @@ Prioridade pensada para turmas com muitas dificuldades, com aula projetada e equ
 - [x] Página inicial com atalhos grandes (Quizzes, Mapas, Lugares, Mapas para imprimir, Área do professor). "Atividades" e "Praticar" juntaram-se em "Quizzes": cada quiz tem "Projetar" e "Experimentar".
 - [x] Mapas para imprimir: 13 mapas A4 a preto e branco, mudos ou com nomes (mundo, continentes, cada continente, América Central, Península Ibérica, Portugal por distritos, AML por concelhos, Lisboa por freguesias), com escala e norte.
 - [x] Lugares: fotografias livres de direitos para projetar (plantas ortogonal, irregular e radioconcêntrica; funções urbanas), com "Ver no mapa" em satélite.
+- [x] Lugares: "Lisboa que mudou" (Alcântara, centro e zona oriental: antes e hoje) e "Paisagens do mundo" (climas quentes, temperados, frios, polos e montanha), com planisfério pequeno e "Esconder nomes" para adivinhar.
 - [x] O site pede ao Google para não aparecer nas pesquisas (noindex).
 
 ## A seguir (por ordem)
