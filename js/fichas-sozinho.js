@@ -26,7 +26,7 @@ FICHAS = FICHAS.concat([
   { id: 'sozinho-labirinto-mar', onde: ['sozinho'], tema: '7.º ano: rio e litoral', t: 'Labirinto do barco', d: 'Leva o barco até ao mar. É o labirinto mais fácil.' },
   { id: 'sozinho-pontos-cacilheiro', onde: ['sozinho'], tema: '7.º ano: rio e litoral', t: 'O barco do Tejo', d: 'Liga os pontos do 1 ao 20 e pinta.' },
   { id: 'sozinho-tracar-lugares', onde: ['sozinho'], tema: '7.º ano: rio e litoral', t: 'Rio, mar, serra e praia', d: 'Passa por cima das palavras.', sol: false },
-  { id: 'simples-detetives-do-bairro', onde: ['sozinho'], tema: '8.º ano: fichas da turma, mais simples', t: 'Detetives do bairro (simples)', d: 'Cinco problemas já numerados no desenho, com as palavras dadas.', tempo: '30 min' },
-  { id: 'simples-constroi-a-tua-cidade', onde: ['sozinho'], tema: '8.º ano: fichas da turma, mais simples', t: 'Constrói a tua cidade (simples)', d: 'A cidade já está meio feita. Faltam lojas, fábricas e jardins.', tempo: '30 min' },
-  { id: 'simples-volta-ao-mundo', onde: ['sozinho'], tema: '8.º ano: fichas da turma, mais simples', t: 'Volta ao mundo (simples)', d: 'Seis países em vez de doze, já numerados no mapa.', tempo: '30 min' }
+  { id: 'simples-detetives-do-bairro', onde: ['sozinho'], tema: '8.º ano: fichas da turma, mais simples', t: 'Detetives do bairro (simples)', d: 'Põem uma cruz no que é problema. Há cinco problemas e três coisas que não são.', tempo: '30 min', modo: '2 folhas, só frente' },
+  { id: 'simples-constroi-a-tua-cidade', onde: ['sozinho'], tema: '8.º ano: fichas da turma, mais simples', t: 'Constrói a tua cidade (simples)', d: 'A cidade já está meio feita. Faltam lojas, fábricas e jardins.', tempo: '30 min', modo: '2 folhas, só frente' },
+  { id: 'simples-volta-ao-mundo', onde: ['sozinho'], tema: '8.º ano: fichas da turma, mais simples', t: 'Volta ao mundo (simples)', d: 'Seis países em vez de doze, já numerados no mapa.', tempo: '30 min', modo: '2 folhas, só frente' }
 ]);
