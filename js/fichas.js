@@ -1,0 +1,47 @@
+/* =====================================================================
+   FICHAS DE AULA: folhas A4 para imprimir, arrumadas por ano e tema.
+   Para acrescentar uma ficha: uma entrada em FICHAS e os ficheiros em fichas/
+     <id>.pdf             a ficha
+     <id>-solucoes.pdf    as soluções (sol: false se não houver)
+     <id>.docx            a versão para editar em Word (word: false se não houver)
+     <id>.png             a miniatura do cartão (só a figura principal, cerca de 500 px de largura)
+   onde: 7, 8, 9 ou 'sozinho' (pasta à parte, que só abre no seu botão; entradas em js/fichas-sozinho.js). Uma ficha pode estar em mais do que um sítio.
+   Os casos Murdoku (js/murdoku.js) entram aqui sozinhos, no 8.º ano.
+   ===================================================================== */
+var FICHAS = [
+  { id: 'volta-ao-mundo', onde: [7, 8], tema: 'Países e continentes', t: 'Volta ao mundo em 12 paragens', d: 'Descobrem 12 países por pistas e traçam a rota no mapa.', tempo: '30 min', modo: 'Pares' },
+  { id: 'caca-ao-tesouro', onde: [7], tema: 'Localização', t: 'Caça ao tesouro com coordenadas', d: 'A latitude e a longitude dão as letras do nome de uma ilha.', tempo: '30 min', modo: 'Individual ou pares' },
+  { id: 'constroi-a-tua-cidade', onde: [8], tema: 'Espaços urbanos', t: 'Constrói a tua cidade', d: 'Põem casas, lojas e fábricas numa planta, com oito regras.', tempo: '40 min', modo: 'Grupo' }
+];
+var FICHAS_SITIOS = [[7, '7.º ano'], [8, '8.º ano'], [9, '9.º ano'], ['sozinho', '📁 Fichas para fazer sozinho']];
+var FIC = { onde: '' };
+
+function fichaCartao(f) {
+  var b = 'fichas/' + f.id;
+  return '<article class="imp-cartao"><div class="imp-mini fic-mini"><img src="' + b + '.png" alt="" loading="lazy"></div><h3>' + esc(f.t) + '</h3><p class="fic-d">' + esc(f.d) + '</p>' +
+    '<div class="meta">' + [f.tempo, f.modo].filter(Boolean).map(function (x) { return '<span class="etq">' + esc(x) + '</span>'; }).join('') + '</div>' +
+    '<div class="acoes"><a class="btn p s" href="' + b + '.pdf" target="_blank" rel="noopener">Ficha</a>' + (f.sol === false ? '' : '<a class="btn o s" href="' + b + '-solucoes.pdf" target="_blank" rel="noopener">Soluções</a>') +
+    (f.word === false ? '' : '<a class="fic-word" href="' + b + '.docx" download>Word</a>') + '</div></article>';
+}
+function murCartoes() {
+  var abrir = function (s) { return '<button class="btn p s" data-mur="' + s + '">Ficha</button>'; };
+  return [{ tema: 'População', h: '<article class="imp-cartao"><div class="imp-mini mur-mini">' + murTabuleiro(MUR_EXEMPLO, 'mex') + '</div><h3>Murdoku: como se joga</h3><p class="fic-d">Regras e exemplo resolvido, para projetar antes do primeiro caso.</p><div class="acoes"><button class="btn p s" data-mur="regras">Abrir</button><button class="btn o s" data-mur="tudo">Os 4 casos</button></div></article>' }]
+    .concat(MURDOKU.map(function (c, i) {
+      return { tema: c.p === '1.º período' ? 'População' : 'Espaços urbanos', h: '<article class="imp-cartao"><div class="imp-mini mur-mini">' + murTabuleiro(c, 'm' + c.id) + '</div><h3>Murdoku ' + (i + 1) + ': ' + esc(c.t) + '</h3><p class="fic-d">Mistério de dedução sobre ' + esc(c.tema.charAt(0).toLowerCase() + c.tema.slice(1)) + '.</p><div class="meta"><span class="etq">' + c.nivel + '</span></div><div class="acoes">' + abrir(c.id) + '<button class="btn o s" data-mur="' + c.id + '" data-sol="1">Soluções</button></div></article>' };
+    }));
+}
+function renderFichas(app) {
+  if (MUR.sel) return renderMurFolha(app);
+  var sitios = FICHAS_SITIOS.filter(function (s) { return FICHAS.some(function (f) { return f.onde.indexOf(s[0]) >= 0; }); });
+  app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Fichas de aula</h1></div>' +
+    '<p class="imp-intro">Folhas A4 para imprimir antes da aula. <b>Ficha</b> abre a folha dos alunos e <b>Soluções</b> abre a do professor. Imprime em frente e verso.</p>' +
+    '<div class="filtros">' + [['', 'Todas']].concat(sitios).map(function (s) { return '<button class="chip' + (String(FIC.onde) === String(s[0]) ? ' on' : '') + '" data-onde="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' +
+    sitios.filter(function (s) { return FIC.onde ? String(s[0]) === FIC.onde : s[0] !== 'sozinho'; }).map(function (s) {
+      var l = FICHAS.filter(function (f) { return f.onde.indexOf(s[0]) >= 0; }).map(function (f) { return { tema: f.tema, h: fichaCartao(f) }; }), temas = [];
+      if (s[0] === 8) l = l.concat(murCartoes());
+      l.forEach(function (x) { if (temas.indexOf(x.tema) < 0) temas.push(x.tema); });
+      return '<h2 class="imp-g fic-ano">' + s[1] + '</h2>' + '<div class="fic-temas">' + temas.map(function (t) { return '<section><h3 class="fic-tema">' + esc(t) + '</h3><div class="fic-cartoes">' + l.filter(function (x) { return x.tema === t; }).map(function (x) { return x.h; }).join('') + '</div></section>'; }).join('') + '</div>';
+    }).join('') + '</div>';
+  $$('[data-onde]', app).forEach(function (b) { b.onclick = function () { FIC.onde = b.dataset.onde; renderFichas(app); }; });
+  $$('[data-mur]', app).forEach(function (b) { b.onclick = function () { MUR.sel = b.dataset.mur; MUR.sol = !!b.dataset.sol; renderFichas(app); window.scrollTo(0, 0); }; });
+}
