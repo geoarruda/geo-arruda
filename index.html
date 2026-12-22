@@ -358,6 +358,33 @@ details.mais[open] summary{margin-bottom:8px}
 .folha-rodape{font-size:clamp(8px,.9vw,11px);margin-top:4px}
 .folha-rodape p{margin:2px 0}
 .chave span{margin-right:10px;white-space:nowrap}
+/* Murdoku */
+.mur-mini{height:190px;padding:6px}.mur-mini svg{height:100%;width:auto;max-width:100%}
+.mur{font-size:15px;line-height:1.35}
+.mur+.mur{margin-top:22px}
+.mur p{margin:0 0 6px}
+.mur h3{font:700 15px Arial,Helvetica,sans-serif;margin:8px 0 3px;color:#000}
+.mur ul,.mur ol{margin:0 0 6px}
+.mur-tab text,.mur-rosa text{font-family:Arial,Helvetica,sans-serif;fill:#000}
+.mt{font-size:17px;font-weight:700;text-anchor:middle}.mz{font-size:12.5px;font-weight:700}.mo{font-size:13px;text-anchor:middle}.mp{font-size:31px;font-weight:700;text-anchor:middle}
+.mur-pistas,.mur-pessoas,.mur-regras{list-style:none;padding:0}
+.mur-pistas li{display:flex;gap:8px;margin:0 0 5px}
+.mur-cx{flex:0 0 13px;height:13px;border:1.5px solid #000;margin-top:3px}
+.mur-meio{display:grid;grid-template-columns:minmax(0,63fr) minmax(0,37fr);gap:18px;align-items:start;margin:4px 0 8px}
+.mur-tab{display:block;width:100%;height:auto}
+.mur-rosa{display:block;width:84px;margin:0 auto}
+.mur-pessoas li{margin:0 0 4px}
+.mur-l{display:inline-flex;width:22px;height:22px;border:1.5px solid #000;border-radius:50%;align-items:center;justify-content:center;font-size:13px;margin-right:4px}
+.mur-regras{font-size:13px}.mur-regras li{margin:0 0 4px;padding-left:10px;position:relative}.mur-regras li:before{content:"•";position:absolute;left:0}
+.mur-resp{line-height:2}.mur-resp .l-a{display:inline-block;width:11em;border-bottom:1px solid #000;height:1em;margin-right:8px}
+.mur-sub{margin:0 0 6px 18px;break-inside:avoid}
+.mur-linha{display:block;height:29px;border-bottom:1px solid #777}
+.mur-passos{padding-left:24px}.mur-passos li{margin:0 0 4px}
+.mur-como .mur-meio{grid-template-columns:minmax(0,50fr) minmax(0,50fr)}
+.mur .mur-ex{font-size:17px;border-top:1px solid #777;padding-top:8px}
+.mur .folha-rodape{margin-top:auto;padding-top:6px}
+@media (max-width:600px){.mur-meio,.mur-como .mur-meio{grid-template-columns:1fr}}
+@media print{.mur-meio{grid-template-columns:minmax(0,63fr) minmax(0,37fr)!important}.mur-como .mur-meio{grid-template-columns:1fr 1fr!important}.mur+.mur{margin-top:0;break-before:page}}
 @media print{
  body{background:#fff}
  .top,footer,.nao-imprimir,#palco,#modal,.aviso,.toast{display:none!important}
@@ -385,6 +412,7 @@ details.mais[open] summary{margin-bottom:8px}
 <script src="js/professor.js"></script>
 <script src="js/mapas.js"></script>
 <script src="js/imprimir.js"></script>
+<script src="js/murdoku.js"></script>
 <script src="js/lugares-dados.js"></script>
 <script src="js/lugares.js"></script>
 <script src="js/banco-mais.js"></script>
