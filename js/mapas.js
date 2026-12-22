@@ -18,6 +18,8 @@ var CONTINENTES = [
 /* Os seis continentes do manual: a América é um só continente. Os dados distinguem
    América do Norte e Central ('an') e América do Sul ('asul'); aqui juntam-se. */
 function continenteDe(c) {
+  var parte = window.GEO_PARTES.filter(function (p) { return p.c === c; })[0];
+  if (parte) return CONTINENTES.filter(function (x) { return x.k === parte.cont; })[0];
   var k = c === 'AQ' ? 'an' : window.GEO_IND.continentes[c];
   if (c !== 'AQ' && (k === 'an' || k === 'asul')) k = 'am';
   return CONTINENTES.filter(function (x) { return x.k === k; })[0];
@@ -57,6 +59,8 @@ function montarPainel(lado) {
   var rotulo = function (c) {
     if (MAPAS.esconder) return '';
     if (c === 'AQ') return window.GEO_ANTARTIDA.n + '\nNão tem países nem capital';
+    if (c === 'FR-gf') return 'Guiana Francesa · América\nCapital: Caiena (território de França)';
+    if (!L && (c === 'RU' || c === 'RU-as')) return 'Rússia · Europa e Ásia\nCapital: ' + window.GEO_CAPITAIS.RU;
     var nome = nomePais(c), cap = window.GEO_CAPITAIS[c], linha2 = cap ? '\nCapital: ' + cap : '';
     if (!L) { var ct = continenteDe(c); return nome + (ct ? ' · ' + ct.n : '') + linha2; }
     var v = L.valores[c];
@@ -66,9 +70,15 @@ function montarPainel(lado) {
   var mp = criarMapa($('.mapa-t', el), { antartida: true, mostrarNomes: true, rotulo: rotulo, semAlvo: function () { return foco ? rotulo(foco) : ''; }, onClique: function (c) {
     if (!c.pais) return;
     foco = c.pais; $$('.foco', el).forEach(function (n) { n.classList.remove('foco'); });
-    $$('[data-c="' + c.pais + '"]', el).forEach(function (n) { n.classList.add('foco'); });
+    $$(c.pais.indexOf('RU') === 0 ? '[data-c^="RU"]' : '[data-c="' + c.pais + '"]', el).forEach(function (n) { n.classList.add('foco'); });
     mp.setNome(rotulo(c.pais));
   } });
+  /* no mapa dos continentes, a Rússia divide-se nos Urais e a Guiana Francesa fica na América */
+  if (!L) {
+    var gp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    gp.innerHTML = window.GEO_PARTES.map(function (p) { return '<path class="c" data-c="' + p.c + '" d="' + p.d + '"/>'; }).join('');
+    var sv = $('.mapa-t svg', el); sv.insertBefore(gp, sv.querySelector('.pins'));
+  }
   /* cores */
   var cores = L ? coresDe(L) : null;
   $$('.mapa-t [data-c]', el).forEach(function (n) {
@@ -78,15 +88,15 @@ function montarPainel(lado) {
     n.style.fill = f;
   });
   /* nomes dos continentes escritos no mapa */
-  if (!L) {
+  if (!L && !MAPAS.esconder) {
     var g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'rot-cont');
     g.innerHTML = CONTINENTES.map(function (x) { var p = window.geoProj(x.lon, x.lat); return '<text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" text-anchor="middle">' + esc(x.n) + '</text>'; }).join('');
     var svg = $('.mapa-t svg', el); svg.insertBefore(g, svg.querySelector('.pins'));
   }
   /* explicação, legenda e fonte */
-  $('.ind-expl', el).textContent = L ? L.explicacao : 'Os seis continentes. Passa a seta por um país, ou toca nele, para ver o nome e a capital.';
+  $('.ind-expl', el).textContent = L ? L.explicacao : MAPAS.esconder ? 'Que continentes são estes?' : 'Os seis continentes. Passa a seta por um país, ou toca nele, para ver o nome e a capital.';
   var leg = '';
-  if (!L) leg = CONTINENTES.map(function (x) { return '<span class="li"><i style="background:' + x.cor + '"></i>' + esc(x.n) + '</span>'; }).join('');
+  if (!L) leg = CONTINENTES.map(function (x) { return '<span class="li"><i style="background:' + x.cor + '"></i>' + (MAPAS.esconder ? '?' : esc(x.n)) + '</span>'; }).join('');
   else {
     var iv = intervalos(L);
     leg = L.palavras.map(function (p, i) { return '<span class="li"><i style="background:' + cores[i] + '"></i><b>' + esc(p) + '</b>' + (MAPAS.esconder ? '' : ' <small>' + esc(iv[i]) + '</small>') + '</span>'; }).join('') +

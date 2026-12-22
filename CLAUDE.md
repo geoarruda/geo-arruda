@@ -27,6 +27,7 @@ O site é publicado pelo GitHub Pages a partir do ramo `main` deste repositório
 - `js/imagens.js`: ilustrações originais em SVG para as perguntas (`imagem: { id: '…' }`); fotografias por endereço com `imagem: { url, alt, fonte }`.
 - `js/indicadores.js`: dados dos mapas temáticos por país (Banco Mundial e ONU/PNUD), gerados. Não editar à mão.
 - `js/antartida.js`: contorno da Antártida para a página "Mapas" (Natural Earth 110m), gerado. Não editar à mão.
+- `js/continentes-partes.js`: Rússia a leste dos Urais (Ásia) e Guiana Francesa (América), para o mapa dos continentes. Gerado a partir de `js/mapa.js`. Não editar à mão.
 - `js/capitais.js`: capitais por país, mostradas na página "Mapas". Nos quizzes não aparecem, para não dar respostas.
 - Continentes: seguir sempre o manual, com seis (África, América, Antártida, Ásia, Europa e Oceânia). América do Norte, Central e do Sul são partes da América, não continentes.
 - `js/mapas.js`: página "Mapas" (continentes e mapas temáticos, comparar, esconder nomes e valores).
