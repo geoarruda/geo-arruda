@@ -246,6 +246,11 @@ kbd{border:1px solid var(--linha);border-bottom-width:2px;border-radius:5px;padd
 .pq .cab .ouvir{margin-left:auto}
 .img-q{margin:0;background:var(--sup);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
 .img-q svg,.img-q img{display:block;width:100%;height:auto;max-height:calc(100vh - 330px);object-fit:contain;border-radius:10px}
+@media(min-width:901px){
+ .projetar .img-q svg,.projetar .img-q img{max-height:max(230px,calc(100vh - 480px))}
+ .projetar .gq .graf svg{max-height:max(230px,calc(100vh - 500px))}
+ .gq .vfw{grid-template-columns:1fr}
+}
 .img-q figcaption{font-size:14px;color:var(--ink2)}.img-q figcaption span{opacity:.8}
 .mapa path.viz{fill:var(--terra);stroke:var(--bg);stroke-width:.5;vector-effect:non-scaling-stroke;pointer-events:none}
 .mapa .base-pt path.c{fill:color-mix(in srgb,var(--ocre) 32%,var(--bg));stroke:var(--ink2);stroke-width:1}
@@ -371,6 +376,7 @@ details.mais[open] summary{margin-bottom:8px}
 <script src="js/imprimir.js"></script>
 <script src="js/lugares-dados.js"></script>
 <script src="js/lugares.js"></script>
+<script src="js/banco-mais.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

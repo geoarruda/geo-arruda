@@ -192,18 +192,19 @@ function desenharQuestao(cont, q, st, o) {
   if (q.tipo === 'escolha') h += img ? '<div class="gq">' + img + ops() + '</div>' : ops();
   else if (q.tipo === 'grafico') h += '<div class="gq">' + graficoHTML(q.grafico) + ops() + '</div>';
   else if (q.tipo === 'vf') {
-    h += img + '<div class="vfw opcs' + (rev ? ' rev' : '') + '">' + [[true, 'Verdadeiro', 'var(--rio)'], [false, 'Falso', 'var(--ponte)']].map(function (v) {
+    h += (img ? '<div class="gq">' + img : '') + '<div class="vfw opcs' + (rev ? ' rev' : '') + '">' + [[true, 'Verdadeiro', 'var(--rio)'], [false, 'Falso', 'var(--ponte)']].map(function (v) {
       var cl = 'op' + (st.sel === v[0] ? ' sel' : '') + (!rev && (st.excl || []).indexOf(v[0]) >= 0 ? ' fora' : '') + (rev && q.resposta === v[0] ? ' certa' : '') + (rev && (st.sel === v[0] || (st.excl || []).indexOf(v[0]) >= 0) && q.resposta !== v[0] ? ' errada' : '');
       return '<button type="button" class="' + cl + '" data-v="' + v[0] + '" style="--c:' + v[2] + '">' + v[1] + (rev && q.resposta === v[0] ? ' ✓' : '') + '</button>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + (img ? '</div>' : '');
   }
   else if (q.tipo === 'rapida') {
-    h += img;
+    if (img) h += '<div class="gq">' + img + '<div>';
     if (!rev) h += '<div class="rapida-ph">' + (pr ? 'Pensa na resposta. Depois carrega em <b>Ver resposta</b>.' : 'Pensem na resposta e escrevam-na. Quem sabe?') + '</div>';
     else {
       h += '<div class="resp">' + esc(q.respostaTexto) + '</div>';
       if (pr) h += '<div class="barra-acoes"><span class="lbl">Acertaste?</span><button type="button" class="btn r' + (st.auto === true ? '' : ' o') + '" data-auto="1">Sim, acertei</button><button type="button" class="btn' + (st.auto === false ? ' p' : ' o') + '" data-auto="0">Não</button></div>';
     }
+    if (img) h += '</div></div>';
   }
   else if (q.tipo === 'mapa') h += '<div class="mapa" id="mapaQ"></div><div class="teclas">' + (q.mapa.modo === 'pais' ? (dadosBase(q.mapa.base) ? (q.mapa.base === 'aml' ? 'Clica num concelho.' : 'Clica num distrito.') : 'Clica num país.') : 'Clica no sítio certo do mapa.') + ' Usa + e − para aproximar e arrasta para mover o mapa.</div>';
   else if (q.tipo === 'erro') {
@@ -283,7 +284,7 @@ function desenharQuestao(cont, q, st, o) {
 /* ---------------- Imagens nas perguntas ----------------
    q.imagem = { id: 'aldeia' } usa uma ilustração do site (js/imagens.js);
    q.imagem = { url: 'https://…', alt: '…', fonte: '…' } usa uma fotografia tua. */
-function urlImagemSegura(u) { u = String(u || '').trim(); return /^https:\/\/[^\s"'<>]+$/i.test(u) || /^imagens\/[\w\-\/.]+$/i.test(u) ? u : ''; }
+function urlImagemSegura(u) { u = String(u || '').trim(); return /^https:\/\/[^\s"'<>]+$/i.test(u) || /^(imagens|img)\/[\w\-\/.]+$/i.test(u) ? u : ''; }
 function imagemHTML(im) {
   if (!im) return '';
   var I = window.ILUSTRACOES || {};
