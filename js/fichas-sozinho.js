@@ -1,4 +1,4 @@
-/* Fichas para fazer sozinho: pasta à parte na página "Fichas de aula".
+/* Pasta "NEE" (necessidades educativas específicas), à parte na página "Fichas de aula".
    Mesmo formato de js/fichas.js, com onde: ['sozinho'].
    Exemplo: { id: 'sozinho-exemplo', onde: ['sozinho'], tema: 'Orientação', t: 'Título', d: 'Uma frase.', tempo: '15 min', sol: false } */
 /* Geradas por "Fichas de aula/gerador-sozinho/fazer.sh", na pasta do projeto. Uma página, uma tarefa, exemplo desenhado e quase sem texto. */
