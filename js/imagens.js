@@ -192,5 +192,98 @@
     '<ellipse cx="150" cy="290" rx="55" ry="28" fill="#9ccf7a" stroke="#e8d08a" stroke-width="6"/>' +
     letra(80, 90, 'A') + letra(520, 70, 'B') + letra(320, 230, 'C') + letra(520, 140, 'D') + letra(150, 290, 'E') + rotulo(330, 330, 'Mar')) };
 
+  /* ---------- 8.º ano: problemas urbanos e funções da cidade ---------- */
+  I['rural-urbano-ab'] = { nome: 'Duas paisagens: A (rural) e B (urbana)', tema: 'Rural ou urbano', svg: svg('Duas paisagens lado a lado. A: campos cultivados, uma casa e árvores. B: prédios altos, estrada e carros',
+    '<rect width="316" height="360" fill="#cfe9f5"/><path d="M0 190 Q160 140 316 180 V360 H0Z" fill="#9ccf7a"/><path d="M0 250 L316 230 V360 H0Z" fill="#d9c27a"/>' +
+    '<g stroke="#b59a4c" stroke-width="4">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<line x1="' + (i * 62) + '" y1="360" x2="' + (60 + i * 40) + '" y2="240"/>'; }).join('') + '</g>' +
+    casa(130, 150, 1.4) + arvore(60, 190, 1.3) + arvore(260, 185, 1.2) +
+    '<rect x="324" width="316" height="360" fill="#d6e6ef"/>' + predio(332, 62, 200, '#7a8fa3') + predio(400, 70, 250, '#b58f6c') + predio(476, 60, 180, '#6d8299') + predio(542, 90, 230, '#9aa7b4') +
+    '<rect x="324" y="300" width="316" height="60" fill="#55606b"/><line x1="324" y1="331" x2="640" y2="331" stroke="#fff" stroke-width="3" stroke-dasharray="22 14"/>' +
+    carro(340, 306, '#d8432a') + carro(420, 306, '#2d5da8') + carro(520, 334, '#e3a32b') + carro(590, 306, '#178383') +
+    '<g font-weight="800" font-size="26" fill="#0f3a53" text-anchor="middle"><circle cx="30" cy="32" r="21" fill="#fff" stroke="#0f3a53" stroke-width="3"/><text x="30" y="41">A</text><circle cx="354" cy="32" r="21" fill="#fff" stroke="#0f3a53" stroke-width="3"/><text x="354" y="41">B</text></g>') };
+
+  I.transito = { nome: 'Fila de trânsito', tema: 'Problemas urbanos', svg: svg('Estrada da cidade com três filas cheias de carros parados e fumo a sair dos escapes',
+    '<rect width="640" height="360" fill="#d3dbe0"/>' + predio(0, 90, 150, '#8d9fb0', 180) + predio(100, 80, 120, '#b58f6c', 180) + predio(190, 100, 165, '#7a8fa3', 180) + predio(300, 80, 130, '#a1a9b3', 180) + predio(390, 110, 160, '#6d8299', 180) + predio(510, 130, 125, '#9aa7b4', 180) +
+    '<rect y="180" width="640" height="180" fill="#55606b"/><g stroke="#fff" stroke-width="4" stroke-dasharray="26 18"><line x1="0" y1="240" x2="640" y2="240"/><line x1="0" y1="300" x2="640" y2="300"/></g>' +
+    [0, 1, 2].map(function (f) { return Array.from({ length: 7 }, function (_, i) { var x = i * 92 + (f % 2) * 26 + 4, y = 196 + f * 60; return '<g transform="translate(' + x + ' ' + y + ') scale(1.5)">' + carro(0, 0, ['#d8432a', '#2d5da8', '#e3a32b', '#178383', '#7a4fb5', '#f2f2f2'][(i + f * 2) % 6]) + '</g>'; }).join(''); }).join('') +
+    '<g fill="#8d8d8d" opacity=".55">' + [60, 200, 330, 470, 590].map(function (x, i) { return '<circle cx="' + x + '" cy="' + (170 - i % 2 * 14) + '" r="20"/><circle cx="' + (x + 22) + '" cy="' + (150 - i % 2 * 14) + '" r="26"/>'; }).join('') + '</g>') };
+
+  I['lixo-rua'] = { nome: 'Lixo na rua', tema: 'Problemas urbanos', svg: svg('Rua com um contentor cheio e muitos sacos de lixo espalhados no passeio',
+    '<rect width="640" height="360" fill="#dfe6ea"/>' + predio(0, 200, 230, '#d9cbb0', 250) + predio(220, 190, 200, '#c9a98a', 250) + predio(430, 210, 235, '#b9c2c9', 250) +
+    '<rect y="250" width="640" height="110" fill="#c9c2b6"/>' +
+    '<g transform="translate(250 160)"><rect x="0" y="26" width="140" height="104" rx="8" fill="#2f7a3a"/><path d="M-8 26 L10 -14 H132 L148 26Z" fill="#246330"/><circle cx="22" cy="134" r="10" fill="#333"/><circle cx="118" cy="134" r="10" fill="#333"/></g>' +
+    [[270, 176, 26, '#222'], [320, 168, 30, '#3a3a3a'], [365, 178, 24, '#5a5a5a']].map(function (s) { return '<ellipse cx="' + s[0] + '" cy="' + s[1] + '" rx="' + s[2] + '" ry="' + s[2] * 0.8 + '" fill="' + s[3] + '"/>'; }).join('') +
+    [[90, 310, 34], [150, 322, 28], [205, 300, 30], [430, 305, 34], [490, 322, 30], [550, 302, 28]].map(function (s, i) { return '<path d="M' + (s[0] - 7) + ' ' + (s[1] - s[2]) + ' l7 -13 l7 13Z" fill="#222"/><ellipse cx="' + s[0] + '" cy="' + s[1] + '" rx="' + s[2] + '" ry="' + s[2] * 0.88 + '" fill="' + ['#2b2b2b', '#4a4a4a', '#333'][i % 3] + '"/>'; }).join('') +
+    '<g fill="#e3a32b"><rect x="250" y="322" width="26" height="12" transform="rotate(-12 250 322)"/><rect x="350" y="330" width="20" height="14" fill="#7aa4c4"/><rect x="600" y="326" width="22" height="12" fill="#d8432a"/></g>') };
+
+  I['aviao-casas'] = { nome: 'Avião por cima dos prédios', tema: 'Problemas urbanos', svg: svg('Um avião passa muito baixo por cima de prédios de habitação',
+    '<rect width="640" height="360" fill="#cfe3f0"/>' + predio(20, 100, 120, '#d9cbb0', 330) + predio(135, 100, 150, '#e7d9bd', 330) + predio(250, 100, 115, '#c9a98a', 330) + predio(365, 100, 155, '#d9cbb0', 330) + predio(480, 130, 125, '#e7d9bd', 330) + '<rect y="330" width="640" height="30" fill="#9aa39a"/>' +
+    '<g transform="translate(180 50)"><path d="M130 50 L205 118 L232 118 L186 48Z" fill="#8fa3b3"/><path d="M0 40 Q10 20 50 20 H250 Q300 24 312 42 Q300 58 250 60 H40 Q8 58 0 40Z" fill="#fff" stroke="#5a6b78" stroke-width="3"/><path d="M10 26 L-14 -22 H12 L46 22Z" fill="#d8432a"/><path d="M130 24 L186 -18 L206 -18 L180 24Z" fill="#b4c3cf"/>' + Array.from({ length: 9 }, function (_, i) { return '<rect x="' + (70 + i * 20) + '" y="32" width="10" height="10" rx="3" fill="#5f8fb0"/>'; }).join('') + '</g>' +
+    '<g fill="none" stroke="#d8432a" stroke-width="5" stroke-linecap="round"><path d="M540 70 q20 22 0 44"/><path d="M560 58 q32 34 0 68"/><path d="M582 46 q44 46 0 92"/></g>') };
+
+  I['bairro-funcoes'] = { nome: 'Planta funcional de um bairro', tema: 'Formas da cidade', svg: svg('Planta funcional de um bairro inventado, com zonas pintadas. A: amarelo, casas. B: vermelho, lojas. C: azul, escola e centro de saúde. D: verde, jardim. E: roxo, porto junto ao rio',
+    '<rect width="640" height="360" fill="#eee9dd"/><rect y="306" width="640" height="54" fill="#7aa4c4"/>' +
+    '<g stroke="#fff" stroke-width="3"><rect x="14" y="14" width="290" height="126" fill="#f2cf5b"/><rect x="326" y="14" width="140" height="126" fill="#e06a55"/><rect x="488" y="14" width="138" height="126" fill="#5a8fd0"/><rect x="14" y="162" width="180" height="76" fill="#7fbf6a"/><rect x="216" y="162" width="250" height="76" fill="#f2cf5b"/><rect x="14" y="260" width="612" height="46" fill="#9a78c4"/><rect x="488" y="162" width="138" height="76" fill="#e06a55"/></g>' +
+    '<g font-size="17" font-weight="700" fill="#22313c" text-anchor="middle"><text x="159" y="120">prédios de habitação</text><text x="396" y="120">lojas e cafés</text><text x="557" y="104" font-size="15">escola e</text><text x="557" y="124" font-size="15">centro de saúde</text><text x="104" y="228">jardim</text><text x="341" y="228">prédios de habitação</text><text x="557" y="228">mercado</text><text x="350" y="290">cais, armazéns e contentores</text><text x="320" y="340" fill="#fff">Rio</text></g>' +
+    [[159, 60, 'A'], [396, 60, 'B'], [557, 52, 'C'], [104, 190, 'D'], [60, 283, 'E']].map(function (p) { return '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><circle r="18" fill="#fff" stroke="#0f3a53" stroke-width="3"/><text y="8" text-anchor="middle" font-size="22" font-weight="800" fill="#0f3a53">' + p[2] + '</text></g>'; }).join('')) };
+
+  /* ---------- 7.º ano: mais paisagem, biomas, relevo, rios e litoral ---------- */
+  I['praia-farol'] = { nome: 'Praia com farol', tema: 'Paisagem', svg: svg('Paisagem de praia: areia, mar, um farol numa elevação, duas casas e um barco',
+    '<rect width="640" height="360" fill="#cfe9f5"/><circle cx="90" cy="60" r="28" fill="#f6c945"/><rect y="170" width="640" height="190" fill="#5f9fc4"/>' +
+    '<path d="M380 170 Q430 96 520 92 T640 80 V240 H430 Q380 210 380 170Z" fill="#8fbf6a"/><path d="M0 300 Q200 250 400 262 T640 226 V360 H0Z" fill="#ecd9a0"/>' +
+    '<g transform="translate(520 0)"><path d="M-14 92 L-9 28 H9 L14 92Z" fill="#fff" stroke="#8a7a62" stroke-width="1.5"/><path d="M-12.5 72 H12.5 L11 54 H-11Z" fill="#d8432a"/><rect x="-10" y="14" width="20" height="14" fill="#f6e3a1" stroke="#333"/><path d="M-13 14 L0 2 L13 14Z" fill="#d8432a"/></g>' +
+    casa(560, 92, 0.9) + casa(456, 104, 0.8) +
+    '<g transform="translate(170 180)"><path d="M0 30 H90 L76 50 H14Z" fill="#7a5638"/><path d="M44 28 V-26 L80 22Z" fill="#fff" stroke="#888"/></g>' +
+    '<g stroke="#fff" stroke-width="3" fill="none"><path d="M40 250 q14 -8 28 0 t28 0"/><path d="M280 232 q14 -8 28 0 t28 0"/></g>') };
+
+  I['bioma-temperada'] = { nome: 'Floresta temperada (folha caduca)', tema: 'Biomas', svg: svg('Floresta no outono: árvores com folhas amarelas, laranja e castanhas, e muitas folhas no chão',
+    '<rect width="640" height="360" fill="#d9e8ee"/><path d="M0 240 Q320 210 640 240 V360 H0Z" fill="#c4a462"/>' +
+    [30, 118, 206, 300, 392, 484, 580].map(function (x, i) { var y = 130 + (i % 3) * 16, k = ['#d98a2b', '#c8553d', '#e3b23a', '#a8662e'][i % 4]; return '<path d="M' + (x - 8) + ' 290 L' + (x - 4) + ' ' + y + ' H' + (x + 4) + ' L' + (x + 8) + ' 290Z" fill="#6b4a2e"/><circle cx="' + x + '" cy="' + (y - 20) + '" r="46" fill="' + k + '"/><circle cx="' + (x - 26) + '" cy="' + (y + 10) + '" r="28" fill="' + k + '"/><circle cx="' + (x + 26) + '" cy="' + (y + 8) + '" r="30" fill="' + k + '"/>'; }).join('') +
+    Array.from({ length: 60 }, function (_, i) { return '<ellipse cx="' + (i * 97) % 640 + '" cy="' + (282 + (i * 31) % 72) + '" rx="7" ry="4" fill="' + ['#d98a2b', '#c8553d', '#e3b23a'][i % 3] + '"/>'; }).join('')) };
+
+  I['bioma-gelo'] = { nome: 'Deserto gelado (Antártida)', tema: 'Biomas', svg: svg('Paisagem gelada: tudo coberto de gelo e neve, blocos de gelo no mar e três pinguins',
+    '<rect width="640" height="360" fill="#cbdfec"/><path d="M0 170 L90 90 L170 150 L270 70 L370 150 L470 100 L560 150 L640 110 V230 H0Z" fill="#f4f9fc"/><path d="M270 70 L300 150 L240 140Z M470 100 L500 150 L440 140Z M90 90 L110 145 L60 150Z" fill="#d6e5ef"/>' +
+    '<rect y="215" width="640" height="70" fill="#4f88ab"/><path d="M60 240 L84 200 L130 196 L156 240Z M400 246 L430 196 L470 210 L500 246Z" fill="#fff"/><path d="M0 282 Q160 262 320 280 T640 274 V360 H0Z" fill="#fff"/>' +
+    [[250, 250, 1.2], [310, 262, 1], [360, 254, 1.15]].map(function (p) { return '<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + p[2] + ')"><ellipse cx="0" cy="30" rx="17" ry="30" fill="#22313c"/><ellipse cx="0" cy="36" rx="11" ry="23" fill="#fff"/><circle cx="0" cy="-2" r="11" fill="#22313c"/><path d="M-3 0 H3 L0 8Z" fill="#e3a32b"/><path d="M-12 60 H-2 M2 60 H12" stroke="#e3a32b" stroke-width="5"/></g>'; }).join('')) };
+
+  I.desflorestacao = { nome: 'Floresta cortada', tema: 'Biomas', svg: svg('À esquerda, floresta verde e densa. À direita, terreno castanho, só com troncos cortados, e um camião carregado de madeira',
+    '<rect width="640" height="360" fill="#cfe3d6"/><path d="M0 210 H640 V360 H0Z" fill="#b98d5c"/><rect y="210" width="230" height="150" fill="#2f7a3a"/>' +
+    Array.from({ length: 6 }, function (_, i) { var x = 14 + i * 42, h = 170 + (i * 37) % 50; return '<rect x="' + (x - 5) + '" y="' + (340 - h) + '" width="10" height="' + h + '" fill="#5b4330"/><ellipse cx="' + x + '" cy="' + (340 - h) + '" rx="38" ry="30" fill="' + ['#1f6b34', '#2a7d3f', '#18592b'][i % 3] + '"/><ellipse cx="' + x + '" cy="330" rx="30" ry="26" fill="#2f7a3a"/>'; }).join('') +
+    [[300, 250], [360, 320], [420, 240], [470, 330], [560, 325], [600, 245], [300, 335]].map(function (p) { return '<rect x="' + (p[0] - 13) + '" y="' + (p[1] - 16) + '" width="26" height="22" fill="#6b4a2e"/><ellipse cx="' + p[0] + '" cy="' + (p[1] - 16) + '" rx="13" ry="5" fill="#e8c99a"/>'; }).join('') +
+    '<g transform="translate(400 200)"><rect x="0" y="50" width="130" height="10" fill="#333"/><g fill="#a8763a" stroke="#6b4a2e" stroke-width="2"><rect x="4" y="34" width="122" height="15" rx="7"/><rect x="10" y="19" width="110" height="15" rx="7"/><rect x="18" y="4" width="94" height="15" rx="7"/></g><path d="M134 60 V18 H164 L182 38 V60Z" fill="#d8432a"/><path d="M142 24 H160 L172 38 H142Z" fill="#9fc3d8"/><circle cx="26" cy="64" r="11" fill="#222"/><circle cx="96" cy="64" r="11" fill="#222"/><circle cx="160" cy="64" r="11" fill="#222"/></g>') };
+
+  I['montanha-altitude'] = { nome: 'Temperatura e altitude', tema: 'Relevo', svg: svg('Montanha com três pontos: A, a 0 metros, 20 graus. B, a 1000 metros, 14 graus. C, a 2000 metros, 8 graus',
+    '<rect width="640" height="360" fill="#cfe9f5"/><path d="M60 320 L300 50 L540 320Z" fill="#a98f6a"/><path d="M260 95 L300 50 L340 95 L318 88 L300 100 L282 88Z" fill="#fff"/><path d="M0 320 H640 V360 H0Z" fill="#9ccf7a"/>' +
+    '<g stroke="#0f3a53" stroke-width="2" stroke-dasharray="7 6"><line x1="300" y1="50" x2="470" y2="50"/><line x1="420" y1="185" x2="470" y2="185"/><line x1="540" y1="320" x2="560" y2="320"/></g>' +
+    letra(300, 40, 'C') + letra(420, 185, 'B') + letra(520, 320, 'A') +
+    '<g font-size="21" font-weight="800" fill="#0f3a53"><text x="478" y="48">2000 m</text><text x="478" y="74" fill="#2d5da8">8 °C</text><text x="478" y="183">1000 m</text><text x="478" y="209" fill="#2d5da8">14 °C</text><text x="552" y="306">0 m</text><text x="552" y="350" fill="#d8432a">20 °C</text></g>') };
+
+  I.hipsometrico = { nome: 'Mapa hipsométrico', tema: 'Relevo', svg: svg('Mapa hipsométrico de uma ilha inventada: verde nas terras baixas junto ao mar (A), amarelo nas médias (B) e castanho nas mais altas, no centro (C). Legenda: verde, 0 a 200 metros; amarelo, 200 a 1000 metros; castanho, mais de 1000 metros',
+    '<rect width="640" height="360" fill="#9cc4dc"/><path d="M40 190 Q50 70 170 50 T380 70 Q450 130 420 230 T230 325 Q60 320 40 190Z" fill="#8fbf6a"/><path d="M110 190 Q120 110 210 100 T350 130 Q380 180 340 230 T210 270 Q115 260 110 190Z" fill="#f2dc7a"/><path d="M180 185 Q190 140 245 142 T310 175 Q315 215 265 222 T180 185Z" fill="#a8662e"/>' +
+    letra(75, 200, 'A') + letra(145, 200, 'B') + letra(245, 182, 'C') +
+    '<g transform="translate(462 90)"><rect x="-12" y="-34" width="180" height="176" rx="8" fill="#fff"/><text x="0" y="-10" font-size="18" font-weight="800" fill="#0f3a53">Altitude</text><g font-size="15" font-weight="700" fill="#22313c"><rect y="6" width="30" height="24" fill="#a8662e"/><text x="38" y="24">mais de 1000 m</text><rect y="44" width="30" height="24" fill="#f2dc7a"/><text x="38" y="62">200 a 1000 m</text><rect y="82" width="30" height="24" fill="#8fbf6a"/><text x="38" y="100">0 a 200 m</text></g></g>') };
+
+  I.bacia = { nome: 'Bacia hidrográfica', tema: 'Rios', svg: svg('Bacia hidrográfica vista de cima: um rio principal com quatro afluentes corre até ao mar. Uma linha tracejada vermelha marca o limite da área toda. A: rio principal. B: afluente. C: limite da bacia',
+    '<rect width="640" height="360" fill="#dcebd0"/><path d="M540 0 Q500 180 560 360 H640 V0Z" fill="#5f9fc4"/>' +
+    '<path d="M524 170 Q440 60 300 40 T70 90 Q20 180 80 270 T320 325 Q450 310 526 210Z" fill="#c5dfa8" stroke="#D8432A" stroke-width="5" stroke-dasharray="14 9"/>' +
+    '<g fill="none" stroke="#3f7fb0" stroke-linecap="round"><path d="M95 180 Q200 150 300 190 T526 190" stroke-width="13"/><path d="M160 90 Q190 130 215 166" stroke-width="6"/><path d="M320 75 Q350 140 385 200" stroke-width="6"/><path d="M150 270 Q200 230 260 178" stroke-width="6"/><path d="M340 295 Q370 250 425 205" stroke-width="6"/></g>' +
+    letra(300, 190, 'A') + letra(345, 125, 'B') + letra(70, 270, 'C') + rotulo(595, 190, 'Mar')) };
+
+  I['foz-tipos'] = { nome: 'Estuário e delta', tema: 'Rios', svg: svg('Duas fozes de rio vistas de cima. A: o rio alarga e entra no mar por uma única boca larga. B: o rio divide-se em vários braços antes de chegar ao mar',
+    '<rect width="640" height="360" fill="#b9d98a"/><rect x="0" y="250" width="640" height="110" fill="#5f9fc4"/><rect x="316" width="8" height="360" fill="#fff"/>' +
+    '<path d="M146 0 H170 Q172 110 240 254 H76 Q144 110 146 0Z" fill="#5f9fc4"/>' +
+    '<path d="M380 250 Q480 160 580 250 Q560 310 480 318 Q400 310 380 250Z" fill="#b9d98a"/><g fill="none" stroke="#5f9fc4" stroke-linecap="round"><path d="M480 0 V150" stroke-width="22"/><path d="M480 140 Q440 200 412 296" stroke-width="10"/><path d="M480 140 Q474 220 462 316" stroke-width="10"/><path d="M480 140 Q500 220 512 314" stroke-width="10"/><path d="M480 140 Q530 200 556 290" stroke-width="10"/></g>' +
+    letra(40, 40, 'A') + letra(366, 40, 'B') + rotulo(158, 335, 'Mar') + rotulo(480, 347, 'Mar')) };
+
+  I.barragem = { nome: 'Barragem', tema: 'Rios', svg: svg('Barragem num rio: uma parede grande de betão, muita água guardada atrás dela e pouca água à frente',
+    '<rect width="640" height="360" fill="#cfe9f5"/><path d="M0 60 L140 100 L200 360 H0Z" fill="#8a9a6a"/><path d="M640 60 L500 100 L440 360 H640Z" fill="#7a8a5c"/>' +
+    '<path d="M110 92 Q320 60 530 92 L510 150 H130Z" fill="#4f8fb8"/><path d="M128 138 Q320 170 512 138 L456 310 Q320 336 184 310Z" fill="#d4d6d4" stroke="#8a8f8a" stroke-width="3"/><path d="M128 138 Q320 170 512 138 L510 152 Q320 186 132 152Z" fill="#b5b9b5"/>' +
+    [260, 320, 380].map(function (x) { return '<path d="M' + (x - 9) + ' 262 h18 L' + (x + 15) + ' 326 h-30Z" fill="#eaf5fb"/>'; }).join('') + '<path d="M186 312 Q320 338 454 312 L470 360 H170Z" fill="#5f9fc4"/>') };
+
+  I['arriba-casa'] = { nome: 'Casa na ponta da arriba', tema: 'Litoral', svg: svg('Casa mesmo na ponta de uma arriba. As ondas batem na base e há pedras caídas no mar',
+    '<rect width="640" height="360" fill="#cfe3f0"/><path d="M0 110 H350 Q372 124 352 160 Q328 190 336 230 Q306 260 300 300 V360 H0Z" fill="#c08a55"/><path d="M0 110 H350 Q360 116 358 128 H0Z" fill="#8fbf6a"/><g stroke="#99693a" stroke-width="3" fill="none"><path d="M0 170 H345 M0 220 H330 M0 270 H304"/></g>' +
+    casa(268, 34, 2) + '<path d="M290 290 Q360 270 420 292 T540 290 T640 288 V360 H290Z" fill="#4f88ab"/><g fill="#fff"><path d="M300 290 Q312 236 338 262 Q330 270 346 292Z"/><path d="M430 294 q22 -22 44 0Z M540 292 q22 -20 44 0Z"/></g>' +
+    '<g fill="#a87442"><path d="M352 306 l14 -22 l24 6 l6 20Z M402 318 l10 -14 l18 6 l2 12Z M326 322 l8 -14 l16 2 l4 14Z"/></g>') };
+
   window.ILUSTRACOES = I;
 })();
