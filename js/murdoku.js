@@ -4,11 +4,15 @@
    na mesma zona que a vítima.
    Cada caso foi verificado por programa: tem uma só solução. Mudar uma zona,
    um objeto ou uma pista pode estragar o caso: verificar sempre outra vez.
-   AS SOLUÇÕES NÃO FICAM AQUI: o site é público e os alunos podiam vê-las.
+   sol: solução (pos: [linha, coluna] a partir de 0), mostrada no botão "Soluções" da página Fichas de aula.
    zonas: uma letra por quadrado, linha a linha. objetos: [linha, coluna] a partir de 0.
    ===================================================================== */
 var MURDOKU = [
-  { id: 'populacao', p: '1.º período', tema: 'População', nivel: 'Fácil', t: 'O caderno desaparecido', n: 4,
+  { id: 'populacao',
+    sol: { culpado: 'Pintor', pos: { G: [3, 0], P: [1, 2], J: [0, 3], D: [2, 1] },
+      passos: ['Guarda: sala da natalidade, ao lado da vitrina (A3). Só pode ser o A4.', 'Pintor: sala da imigração, ao lado do globo (D2). Só pode ser o C2.', 'Jornalista: sala da mortalidade (linha 1), mais a este do que o Guarda. O B1 tem o banco e a coluna C já tem o Pintor. D1.', 'Diretora: sobram a linha 3 e a coluna B. B3, na sala da imigração, com o Pintor.'],
+      resp: ['É a saída de pessoas do seu país para viver noutro país.', '90 000 − 70 000 = 20 000. O crescimento natural é positivo: + 20 000 habitantes.'] },
+    p: '1.º período', tema: 'População', nivel: 'Fácil', t: 'O caderno desaparecido', n: 4,
     historia: 'A Diretora do Museu da População tinha um caderno com os dados do país. O caderno desapareceu! Quem o tirou estava na mesma sala que ela.',
     zonas: ['MMMM', 'IIII', 'NIEE', 'NNEE'], nomes: { M: 'MORTALIDADE', I: 'IMIGRAÇÃO', N: 'NATALIDADE', E: 'EMIGRAÇÃO' }, z: 'sala',
     objetos: { Vitrina: [2, 0], Globo: [1, 3], Banco: [0, 1] },
@@ -21,7 +25,11 @@ var MURDOKU = [
       ['A sala da emigração ficou vazia. O que é a emigração?', 2],
       ['Num ano, num país, nasceram 90 000 bebés e morreram 70 000 pessoas. Calcula o crescimento natural (crescimento natural = natalidade − mortalidade).', 2]],
     fonte: 'Os números da pergunta 3.2 são inventados.' },
-  { id: 'distribuicao', p: '1.º período', tema: 'Distribuição da população', nivel: 'Médio', t: 'O mapa roubado', n: 4,
+  { id: 'distribuicao',
+    sol: { culpado: 'Fotógrafa', pos: { F: [1, 2], P: [3, 0], C: [2, 3], G: [0, 1] },
+      passos: ['Fotógrafa: litoral, linha 2. O D2 tem o barco. C2.', 'Piloto: montanha, ao lado da tenda (A3): A2 ou A4. A linha 2 já tem a Fotógrafa. A4.', 'Cozinheiro: montanha ou deserto, mais a norte do que o Piloto. As colunas A e C e a linha 2 já estão ocupadas. D3, no deserto.', 'Guia: sobram a linha 1 e a coluna B. B1, no litoral, com a Fotógrafa.'],
+      resp: ['Montanha e deserto.', 'Porque quase não chove e há pouca água, o que dificulta a agricultura. Aceitar também: temperaturas extremas, solos pobres.'] },
+    p: '1.º período', tema: 'Distribuição da população', nivel: 'Médio', t: 'O mapa roubado', n: 4,
     historia: 'Um grupo viajou por uma ilha inventada. De repente, o Guia ficou sem o seu mapa! Quem o roubou estava na mesma zona que ele.',
     zonas: ['MLLL', 'MPLL', 'MPDD', 'MPDD'], nomes: { M: 'MONTANHA', L: 'LITORAL', P: 'PLANÍCIE', D: 'DESERTO' }, z: 'zona',
     objetos: { Barco: [1, 3], Tenda: [2, 0], Cato: [3, 2] },
@@ -33,7 +41,11 @@ var MURDOKU = [
     perguntas: [
       ['Escreve o nome das duas áreas repulsivas deste tabuleiro.', 1],
       ['Porque é que vive pouca gente no deserto?', 2]] },
-  { id: 'funcoes', p: '2.º período', tema: 'Funções urbanas', nivel: 'Médio', t: 'A planta que sumiu', n: 4,
+  { id: 'funcoes',
+    sol: { culpado: 'Carteiro', pos: { C: [1, 0], M: [3, 2], T: [2, 3], A: [0, 1] },
+      passos: ['Carteiro: zona comercial, ao lado do quiosque (A3). Só pode ser o A2.', 'Médica: zona de lazer, ao lado da árvore (B4): A4 ou C4. A coluna A já tem o Carteiro. C4.', 'Taxista: zona industrial, mais a este do que a Médica: coluna D. A linha 4 já tem a Médica. D3.', 'Arquiteta: sobram a linha 1 e a coluna B. B1, na zona comercial, com o Carteiro.'],
+      resp: ['Serve para as pessoas viverem: é onde ficam as casas e os prédios de habitação.', 'Resposta aberta. Exemplos: comercial, a Baixa ou um centro comercial; lazer, um jardim ou o Parque Florestal de Monsanto.'] },
+    p: '2.º período', tema: 'Funções urbanas', nivel: 'Médio', t: 'A planta que sumiu', n: 4,
     historia: 'A Arquiteta desenhou a planta funcional de uma cidade. A planta sumiu! Quem a levou estava na mesma zona que ela.',
     zonas: ['CCRR', 'CCIR', 'CIII', 'LLLI'], nomes: { C: 'COMERCIAL', R: 'RESIDENCIAL', I: 'INDUSTRIAL', L: 'LAZER' }, z: 'zona',
     objetos: { Carro: [1, 3], Quiosque: [2, 0], 'Árvore': [3, 1] },
@@ -45,7 +57,11 @@ var MURDOKU = [
     perguntas: [
       ['Ninguém estava na zona residencial. Para que serve essa zona da cidade?', 2],
       ['No teu bairro ou em Lisboa, dá um exemplo de um sítio com função comercial e de um sítio com função de lazer.', 2]] },
-  { id: 'cidade', p: '2.º período', tema: 'Rural, urbano e subúrbios', nivel: 'Desafio', t: 'A mala da Vereadora', n: 5,
+  { id: 'cidade',
+    sol: { culpado: 'Professora', pos: { M: [1, 0], E: [3, 1], P: [0, 4], B: [4, 2], V: [2, 3] },
+      passos: ['Motorista: Aldeia (espaço rural), coluna A. O A1 tem o trator. A2.', 'Eletricista: Amadora (subúrbio), ao lado do comboio (B5): A5 ou B4. A coluna A já tem o Motorista. B4.', 'Professora: Baixa (planta ortogonal), mais a norte do que o Motorista: linha 1. E1.', 'Bombeiro: Alfama (planta irregular), mais a este do que o Eletricista. A linha 4 e a coluna E já estão ocupadas e o D5 tem o elétrico. C5.', 'Vereadora: sobram a linha 3 e a coluna D. D3, na Baixa, com a Professora.'],
+      resp: ['Movimento pendular.', 'Resposta aberta. Exemplos: trânsito, com mais transportes públicos; lixo na rua, com mais ecopontos e recolha; falta de espaços verdes, com um novo jardim. A solução deve corresponder ao problema.'] },
+    p: '2.º período', tema: 'Rural, urbano e subúrbios', nivel: 'Desafio', t: 'A mala da Vereadora', n: 5,
     historia: 'A Vereadora trabalha na Câmara Municipal. Levava numa mala as ideias para melhorar os transportes. A mala desapareceu! Quem a levou estava na mesma zona que ela.',
     zonas: ['RRRRB', 'RRBBB', 'SBBBB', 'SSAAA', 'SSAAA'], nomes: { R: 'ALDEIA', B: 'BAIXA', S: 'AMADORA', A: 'ALFAMA' }, z: 'zona',
     objetos: { Trator: [0, 0], 'Estátua': [1, 3], Comboio: [4, 1], 'Elétrico': [4, 3] },
@@ -80,7 +96,7 @@ var MUR_ICONES = {
   Comboio: '<path d="M12 8h24v26H12zM16 13h16v9H16zM15 34l-5 7M33 34l5 7M13 38h22"/><circle cx="18" cy="28" r="2"/><circle cx="30" cy="28" r="2"/>',
   'Elétrico': '<path d="M8 15h32v20H8zM12 19h7v7h-7zM21 19h7v7h-7zM30 19h6v7h-6zM8 30h32M24 15l8-9M26 6h12"/><circle cx="16" cy="37" r="3" fill="#fff"/><circle cx="32" cy="37" r="3" fill="#fff"/>'
 };
-var MUR = { sel: '' };
+var MUR = { sel: '', sol: false };
 
 /* Tabuleiro em SVG: imprime-se bem mesmo sem "Gráficos de fundo" ligados */
 function murTabuleiro(c, uid) {
@@ -143,27 +159,23 @@ function murFolhaRegras() {
     '<div class="folha-rodape"><p class="fonte">Geografia, 8.º ano. Elaboração própria, inspirada no jogo Murdoku.</p></div></article>';
 }
 
-function renderMurdoku(app) {
-  if (MUR.sel) return renderMurFolha(app);
-  var grupos = ['1.º período', '2.º período'];
-  app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Murdoku</h1><button class="btn o s" data-mur="tudo">Imprimir tudo</button></div>' +
-    '<p class="imp-intro">Mistérios de dedução para o <b>8.º ano</b>, em folhas A4 a preto e branco. É preciso saber a matéria para perceber as pistas. Começa pela folha <b>Como se joga</b>, que tem um exemplo resolvido para projetar.</p>' +
-    '<div class="imp-grelha" style="margin-top:14px"><article class="imp-cartao"><div class="imp-mini mur-mini">' + murTabuleiro(MUR_EXEMPLO, 'mex') + '</div><h3>Como se joga</h3><div class="acoes"><button class="btn o s" data-mur="regras">Abrir</button></div></article></div>' +
-    grupos.map(function (g) {
-      return '<h2 class="imp-g">' + g + '</h2><div class="imp-grelha">' + MURDOKU.map(function (c, i) {
-        return c.p !== g ? '' : '<article class="imp-cartao"><div class="imp-mini mur-mini">' + murTabuleiro(c, 'm' + c.id) + '</div><h3>Caso ' + (i + 1) + ': ' + esc(c.t) + '</h3><div class="meta"><span class="etq">' + esc(c.tema) + '</span><span class="etq">' + c.nivel + '</span></div><div class="acoes"><button class="btn o s" data-mur="' + c.id + '">Abrir</button></div></article>';
-      }).join('') + '</div>';
-    }).join('') + '</div>';
-  $$('[data-mur]', app).forEach(function (b) { b.onclick = function () { MUR.sel = b.dataset.mur; renderMurdoku(app); window.scrollTo(0, 0); }; });
+function murFolhaSol(c, i) {
+  var s = c.sol, l = s.pos[s.culpado[0]], zona = c.nomes[c.zonas[l[0]][l[1]]], cheio = Object.assign({}, c, { cheio: s.pos });
+  return '<article class="folha v mur"><div class="folha-topo"><h2>Murdoku · Caso ' + (i + 1) + ': ' + esc(c.t) + ' · Soluções</h2></div>' +
+    '<p class="mur-q"><b>1.</b> Tabuleiro resolvido.</p><div class="mur-meio">' + murTabuleiro(cheio, 's' + c.id) + '<div class="mur-lado"><h3>Pessoas</h3>' + murPessoas(c) + '</div></div>' +
+    '<h3>Passo a passo</h3><ol class="mur-passos">' + s.passos.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol>' +
+    '<p class="mur-q"><b>2.</b> Culpado: <b>' + s.culpado + '</b> (' + c.z + ': ' + zona.charAt(0) + zona.slice(1).toLowerCase() + ').</p>' +
+    s.resp.map(function (r, k) { return '<p class="mur-q"><b>3.' + (k + 1) + '.</b> ' + esc(r) + '</p>'; }).join('') +
+    '<div class="folha-rodape"><p class="fonte">Geografia, 8.º ano. Elaboração própria, inspirada no jogo Murdoku.</p></div></article>';
 }
 function renderMurFolha(app) {
   var s = MUR.sel, h = '';
   if (s === 'regras' || s === 'tudo') h += murFolhaRegras();
-  MURDOKU.forEach(function (c, i) { if (s === c.id || s === 'tudo') h += murFolhaCaso(c, i); });
-  app.innerHTML = '<div class="wrap sec imp-pag"><div class="imp-barra nao-imprimir"><button class="btn o s" id="murVoltar">← Todos os casos</button><button class="btn p" id="murGo">Imprimir</button></div>' +
+  MURDOKU.forEach(function (c, i) { if (s === c.id || s === 'tudo') h += MUR.sol ? murFolhaSol(c, i) : murFolhaCaso(c, i); });
+  app.innerHTML = '<div class="wrap sec imp-pag"><div class="imp-barra nao-imprimir"><button class="btn o s" id="murVoltar">← Todas as fichas</button><button class="btn p" id="murGo">Imprimir</button></div>' +
     '<p class="imp-dica nao-imprimir">No quadro de impressão, escolhe <b>A4</b> e, se aparecer, desliga “Cabeçalhos e rodapés”. A orientação (vertical) já vai certa.</p>' + h + '</div>';
   var pg = $('#pgImp'); if (!pg) { pg = document.createElement('style'); pg.id = 'pgImp'; document.head.appendChild(pg); }
   pg.textContent = '@page{size:A4 portrait;margin:10mm}';
-  $('#murVoltar').onclick = function () { MUR.sel = ''; renderMurdoku(app); };
+  $('#murVoltar').onclick = function () { MUR.sel = ''; renderFichas(app); };
   $('#murGo').onclick = function () { window.print(); };
 }

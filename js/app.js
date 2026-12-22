@@ -23,17 +23,18 @@ var ILUSTRACAO = '<svg viewBox="0 0 600 330" role="img" aria-label="Ponte 25 de 
 function render() {
   var r = (location.hash || '#inicio').slice(1) || 'inicio';
   if (r === 'praticar' || r === 'atividades') r = 'quizzes';
-  if (['inicio', 'quizzes', 'mapas', 'imprimir', 'murdoku', 'lugares', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
+  if (r === 'murdoku') r = 'fichas';
+  if (['inicio', 'quizzes', 'mapas', 'imprimir', 'fichas', 'lugares', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
   var rn = r === 'imprimir' ? 'mapas' : r;
   $$('.top nav a').forEach(function (a) { a.classList.toggle('on', a.dataset.r === rn); if (a.dataset.r === rn) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   var app = $('#app');
   if (r !== 'imprimir') IMP.sel = '';
-  if (r !== 'murdoku') MUR.sel = '';
+  if (r !== 'fichas') MUR.sel = '';
   if (r === 'inicio') renderInicio(app);
   else if (r === 'quizzes') renderQuizzes(app);
   else if (r === 'mapas') renderMapas(app);
   else if (r === 'imprimir') renderImprimir(app);
-  else if (r === 'murdoku') renderMurdoku(app);
+  else if (r === 'fichas') renderFichas(app);
   else if (r === 'lugares') renderLugares(app);
   else if (r === 'professor') renderProfessor(app);
   else renderAjuda(app);
@@ -60,7 +61,7 @@ var ATALHOS = [
   ['#mapas', '🌍', 'Mapas', 'Continentes, natalidade, IDH e outros mapas do mundo, por cores.'],
   ['#lugares', '📷', 'Lugares', 'Fotos de sítios reais, com ligação ao Google Maps em satélite.'],
   ['#imprimir', '🖨️', 'Mapas para imprimir', 'Mapas A4 mudos ou com nomes: mundo, continentes, Portugal, Lisboa.'],
-  ['#murdoku', '🔎', 'Murdoku', 'Mistérios de dedução para imprimir, com a matéria do 8.º ano.'],
+  ['#fichas', '📝', 'Fichas de aula', 'Folhas A4 para imprimir, com soluções, por ano e tema.'],
   ['#professor', '📁', 'Área do professor', 'Perguntas, resultados das turmas e documentos.']
 ];
 function renderInicio(app) {
@@ -111,7 +112,7 @@ function renderAjuda(app) {
       '<table class="t"><tbody><tr><td><kbd>→</kbd> ou <kbd>Espaço</kbd></td><td>Mostra a resposta; se já estiver à vista, passa à seguinte</td></tr><tr><td><kbd>←</kbd></td><td>Volta à pergunta anterior</td></tr><tr><td><kbd>R</kbd></td><td>Mostra a resposta (nos turnos, se a equipa ainda não respondeu, conta como ninguém acertou)</td></tr><tr><td><kbd>L</kbd></td><td>Lê a pergunta em voz alta (outra vez para parar). Também há o botão 🔊 Ouvir</td></tr><tr><td><kbd>T</kbd></td><td>Inicia ou pausa o cronómetro</td></tr><tr><td><kbd>F</kbd></td><td>Ecrã inteiro</td></tr><tr><td><kbd>Esc</kbd></td><td>Sair da atividade</td></tr></tbody></table>' +
       '<p>Funciona bem com um comando de apresentações sem fios (as setas avançam e recuam).</p>') +
     sec('Tipos de atividade', '<ul><li><b>Escolha múltipla</b> e <b>Verdadeiro ou falso</b>.</li><li><b>Resposta rápida</b>: a pergunta aparece, os alunos respondem no caderno ou no quadro branco, tu mostras a resposta e marcas quem acertou.</li><li><b>Mapa</b>: clicar num país ou no sítio de uma cidade, no mapa-mundo, no mapa de Portugal (distritos) ou no mapa da Área Metropolitana de Lisboa (concelhos). Usa + e − para aproximar.</li><li><b>Imagens</b>: as perguntas de escolha múltipla, verdadeiro ou falso, resposta rápida e caça ao erro podem ter uma ilustração do site ou uma fotografia tua.</li><li><b>Gráfico ou tabela</b>: ler barras, linhas, pirâmides etárias ou tabelas e responder.</li><li><b>Caça ao erro</b>: encontrar a palavra errada na frase e escolher a correção.</li><li><b>Desafio relâmpago</b>: qualquer quiz com 10 ou 20 segundos e resposta automática no fim do tempo.</li></ul>') +
-    sec('Mapas, Lugares, mapas para imprimir e Murdoku', '<ul><li><b>Mapas</b>: o mapa-mundo por cores (continentes, natalidade, IDH…). Clica num país para ver o valor. Podes comparar dois mapas e esconder os nomes.</li><li><b>Lugares</b>: fotos de sítios reais. Clica na foto para a projetar em ecrã inteiro e usa as setas para passar à seguinte. “Ver no mapa” abre o Google Maps em satélite. Em “Lisboa que mudou” cada sítio diz o que era antes e o que é hoje. Em “Paisagens do mundo”, “Esconder nomes” baralha as fotos e esconde o nome e o mapa: os alunos adivinham e tu carregas em “Mostrar resposta”.</li><li><b>Mapas para imprimir</b> (dentro de Mapas): escolhe o mapa, “Mudo” ou “Com nomes”, e carrega em Imprimir.</li><li><b>Murdoku</b> (na página inicial): mistérios de dedução do 8.º ano, em A4. Projeta primeiro “Como se joga” e depois imprime um caso. As soluções não estão no site, porque os alunos também o podem abrir.</li></ul>') +
+    sec('Mapas, Lugares, mapas para imprimir e fichas', '<ul><li><b>Mapas</b>: o mapa-mundo por cores (continentes, natalidade, IDH…). Clica num país para ver o valor. Podes comparar dois mapas e esconder os nomes.</li><li><b>Lugares</b>: fotos de sítios reais. Clica na foto para a projetar em ecrã inteiro e usa as setas para passar à seguinte. “Ver no mapa” abre o Google Maps em satélite. Em “Lisboa que mudou” cada sítio diz o que era antes e o que é hoje. Em “Paisagens do mundo”, “Esconder nomes” baralha as fotos e esconde o nome e o mapa: os alunos adivinham e tu carregas em “Mostrar resposta”.</li><li><b>Mapas para imprimir</b> (dentro de Mapas): escolhe o mapa, “Mudo” ou “Com nomes”, e carrega em Imprimir.</li><li><b>Fichas de aula</b>: folhas A4 por ano e tema. “Ficha” abre a folha dos alunos, “Soluções” a do professor e “Word” descarrega a ficha para editares. Os Murdokus também estão aqui: projeta primeiro “Como se joga” e depois imprime um caso.</li></ul>') +
     sec('Área do professor', '<p>' + (modoContas() ? 'Protegida por início de sessão com Google: só entram as contas autorizadas (tu e quem tu autorizares, como a coordenadora).' : 'Protegida por um código teu (é uma fechadura simples, para os alunos não entrarem quando o ecrã está projetado; não é uma palavra-passe de segurança).') + ' Lá podes:</p><ul><li>criar, editar, duplicar e apagar perguntas, com pré-visualização;</li><li>montar quizzes à mão ou gerá-los por tema, conteúdo e dificuldade;</li><li>escolher para que turmas é cada quiz;</li><li>ver resultados por turma, os conteúdos com mais dificuldades e exportar para Excel;</li><li>acrescentar turmas e conteúdos e fazer cópias de segurança.</li></ul>') +
     sec('Onde ficam os dados', '<p>' + (modoContas() ? 'Tudo o que crias fica guardado na nuvem (Firebase) e aparece em qualquer computador. Para alterar dados ou ver resultados, entra na Área do professor com a tua conta Google. Para projetar ou treinar não é preciso entrar. Se projetares sem sessão iniciada, os resultados ficam neste computador e são enviados quando entrares.' : Dados.modo === 'nuvem' ? 'Neste momento estás a usar a versão dentro do Claude: tudo o que crias fica guardado na tua conta e aparece em qualquer computador onde entres.' : 'Nesta versão, tudo o que crias fica guardado <b>neste navegador</b>. Para levar para outro computador: Área do professor → Cópias e dados → Exportar tudo, e no outro computador, Importar.') + '</p>' +
       '<p>Para que as tuas perguntas apareçam em <b>todos</b> os computadores da escola sem importar nada: exporta o <b>dados.json</b> (Área do professor → Cópias e dados) e coloca-o na pasta do site, ao lado do index.html. Se usares o GitHub: no teu repositório, <i>Add file → Upload files</i>, arrasta o dados.json e carrega em <i>Commit changes</i>. Em 1 a 2 minutos o site atualiza.</p>') +
