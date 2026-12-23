@@ -455,7 +455,8 @@ function vistaDados(pc) {
 function vistaDocumentos(pc) {
   var d = cfgPriv().docs || (Dados.col.config.geral || {}).docs || {};
   var ok = /^https:\/\//.test(d.url || '');
-  pc.innerHTML = '<div class="editor"><div>' +
+  pc.innerHTML = '<div class="cartao doc-modelo"><img src="modelos/modelo-documento-escola.png" alt="Folha em branco com o cabeçalho e o rodapé da escola"><div><h3>Documento base da escola</h3><p>Folha A4 em branco, com o cabeçalho e o rodapé do agrupamento. Descarrega, escreve o título e guarda com outro nome.</p><div class="acoes"><a class="btn p" href="modelos/modelo-documento-escola.docx" download>Descarregar Word</a></div></div></div>' +
+    '<div class="editor"><div>' +
     (ok ? '<div class="cartao" style="margin-bottom:18px"><h3>' + esc(d.nome || 'Pasta de documentos') + '</h3><p>Abre numa janela nova. Pede o início de sessão da tua conta, se ainda não estiveres ligado nesse computador.</p><div class="acoes"><a class="btn p" href="' + esc(d.url) + '" target="_blank" rel="noopener">Abrir os documentos</a></div></div>' :
       '<div class="aviso">Ainda não ligaste a tua pasta de documentos. Segue os passos ao lado e cola aqui o endereço.</div>') +
     '<label class="campo"><span>Nome a mostrar</span><input type="text" id="dN" value="' + esc(d.nome || 'Documentos de Geografia') + '"></label>' +
