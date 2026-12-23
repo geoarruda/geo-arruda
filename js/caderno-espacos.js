@@ -131,8 +131,28 @@ function espPista(w) { return /^\d/.test(w) ? 'Aqui falta um número.' : 'A pala
 /* { caixa, folha } para renderCadParte; com tudo certo, a folha é a do Caderno. */
 function espJogoHtml(p) {
   var j = espJogoDe(p);
-  if (espAcabou(j)) return { caixa: '', folha: cadFolha(p) };
-  var e = espParte(p, false, function (w, i) { return j.feitas[i] ? '<span class="esp-ok">' + esc(w) + '</span>' : '<span class="esp-b" data-k="' + i + '" style="width:' + Math.max(4, w.length * .6 + 1.2).toFixed(1) + 'em"></span>'; });
-  return { caixa: '<div class="esp-caixa" id="espCaixa">' + j.ordem.map(function (i) { return '<button class="esp-w' + (j.feitas[i] ? ' foi' : '') + '" data-i="' + i + '"' + (j.feitas[i] ? ' disabled' : '') + '>' + esc(j.pal[i]) + '</button>'; }).join('') + '</div><p class="esp-msg" id="espMsg" role="status">Leva cada palavra ao seu espaço.</p>',
+  if (espAcabou(j)) return { acabou: true, caixa: '<p class="esp-msg certo" role="status">Está completo! Agora passem para o caderno.</p>', folha: cadFolha(p) };
+  var e = espParte(p, false, function (w, i) { return j.feitas[i] ? '<span class="esp-ok">' + esc(w) + '</span>' : '<span class="arr-alvo esp-b" role="button" tabindex="0" aria-label="Espaço vazio" data-k="' + i + '" style="width:' + Math.max(4, w.length * .6 + 1.2).toFixed(1) + 'em">&#8203;</span>'; });
+  return { caixa: '<div class="esp-topo"><div class="esp-caixa" id="espCaixa">' + j.ordem.map(function (i) { return '<button class="arr-peca' + (j.feitas[i] ? ' feita' : '') + '" data-i="' + i + '"' + (j.feitas[i] ? ' disabled' : '') + '>' + esc(j.pal[i]) + '</button>'; }).join('') + '</div><p class="esp-msg" id="espMsg" role="status">Leva cada palavra ao seu espaço.</p></div>',
     folha: '<h2 class="cad-tit">' + cadTexto(p.t) + '</h2>' + e.html };
 }
+/* A mecânica de arrastar é a dos jogos (js/arrastar-motor.js). redesenhar: volta a pôr a parte no ecrã. */
+function espLigar(p, redesenhar) {
+  var j = CAD.jogo, raiz = $('#cadPag'), msg = $('#espMsg'); if (!msg) return;
+  var diz = function (t, c) { msg.textContent = t; msg.className = 'esp-msg ' + c; };
+  CAD.motor = arrLigar({
+    raiz: raiz, pecas: $$('#espCaixa .arr-peca'), alvos: $$('#cadFolha .esp-b'),
+    serve: function (b, a) { return espServe(j, +b.dataset.i, +a.dataset.k) || espPista(j.pal[+a.dataset.k]); },
+    certo: function (b, a) {
+      var i = +b.dataset.i;
+      /* Se a palavra também servia noutro espaço, vai para o dela: o texto final tem de ser o do Caderno. */
+      if (+a.dataset.k !== i) { a.classList.remove('cheio'); a = $('#cadFolha .esp-b[data-k="' + i + '"]'); a.classList.add('cheio'); }
+      j.feitas[i] = true; a.textContent = j.pal[i]; a.removeAttribute('tabindex'); a.removeAttribute('role'); a.removeAttribute('aria-label');
+      diz('Certo: ' + j.pal[i] + '.', 'certo');
+    },
+    errado: function (b, a, pista) { diz('Ainda não. ' + pista, 'errado'); },
+    completo: function () { setTimeout(function () { if (CAD.jogo === j && $('#cadPag')) redesenhar(); }, 900); }
+  });
+}
+function espDesligar() { if (CAD.motor) { CAD.motor.desligar(); CAD.motor = null; } }
+window.addEventListener('hashchange', function () { if (location.hash.indexOf('#caderno/') !== 0) { espDesligar(); CAD.completar = ''; CAD.jogo = null; } });

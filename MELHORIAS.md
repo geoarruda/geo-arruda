@@ -34,6 +34,7 @@ Prioridade pensada para turmas com muitas dificuldades, com aula projetada e equ
 - [x] Bingo de conceitos: cartões para imprimir e definições para projetar, com verificação do cartão.
 - [x] Ligações para o Google Maps e o Google Earth na página inicial, em Lugares e no Caderno. O Nuno prefere projetá-los a ter mais fotografias em Lugares.
 - [x] Caderno com espaços: folhas do 7.º e do 8.º ano para completar, com caixa de palavras e soluções.
+- [x] Botão "Completar" no Caderno: os alunos arrastam as palavras para os espaços e depois a turma passa o texto.
 - [x] "Qual é o intruso?": 8 quizzes com 72 perguntas, para o 7.º e o 8.º ano.
 - [x] Repetir as perguntas que a turma falhou, no fim do quiz ou noutra aula.
 
