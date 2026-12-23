@@ -26,7 +26,7 @@ function render() {
   if (r.indexOf('arrastar/') === 0) { parte = r.slice(9); r = 'arrastar'; }
   if (r === 'praticar' || r === 'atividades') r = 'quizzes';
   if (r === 'murdoku') r = 'fichas';
-  if (['inicio', 'quizzes', 'mapas', 'imprimir', 'caderno', 'fichas', 'bingo', 'espacos', 'arrastar', 'lugares', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
+  if (['inicio', 'quizzes', 'mapas', 'imprimir', 'caderno', 'fichas', 'bingo', 'espacos', 'arrastar', 'lugares', 'links', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
   menuMarcar(r);
   var app = $('#app');
   if (r !== 'imprimir') IMP.sel = '';
@@ -45,6 +45,7 @@ function render() {
   else if (r === 'arrastar') renderArrastar(app, parte);
   else if (r === 'espacos') renderEspacos(app);
   else if (r === 'lugares') renderLugares(app);
+  else if (r === 'links') renderLinks(app);
   else if (r === 'professor') renderProfessor(app);
   else renderAjuda(app);
   $('#modoDados').textContent = { nuvem: 'Dados guardados na conta do professor', firebase: 'Dados guardados na nuvem', cache: 'Sem ligação: a usar a última cópia deste computador', local: 'Dados guardados neste navegador' }[Dados.modo];
@@ -73,9 +74,7 @@ var ATALHOS = {
     ['#arrastar', '🖐️', 'Jogos de arrastar', 'Um aluno de cada vez, no computador.'],
     ['#bingo', '🎲', 'Bingo de conceitos', 'Definições no quadro, cartões na mesa.'],
     ['#mapas', '🌍', 'Mapas', 'Continentes, natalidade, IDH e outros.'],
-    ['#lugares', '📷', 'Lugares', 'Fotografias de sítios reais.'],
-    [MAPS_URL, '📍', 'Google Maps', 'Abre noutro separador.'],
-    [EARTH_URL, '🛰️', 'Google Earth', 'Abre noutro separador.']
+    ['#lugares', '📷', 'Lugares', 'Fotografias de sítios reais.']
   ],
   imprimir: [
     ['#fichas', '📝', 'Fichas de aula', 'Com soluções. Inclui os Murdokus.'],
@@ -84,16 +83,17 @@ var ATALHOS = {
     ['#imprimir', '🗺️', 'Mapas para imprimir', 'Mudos ou com nomes.']
   ]
 };
-function atalhoHref(a) { return 'href="' + a[0] + '"' + (a[0].charAt(0) === '#' ? '' : ' target="_blank" rel="noopener"'); }
+/* Os Links têm entrada própria no menu; no Início aparecem ao lado do que se projeta. */
+var ATALHO_LINKS = ['#links', '🔗', 'Links', 'Google Maps, Google Earth, IPMA e outros.'];
 function renderInicio(app) {
-  var grupo = function (k) {
-    return '<div class="atalhos">' + ATALHOS[k].map(function (a) {
-      return '<a class="atalho" ' + atalhoHref(a) + '><span class="ic" aria-hidden="true">' + a[1] + '</span><span><h3>' + a[2] + '</h3><p>' + a[3] + '</p></span></a>';
+  var grupo = function (l) {
+    return '<div class="atalhos">' + l.map(function (a) {
+      return '<a class="atalho" href="' + a[0] + '"><span class="ic" aria-hidden="true">' + a[1] + '</span><span><h3>' + a[2] + '</h3><p>' + a[3] + '</p></span></a>';
     }).join('') + '</div>';
   };
   app.innerHTML =
     '<section class="hero"><div class="wrap"><div><h1>Geografia · 3.º ciclo<br>AE Francisco de Arruda</h1><p>Pensar, localizar, compreender.</p></div><div class="ilus">' + ILUSTRACAO + '</div></div></section>' +
-    '<section class="sec inicio"><div class="wrap"><h2>Projetar na aula</h2>' + grupo('projetar') + '<h2>Imprimir antes da aula</h2>' + grupo('imprimir') + '</div></section>';
+    '<section class="sec inicio"><div class="wrap"><h2>Projetar na aula</h2>' + grupo(ATALHOS.projetar.concat([ATALHO_LINKS])) + '<h2>Imprimir antes da aula</h2>' + grupo(ATALHOS.imprimir) + '</div></section>';
 }
 
 /* ---------------- Menus Projetar e Imprimir ---------------- */
@@ -108,7 +108,7 @@ function menuMarcar(r) {
 }
 $$('[data-menu]').forEach(function (b) {
   var l = b.nextElementSibling;
-  l.innerHTML = ATALHOS[b.dataset.menu].map(function (a) { return '<a ' + atalhoHref(a) + '><span aria-hidden="true">' + a[1] + '</span>' + a[2] + '</a>'; }).join('');
+  l.innerHTML = ATALHOS[b.dataset.menu].map(function (a) { return '<a href="' + a[0] + '"><span aria-hidden="true">' + a[1] + '</span>' + a[2] + '</a>'; }).join('');
   b.onclick = function () { var abre = l.hidden; menuFechar(); l.hidden = !abre; b.setAttribute('aria-expanded', String(abre)); };
   /* Fecha também quando se escolhe a página que já está aberta. */
   l.onclick = function (e) { if (e.target.closest('a')) menuFechar(); };
@@ -163,7 +163,7 @@ function renderAjuda(app) {
       '<table class="t"><tbody><tr><td><kbd>→</kbd> ou <kbd>Espaço</kbd></td><td>Mostra a resposta; se já estiver à vista, passa à seguinte</td></tr><tr><td><kbd>←</kbd></td><td>Volta à pergunta anterior</td></tr><tr><td><kbd>R</kbd></td><td>Mostra a resposta (nos turnos, se a equipa ainda não respondeu, conta como ninguém acertou)</td></tr><tr><td><kbd>L</kbd></td><td>Lê a pergunta em voz alta (outra vez para parar). Também há o botão 🔊 Ouvir</td></tr><tr><td><kbd>T</kbd></td><td>Inicia ou pausa o cronómetro</td></tr><tr><td><kbd>F</kbd></td><td>Ecrã inteiro</td></tr><tr><td><kbd>Esc</kbd></td><td>Sair da atividade</td></tr></tbody></table>' +
       '<p>Funciona bem com um comando de apresentações sem fios (as setas avançam e recuam).</p>') +
     sec('Tipos de atividade', '<ul><li><b>Escolha múltipla</b> e <b>Verdadeiro ou falso</b>.</li><li><b>Resposta rápida</b>: a pergunta aparece, os alunos respondem no caderno ou no quadro branco, tu mostras a resposta e marcas quem acertou.</li><li><b>Mapa</b>: clicar num país ou no sítio de uma cidade, no mapa-mundo, no mapa de Portugal (distritos) ou no mapa da Área Metropolitana de Lisboa (concelhos). Usa + e − para aproximar.</li><li><b>Imagens</b>: as perguntas de escolha múltipla, verdadeiro ou falso, resposta rápida e caça ao erro podem ter uma ilustração do site ou uma fotografia tua.</li><li><b>Gráfico ou tabela</b>: ler barras, linhas, pirâmides etárias ou tabelas e responder.</li><li><b>Caça ao erro</b>: encontrar a palavra errada na frase e escolher a correção.</li><li><b>Qual é o intruso?</b>: quatro palavras, e uma não pertence ao grupo. A equipa diz qual é e explica porquê. Estão nos quizzes, por tema.</li><li><b>Desafio relâmpago</b>: qualquer quiz com 10 ou 20 segundos e resposta automática no fim do tempo.</li></ul>') +
-    sec('Encontrar o que queres', '<p>O menu tem dois grupos: <b>Projetar</b>, com o que se usa na aula, e <b>Imprimir</b>, com as folhas A4. No Início está tudo à vista.</p><p>Em <b>Quizzes</b>, <b>Jogos de arrastar</b> e <b>Fichas de aula</b>, carrega num tema para veres só o que há sobre ele. O que junta várias matérias aparece em todas elas. O tema fica escolhido quando mudas de página. Para voltares a ver tudo, carrega em <b>Tudo</b>.</p>') +
+    sec('Encontrar o que queres', '<p>O menu tem dois grupos: <b>Projetar</b>, com o que se usa na aula, e <b>Imprimir</b>, com as folhas A4. Em <b>Links</b> estão os sítios de fora: Google Maps, Google Earth, IPMA e outros. No Início está tudo à vista.</p><p>Em <b>Quizzes</b>, <b>Jogos de arrastar</b> e <b>Fichas de aula</b>, carrega num tema para veres só o que há sobre ele. O que junta várias matérias aparece em todas elas. O tema fica escolhido quando mudas de página. Para voltares a ver tudo, carrega em <b>Tudo</b>.</p>') +
     sec('Mapas, Lugares, mapas para imprimir e fichas', '<ul><li><b>Mapas</b>: o mapa-mundo por cores (continentes, natalidade, IDH…). Passa a seta por um país (ou toca nele) para ver o valor e a capital. Podes comparar dois mapas e esconder os nomes.</li><li><b>Lugares</b>: fotos de sítios reais. Clica na foto para a projetar em ecrã inteiro e usa as setas para passar à seguinte. “Ver no mapa” abre o Google Maps em satélite. Em “Lisboa que mudou” cada sítio diz o que era antes e o que é hoje. Em “Paisagens do mundo”, “Esconder nomes” baralha as fotos e esconde o nome e o mapa: os alunos adivinham e tu carregas em “Mostrar resposta”.</li><li><b>Mapas para imprimir</b> (em Imprimir): escolhe o mapa, “Mudo” ou “Com nomes”, e carrega em Imprimir.</li><li><b>Fichas de aula</b>: folhas A4 por ano e tema. “Ficha” abre a folha dos alunos, “Soluções” a do professor e “Word” descarrega a ficha para editares. Os Murdokus também estão aqui: projeta primeiro “Como se joga” e depois imprime um caso.</li></ul>') +
     sec('Apontamentos de caderno', '<p>Em <b>Caderno</b> está o índice dos manuais do 7.º e do 8.º ano. Escolhe o ano e clica numa parte para a projetar: aparece a matéria que os alunos passam para o caderno. A letra ajusta-se ao ecrã.</p><table class="t"><tbody><tr><td><kbd>→</kbd> e <kbd>←</kbd></td><td>Parte seguinte e parte anterior</td></tr><tr><td><kbd>F</kbd></td><td>Ecrã inteiro</td></tr></tbody></table><p>“Ver tudo seguido” mostra o documento completo, que podes imprimir para quem faltou.</p><p>O botão <b>Recursos</b> abre o que há no site sobre essa parte: quizzes, mapas, fotografias, fichas, bingo e sítios para ver no Google Maps e no Google Earth. Para regressar, carrega em “Voltar ao caderno”.</p><p>O botão <b>Completar</b> tapa algumas palavras do texto. Um aluno de cada vez vem ao computador e arrasta uma palavra para o espaço certo (ou clica na palavra e depois no espaço). Se errar, aparece uma pista. No fim fica o texto completo, para a turma passar.</p><p>Em <b>Imprimir</b> → <b>Caderno com espaços</b> tens a mesma matéria para completar, com uma caixa de palavras e as soluções. Serve para quem faltou ou demora muito a copiar.</p>') +
     sec('Bingo de conceitos', '<ol><li>Em <b>Projetar</b> → <b>Bingo de conceitos</b>, escolhe o tema e imprime os cartões. Cada folha A4 tem dois ou quatro cartões para cortar.</li><li>Carrega em <b>Projetar o jogo</b>. Aparece uma definição e os alunos procuram a palavra no cartão.</li><li>Carrega em <b>Mostrar a palavra</b> para confirmar e segue para a definição seguinte. Também funcionam as setas <kbd>→</kbd> e <kbd>←</kbd>.</li><li>Quando alguém gritar bingo, carrega em <b>Verificar cartão</b> e escreve o número do cartão.</li></ol>') +
