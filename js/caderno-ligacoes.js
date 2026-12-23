@@ -116,7 +116,8 @@ function cadPainel(id) {
     .concat((r.lugares || []).map(function (l) { return bt('lugares', l, TEMAS_LUGARES.filter(function (x) { return x.id === l; })[0].n); })));
   var temB = r.bingo && bingoTemas().some(function (b) { return b.id === r.bingo; });
   junta('📝 Fichas e jogos', (r.fichas || []).map(function (f) { var x = FICHAS.filter(function (y) { return y.id === f; })[0]; return x ? '<a class="btn" href="fichas/' + f + '.pdf" target="_blank" rel="noopener">' + esc(x.t) + '</a>' : ''; })
-    .concat((r.murdoku || []).map(function (m) { var x = MURDOKU.filter(function (y) { return y.id === m; })[0]; return x ? bt('murdoku', m, 'Murdoku: ' + x.t) : ''; }), temB ? bt('bingo', r.bingo, 'Bingo de conceitos') : ''));
+    .concat((r.murdoku || []).map(function (m) { var x = MURDOKU.filter(function (y) { return y.id === m; })[0]; return x ? bt('murdoku', m, 'Murdoku: ' + x.t) : ''; }), temB ? bt('bingo', r.bingo, 'Bingo de conceitos') : '')
+    .concat(arrDoCaderno(id).map(function (j) { return bt('arrastar', j.id, 'Arrastar: ' + j.t); })));
   junta('🖨️ Para imprimir', [bt('espacos', id, 'Esta parte com espaços')].concat((r.imprimir || []).map(function (m) { return bt('imprimir', m, IMPRIMIR.filter(function (x) { return x.id === m; })[0].t); })));
   g.push('<section><h3>🛰️ Ver no Google</h3><ul class="cad-ver">' + (r.ver || []).map(function (q) {
     return '<li><span>' + esc(q) + '</span><a class="btn s" href="' + urlMaps(q) + '" target="_blank" rel="noopener">Maps</a><a class="btn s" href="' + urlEarth(q) + '" target="_blank" rel="noopener">Earth</a></li>';
@@ -135,7 +136,7 @@ function cadAbrirRecurso(tipo, v) {
     if (tipo === 'espacos') { ESP.ids = [v]; ESP.ver = true; ESP.sol = false; }
     if (tipo === 'murdoku') { MUR.sel = v; MUR.sol = false; }
     CAD.voltar = CAD.atual;
-    location.hash = { mapa: '#mapas', lugares: '#lugares', imprimir: '#imprimir', bingo: '#bingo', espacos: '#espacos', murdoku: '#fichas' }[tipo];
+    location.hash = { mapa: '#mapas', lugares: '#lugares', imprimir: '#imprimir', bingo: '#bingo', espacos: '#espacos', murdoku: '#fichas', arrastar: '#arrastar/' + v }[tipo];
   });
 }
 function cadMostrarRecursos(sim) {
@@ -150,7 +151,7 @@ function cadLigarRecursos() { $('#cadRecB').onclick = function () { cadMostrarRe
 /* "Voltar ao caderno": aparece nas páginas abertas a partir do botão Recursos. */
 function cadChip(r) {
   var a = $('#cadVoltar');
-  if (['mapas', 'lugares', 'imprimir', 'bingo', 'espacos', 'fichas'].indexOf(r) < 0) CAD.voltar = '';
+  if (['mapas', 'lugares', 'imprimir', 'bingo', 'espacos', 'fichas', 'arrastar'].indexOf(r) < 0) CAD.voltar = '';
   if (!CAD.voltar) { if (a) a.remove(); return; }
   if (!a) { a = document.createElement('a'); a.id = 'cadVoltar'; a.className = 'btn t nao-imprimir'; a.textContent = '← Voltar ao caderno'; document.body.appendChild(a); }
   a.href = '#caderno/' + CAD.voltar;

@@ -23,9 +23,10 @@ var ILUSTRACAO = '<svg viewBox="0 0 600 330" role="img" aria-label="Ponte 25 de 
 function render() {
   var r = (location.hash || '#inicio').slice(1) || 'inicio', parte = '';
   if (r.indexOf('caderno/') === 0) { parte = r.slice(8); r = 'caderno'; }
+  if (r.indexOf('arrastar/') === 0) { parte = r.slice(9); r = 'arrastar'; }
   if (r === 'praticar' || r === 'atividades') r = 'quizzes';
   if (r === 'murdoku') r = 'fichas';
-  if (['inicio', 'quizzes', 'mapas', 'imprimir', 'caderno', 'fichas', 'bingo', 'espacos', 'lugares', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
+  if (['inicio', 'quizzes', 'mapas', 'imprimir', 'caderno', 'fichas', 'bingo', 'espacos', 'arrastar', 'lugares', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
   var rn = r === 'imprimir' ? 'mapas' : r === 'bingo' ? 'fichas' : r === 'espacos' ? 'caderno' : r;
   $$('.top nav a').forEach(function (a) { a.classList.toggle('on', a.dataset.r === rn); if (a.dataset.r === rn) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   var app = $('#app');
@@ -34,6 +35,7 @@ function render() {
   if (r !== 'bingo') BING.ver = '';
   if (r !== 'espacos') ESP.ver = false;
   cadChip(r);
+  if (r !== 'arrastar') arrFechar();
   if (r === 'inicio') renderInicio(app);
   else if (r === 'quizzes') renderQuizzes(app);
   else if (r === 'mapas') renderMapas(app);
@@ -41,6 +43,7 @@ function render() {
   else if (r === 'caderno') renderCaderno(app, parte);
   else if (r === 'fichas') renderFichas(app);
   else if (r === 'bingo') renderBingo(app);
+  else if (r === 'arrastar') renderArrastar(app, parte);
   else if (r === 'espacos') renderEspacos(app);
   else if (r === 'lugares') renderLugares(app);
   else if (r === 'professor') renderProfessor(app);
@@ -71,6 +74,7 @@ var ATALHOS = [
   ['#caderno', '📓', 'Apontamentos de caderno', 'A matéria do 7.º e do 8.º ano para passar do quadro, pela ordem do manual.'],
   ['#fichas', '📝', 'Fichas de aula', 'Folhas A4 para imprimir, com soluções, por ano e tema.'],
   ['#bingo', '🎲', 'Bingo de conceitos', 'Cartões para imprimir e definições para projetar.'],
+  ['#arrastar', '🖐️', 'Jogos de arrastar', 'Os alunos vêm ao computador e põem cada peça no sítio certo.'],
   ['#professor', '📁', 'Área do professor', 'Perguntas, resultados, avaliação e documentos.'],
   [MAPS_URL, '📍', 'Google Maps', 'Abre noutro separador.'],
   [EARTH_URL, '🛰️', 'Google Earth', 'Abre noutro separador.']
@@ -129,6 +133,7 @@ function renderAjuda(app) {
     sec('Mapas, Lugares, mapas para imprimir e fichas', '<ul><li><b>Mapas</b>: o mapa-mundo por cores (continentes, natalidade, IDH…). Passa a seta por um país (ou toca nele) para ver o valor e a capital. Podes comparar dois mapas e esconder os nomes.</li><li><b>Lugares</b>: fotos de sítios reais. Clica na foto para a projetar em ecrã inteiro e usa as setas para passar à seguinte. “Ver no mapa” abre o Google Maps em satélite. Em “Lisboa que mudou” cada sítio diz o que era antes e o que é hoje. Em “Paisagens do mundo”, “Esconder nomes” baralha as fotos e esconde o nome e o mapa: os alunos adivinham e tu carregas em “Mostrar resposta”.</li><li><b>Mapas para imprimir</b> (dentro de Mapas): escolhe o mapa, “Mudo” ou “Com nomes”, e carrega em Imprimir.</li><li><b>Fichas de aula</b>: folhas A4 por ano e tema. “Ficha” abre a folha dos alunos, “Soluções” a do professor e “Word” descarrega a ficha para editares. Os Murdokus também estão aqui: projeta primeiro “Como se joga” e depois imprime um caso.</li></ul>') +
     sec('Apontamentos de caderno', '<p>Em <b>Caderno</b> está o índice dos manuais do 7.º e do 8.º ano. Escolhe o ano e clica numa parte para a projetar: aparece a matéria que os alunos passam para o caderno. A letra ajusta-se ao ecrã.</p><table class="t"><tbody><tr><td><kbd>→</kbd> e <kbd>←</kbd></td><td>Parte seguinte e parte anterior</td></tr><tr><td><kbd>F</kbd></td><td>Ecrã inteiro</td></tr></tbody></table><p>“Ver tudo seguido” mostra o documento completo, que podes imprimir para quem faltou.</p><p>O botão <b>Recursos</b> abre o que há no site sobre essa parte: quizzes, mapas, fotografias, fichas, bingo e sítios para ver no Google Maps e no Google Earth. Para regressar, carrega em “Voltar ao caderno”.</p><p>Em <b>Folhas com espaços</b> tens a mesma matéria para completar, com uma caixa de palavras e as soluções. Serve para quem faltou ou demora muito a copiar.</p>') +
     sec('Bingo de conceitos', '<ol><li>Em <b>Fichas</b> → <b>Bingo de conceitos</b>, escolhe o tema e imprime os cartões. Cada folha A4 tem dois ou quatro cartões para cortar.</li><li>Carrega em <b>Projetar o jogo</b>. Aparece uma definição e os alunos procuram a palavra no cartão.</li><li>Carrega em <b>Mostrar a palavra</b> para confirmar e segue para a definição seguinte. Também funcionam as setas <kbd>→</kbd> e <kbd>←</kbd>.</li><li>Quando alguém gritar bingo, carrega em <b>Verificar cartão</b> e escreve o número do cartão.</li></ol>') +
+    sec('Jogos de arrastar', '<ol><li>Em <b>Jogos</b>, escolhe o jogo e o nível, e projeta em ecrã inteiro (tecla <kbd>F</kbd>).</li><li>Chama um aluno de cada vez. Ele arrasta uma peça com o rato para o sítio certo.</li><li>Se acertar, a peça fica lá. Se errar, volta à lista e aparece uma <b>pista</b> em baixo.</li></ol><p>Também dá para clicar na peça e depois no sítio, sem arrastar. <b>Ver solução</b> põe as peças que faltam, a azul. <b>Recomeçar</b> baralha as peças outra vez.</p>') +
     sec('Área do professor', '<p>' + (modoContas() ? 'Protegida por início de sessão com Google: só entram as contas autorizadas (tu e quem tu autorizares, como a coordenadora).' : 'Protegida por um código teu (é uma fechadura simples, para os alunos não entrarem quando o ecrã está projetado; não é uma palavra-passe de segurança).') + ' Lá podes:</p><ul><li>criar, editar, duplicar e apagar perguntas, com pré-visualização;</li><li>montar quizzes à mão ou gerá-los por tema, conteúdo e dificuldade;</li><li>escolher para que turmas é cada quiz;</li><li>ver resultados por turma, os conteúdos com mais dificuldades e exportar para Excel;</li><li>abrir as questões-aula e as fichas de avaliação em <b>Avaliação</b> (PDF, Word, versão NEE e correção);</li><li>acrescentar turmas e conteúdos e fazer cópias de segurança.</li></ul>') +
     sec('Onde ficam os dados', '<p>' + (modoContas() ? 'Tudo o que crias fica guardado na nuvem (Firebase) e aparece em qualquer computador. Para alterar dados ou ver resultados, entra na Área do professor com a tua conta Google. Para projetar ou treinar não é preciso entrar. Se projetares sem sessão iniciada, os resultados ficam neste computador e são enviados quando entrares.' : Dados.modo === 'nuvem' ? 'Neste momento estás a usar a versão dentro do Claude: tudo o que crias fica guardado na tua conta e aparece em qualquer computador onde entres.' : 'Nesta versão, tudo o que crias fica guardado <b>neste navegador</b>. Para levar para outro computador: Área do professor → Cópias e dados → Exportar tudo, e no outro computador, Importar.') + '</p>' +
       '<p>Para que as tuas perguntas apareçam em <b>todos</b> os computadores da escola sem importar nada: exporta o <b>dados.json</b> (Área do professor → Cópias e dados) e coloca-o na pasta do site, ao lado do index.html. Se usares o GitHub: no teu repositório, <i>Add file → Upload files</i>, arrasta o dados.json e carrega em <i>Commit changes</i>. Em 1 a 2 minutos o site atualiza.</p>') +
