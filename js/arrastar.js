@@ -3,6 +3,7 @@
    Os alunos vêm um a um ao computador e arrastam uma peça para o sítio.
    Certo: a peça fica lá. Errado: volta à lista e aparece uma pista curta.
    Também funciona sem arrastar: clicar na peça e depois no sítio.
+   O jogo das coordenadas (clicar no mapa) usa a mesma página e está em js/coordenadas.js.
    O motor está em js/arrastar-motor.js, os conteúdos em js/arrastar-dados.js e os desenhos em js/arrastar-figuras.js.
    ===================================================================== */
 var ARR = { jogo: null, nivel: 0, pecas: [], motor: null };
@@ -16,8 +17,8 @@ function renderArrastar(app, parte) {
   var p = (parte || '').split('/'), j = arrJogo(p[0]);
   if (j) return arrAbrir(app, j, Math.min(j.niveis.length, Math.max(1, +p[1] || 1)) - 1);
   var itens = ARRASTAR.map(function (x) { return { j: x, anos: [x.ano], temas: temasLigados('jogo', x.id) }; }), passa = function (x) { return filtroPassa(x.anos, x.temas); };
-  app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Jogos de arrastar</h1></div>' +
-    '<p class="imp-intro">Projeta o jogo e chama um aluno de cada vez. Ele arrasta uma peça com o rato: se acertar, a peça fica no sítio. Se errar, volta à lista e aparece uma pista.</p>' +
+  app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Jogos</h1></div>' +
+    '<p class="imp-intro">Projeta o jogo e chama um aluno de cada vez. Ele arrasta uma peça com o rato ou, no jogo das coordenadas, clica no mapa. Se errar, aparece uma pista e tenta outra vez.</p>' +
     filtroHtml(itens) + (itens.some(passa) ? '' : filtroVazio('jogos')) +
     [7, 8].map(function (a) {
       var l = itens.filter(function (x) { return x.j.ano === a && passa(x); }); if (!l.length) return '';
@@ -33,7 +34,7 @@ function renderArrastar(app, parte) {
 
 function arrAbrir(app, j, nivel) {
   ARR.jogo = j; ARR.nivel = nivel;
-  app.innerHTML = '<div class="wrap sec"><p><a class="btn o" href="#arrastar">← Jogos de arrastar</a></p></div>';
+  app.innerHTML = '<div class="wrap sec"><p><a class="btn o" href="#arrastar">← Jogos</a></p></div>';
   var el = document.createElement('div'); el.id = 'arr'; el.className = 'arr';
   document.body.appendChild(el); document.body.classList.add('arr-aberto');
   arrComecar();
@@ -69,22 +70,32 @@ function arrTabuleiro(n) {
     }).join('') + '</div></div>';
 }
 
+/* A barra de cima (título, níveis e botões) é igual em todos os jogos. */
+function arrBarra(solucao) {
+  var j = ARR.jogo;
+  return '<div class="pb"><span class="tt">' + esc(j.t) + '</span>' +
+    (j.niveis.length > 1 ? '<span class="arr-niveis">' + j.niveis.map(function (x, i) { return '<button class="btn s' + (i === ARR.nivel ? ' on' : '') + '" data-nivel="' + i + '"' + (i === ARR.nivel ? ' aria-current="true"' : '') + '>' + esc(x.n) + '</button>'; }).join('') + '</span>' : '') +
+    '<button class="btn s" id="arrRe">Recomeçar</button><button class="btn s" id="arrSol">' + solucao + '</button><button class="btn s" id="arrEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button><button class="btn s p" id="arrSair">' + (CAD.voltar ? 'Voltar ao caderno' : 'Sair') + '</button></div>';
+}
+function arrBarraLigar(el, solucao) {
+  $$('[data-nivel]', el).forEach(function (b) { b.onclick = function () { arrNivel(+b.dataset.nivel); }; });
+  $('#arrRe').onclick = arrComecar;
+  $('#arrSol').onclick = solucao;
+  $('#arrEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
+  $('#arrSair').onclick = function () { location.hash = CAD.voltar ? '#caderno/' + CAD.voltar : '#arrastar'; };
+}
+
 function arrComecar() {
   if (ARR.motor) ARR.motor.desligar();
   var j = ARR.jogo, n = j.niveis[ARR.nivel], el = $('#arr');
+  if (n.tipo === 'grelha') return coordComecar(el, n);
   ARR.pecas = baralhar(n.pecas).map(function (p) { return { p: p, feita: false }; });
-  el.innerHTML = '<div class="pb"><span class="tt">' + esc(j.t) + '</span>' +
-    (j.niveis.length > 1 ? '<span class="arr-niveis">' + j.niveis.map(function (x, i) { return '<button class="btn s' + (i === ARR.nivel ? ' on' : '') + '" data-nivel="' + i + '"' + (i === ARR.nivel ? ' aria-current="true"' : '') + '>' + esc(x.n) + '</button>'; }).join('') + '</span>' : '') +
-    '<button class="btn s" id="arrRe">Recomeçar</button><button class="btn s" id="arrSol">Ver solução</button><button class="btn s" id="arrEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button><button class="btn s p" id="arrSair">' + (CAD.voltar ? 'Voltar ao caderno' : 'Sair') + '</button></div>' +
+  el.innerHTML = arrBarra('Ver solução') +
     '<div class="arr-corpo ' + n.tipo + '"><div class="arr-palco">' + arrTabuleiro(n) + '</div><div class="arr-lista' + (ARR.pecas.length > 11 ? ' muitas' : '') + '" aria-label="Peças">' + ARR.pecas.map(function (x, i) {
       return '<button type="button" class="arr-peca" data-peca="' + i + '">' + arrTexto(x.p) + '</button>';
     }).join('') + '</div></div><div class="arr-pe"><p id="arrMsg" role="status" aria-live="polite"></p><span id="arrConta"></span></div>';
   arrMsg('', n.pede); arrConta();
-  $$('[data-nivel]', el).forEach(function (b) { b.onclick = function () { arrNivel(+b.dataset.nivel); }; });
-  $('#arrRe').onclick = arrComecar;
-  $('#arrSol').onclick = function () { ARR.pecas.forEach(function (x, i) { if (!x.feita) arrPor(i, 'dada'); }); ARR.motor.escolher(null); arrFim(true); };
-  $('#arrEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
-  $('#arrSair').onclick = function () { location.hash = CAD.voltar ? '#caderno/' + CAD.voltar : '#arrastar'; };
+  arrBarraLigar(el, function () { ARR.pecas.forEach(function (x, i) { if (!x.feita) arrPor(i, 'dada'); }); ARR.motor.escolher(null); arrFim(true); });
   var peca = function (b) { return ARR.pecas[+b.dataset.peca].p; };
   ARR.motor = arrLigar({
     raiz: el, pecas: $$('[data-peca]', el), alvos: $$('[data-alvo]', el), varias: n.tipo === 'colunas',
