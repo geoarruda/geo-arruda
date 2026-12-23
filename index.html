@@ -133,6 +133,11 @@ table.t td{padding:9px 8px;border-bottom:1px solid var(--linha);vertical-align:t
 table.t tr:hover td{background:var(--sup)}
 .editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){.editor{grid-template-columns:1fr}}
+.def-bloco{padding:26px 0;border-top:1px solid var(--linha)}.def-bloco:first-child{border-top:0;padding-top:4px}
+.def-bloco h2{font-size:24px;margin:0 0 4px}.def-frase{margin:0 0 14px;color:var(--ink2);max-width:70ch}.def-estreito{max-width:640px}
+.def-ano{margin:0 0 10px}.def-unidades{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;padding-bottom:6px}
+.def-bloco table.t td{overflow-wrap:anywhere;vertical-align:middle}.def-bloco td .btn{white-space:nowrap;overflow-wrap:normal}
+.def-ano summary::after{content:"";width:9px;height:9px;margin:0 6px 4px auto;border:solid var(--ink2);border-width:0 2px 2px 0;transform:rotate(45deg)}.def-ano[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
 .prev{background:var(--sup);border-radius:16px;padding:16px;position:sticky;top:84px;align-self:start}
 .opc-ed{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .opc-ed input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--certo)}
