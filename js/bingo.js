@@ -25,7 +25,7 @@ var BINGO_TEMAS = [
   { id: 'localizacao', ano: 7, n: 'Localização', pre: ['loc-'] },
   { id: 'clima', ano: 7, n: 'Clima e biomas', pre: ['cli-', 'bio-'] },
   { id: 'relevo', ano: 7, n: 'Relevo, rios e litoral', pre: ['rel-', 'rio-', 'lit-'],
-    def: { 'Arriba viva': 'costa alta e rochosa onde o mar ainda bate.', 'Arriba morta': 'costa alta e rochosa onde o mar já não chega.', 'Leito de estiagem': 'parte do leito que ainda tem água no verão.', 'Leito de inundação': 'terreno que o rio só ocupa quando há cheias.', 'Leito normal': 'terreno por onde o rio corre quase todo o ano.' } }
+    def: { 'Rio': 'curso de água doce que corre para o mar ou para um lago.', 'Arriba viva': 'costa alta e rochosa onde o mar ainda bate.', 'Arriba morta': 'costa alta e rochosa onde o mar já não chega.', 'Leito de estiagem': 'parte do leito que ainda tem água no verão.', 'Leito de inundação': 'terreno que o rio só ocupa quando há cheias.', 'Leito normal': 'terreno por onde o rio corre quase todo o ano.' } }
 ];
 var BING = { tema: 'populacao', lado: 3, n: 30, ver: '', jogo: null };
 
