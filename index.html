@@ -66,7 +66,7 @@ button{cursor:pointer}
 main{min-height:70vh}
 .wrap{max-width:1240px;margin:auto;padding:0 20px}
 .hero{background:var(--tejo);color:#fff;position:relative;overflow:hidden;isolation:isolate}
-.hero-f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;z-index:-2}
+.hero-f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 27%;z-index:-2}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#071c2be6 0,#071c2bb3 34%,#071c2b1a 70%),linear-gradient(0deg,#071c2b99,transparent 40%)}
 .hero .wrap{display:flex;align-items:center;gap:22px;min-height:clamp(210px,34vh,320px);padding-top:26px;padding-bottom:34px}
 .hero-s{flex:none;width:96px;height:auto;background:#fff;padding:7px;border-radius:6px}
@@ -74,7 +74,7 @@ main{min-height:70vh}
 .hero p{font-size:clamp(17px,1.6vw,21px);margin:6px 0 0;max-width:26em;line-height:1.35}
 .hero-c{position:absolute;right:12px;bottom:6px;font-size:12px;color:#fff;text-shadow:0 1px 3px #000}
 .hero-c a{color:inherit}
-@media(max-width:600px){.hero .wrap{gap:14px;min-height:190px}.hero-s{width:72px;padding:5px}}
+@media(max-width:600px){.hero .wrap{gap:14px;min-height:190px}.hero-s{width:72px;padding:5px}.hero-f{object-position:85% 50%}.hero::after{background:#071c2b99}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid transparent;font-weight:700;font-size:16px;text-decoration:none;background:var(--sup2);color:var(--ink);line-height:1.1}
 .btn:hover{filter:brightness(.96)}
 .btn.p{background:var(--ponte);color:#fff}
@@ -98,7 +98,7 @@ main{min-height:70vh}
 :root[data-theme=dark] .chip.on{background:#e8eef1;color:#0b2c40;border-color:#e8eef1}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip.on{background:#e8eef1;color:#0b2c40;border-color:#e8eef1}}
 .grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-.cartao{background:var(--bg);border:1px solid var(--linha);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.cartao{background:var(--bg);border:1px solid var(--linha);border-radius:10px;padding:17px;display:flex;flex-direction:column;gap:10px}
 .cartao h3{font-size:19px;margin:0}
 .cartao p{margin:0;color:var(--ink2);font-size:15px}
 .cartao .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
@@ -110,7 +110,7 @@ main{min-height:70vh}
 .faixa .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;padding-top:26px;padding-bottom:26px}
 .faixa h3{font-size:17px;margin-bottom:4px}.faixa p{margin:0;color:var(--ink2);font-size:15px}
 footer{background:var(--tejo);color:#ffffffc0;font-size:14px}
-footer .rod{display:flex;align-items:center;gap:12px}footer .rod img{background:#fff;padding:3px;border-radius:4px}
+footer .rod{display:flex;align-items:center;gap:12px}footer .rod img{flex:none;background:#fff;padding:3px;border-radius:4px}
 footer .wrap{align-items:center;padding-top:18px;padding-bottom:18px;display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-between}
 </style>
 <main id="app" tabindex="-1"><div class="wrap sec"><p>A carregar…</p></div></main>

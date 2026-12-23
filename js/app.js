@@ -24,12 +24,12 @@ var FOTO_TOPO = { alt: 'Ponte 25 de Abril iluminada à noite, com o Cristo Rei a
 var ALCANTARA = [
   { id: 'alcantara-1700', n: 'Cerca de 1700', q: 'A ponte e a ribeira de Alcântara, num painel de azulejos.', alt: 'Painel de azulejos azuis e brancos com a antiga ponte de Alcântara, barcos e casas',
     foto: { autor: 'RickMorais', licenca: 'CC BY-SA 4.0', pagina: 'https://commons.wikimedia.org/wiki/File:Ponte_de_Alc%C3%A2ntara_(Grande_Panorama_de_Lisboa,_MNAz).png' } },
-  { id: 'alcantara-1830', n: 'Cerca de 1830', q: 'O vale de Alcântara, desenhado por André Monteiro da Cruz.', alt: 'Desenho antigo do vale de Alcântara',
+  { id: 'alcantara-1830', n: 'Cerca de 1830', q: 'O vale e o aqueduto, desenhados por André Monteiro da Cruz.', alt: 'Desenho antigo do vale de Alcântara, com o Aqueduto das Águas Livres',
     foto: { autor: 'GualdimG', licenca: 'CC BY-SA 4.0', pagina: 'https://commons.wikimedia.org/wiki/File:Vista_do_vale_de_Alc%C3%A2ntara,_Lisboa,_c._1830,_MNAA_01.jpg' } },
   { id: 'alcantara-1917', n: '1917', q: 'Um comboio com soldados chega ao cais de Alcântara.', alt: 'Fotografia antiga a preto e branco de um comboio com soldados junto ao cais de Alcântara',
     foto: { autor: 'Joshua Benoliel', licenca: 'Domínio público', pagina: 'https://commons.wikimedia.org/wiki/File:1917_-_Chegada_ao_cais_de_Alc%C3%A2ntara_(Lisboa,Portugal)_de_um_transporte_de_tropas.jpg' } },
-  { id: 'alcantara-hoje', n: 'Hoje', q: 'Os contentores do porto de Lisboa, junto ao Tejo.', alt: 'Guindastes e contentores num cais do porto de Lisboa',
-    foto: { autor: 'flowcomm', licenca: 'CC BY 2.0', pagina: 'https://commons.wikimedia.org/wiki/File:Lisbon,_Portugal_(53975802274).jpg' } }
+  { id: 'alcantara-hoje', n: 'Hoje', q: 'Na Doca de Santo Amaro, os armazéns do porto são agora restaurantes.', alt: 'Esplanadas em antigos armazéns da Doca de Santo Amaro, com a Ponte 25 de Abril ao fundo',
+    foto: { autor: 'DimiTalen', licenca: 'CC0', pagina: 'https://commons.wikimedia.org/wiki/File:Restaurants,_Doca_de_Santo_Amaro,_Lisbon,_2010.jpg' } }
 ];
 function inicioAlcantara() {
   return '<section class="alc"><div class="wrap"><h2>Alcântara, ontem e hoje</h2><div class="alc-g">' + ALCANTARA.map(function (f) {
@@ -102,7 +102,7 @@ var ATALHOS = {
 };
 /* Os Links têm entrada própria no menu; no Início, os dois mais usados abrem logo (pedido do Nuno, 23/12/2026). */
 function inicioLinks() {
-  return '<div class="ini-links"><h3>Links</h3><div>' + LINKS.slice(0, 2).map(function (l) { return '<a class="btn" href="' + esc(l.u) + '" target="_blank" rel="noopener"><span aria-hidden="true">' + l.ic + '</span> ' + esc(l.t) + '</a>'; }).join('') + '<a class="btn o" href="#links">Ver todos os links</a></div></div>';
+  return '<div class="ini-links"><h3>Links</h3><div>' + LINKS.slice(0, 2).map(function (l) { return '<a class="btn" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a>'; }).join('') + '<a class="btn o" href="#links">Ver todos os links</a></div></div>';
 }
 function renderInicio(app) {
   var grupo = function (l, fim) {
