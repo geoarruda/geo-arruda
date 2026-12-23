@@ -76,10 +76,11 @@ function renderCadParte(app, l, i) {
   CAD.ultima = x.p.id;
   try { localStorage.setItem(CAD.chave, CAD.ultima); } catch (e) { /* sem armazenamento */ }
   var dentro = '<div class="wrap"><div class="cad-barra"><a class="btn o" href="#caderno">Índice</a><span class="onde">' + x.s.n + '. ' + esc(x.s.nome) + ' · ' + cadPag(x.p) + '</span>' +
-    seta(l[i - 1], '←', 'Parte anterior') + seta(l[i + 1], '→', 'Parte seguinte') + '<button class="btn t" id="cadEcra">Ecrã inteiro</button></div><article class="cad-folha" id="cadFolha">' + cadFolha(x.p) + '</article></div>';
+    seta(l[i - 1], '←', 'Parte anterior') + seta(l[i + 1], '→', 'Parte seguinte') + '<button class="btn p" id="cadRecB" aria-expanded="false" aria-controls="cadRec">Recursos</button><button class="btn t" id="cadEcra">Ecrã inteiro</button><div class="cad-rec" id="cadRec" hidden></div></div><article class="cad-folha" id="cadFolha">' + cadFolha(x.p) + '</article></div>';
   /* Em ecrã inteiro troca-se só o interior, para não sair do ecrã inteiro ao mudar de parte. */
   if (cheio) $('#cadPag').innerHTML = dentro; else app.innerHTML = '<div class="cad-pag" id="cadPag">' + dentro + '</div>';
   $('#cadEcra').onclick = cadEcra;
+  cadLigarRecursos();
   cadAjustar();
 }
 function cadEcra() {

@@ -29,9 +29,13 @@ Prioridade pensada para turmas com muitas dificuldades, com aula projetada e equ
 - [x] Verdadeiro/falso e resposta rápida com imagem: a imagem fica ao lado das respostas, para caber no projetor.
 - [x] Área do professor → Avaliação: 17 questões-aula e 6 fichas de avaliação do 8.º ano, por conteúdo, em PDF e Word, com versão adaptada e correção.
 - [x] Caderno: apontamentos do 8.º ano para passar do quadro, pela ordem do manual, com letra ajustada ao ecrã e versão para imprimir.
+- [x] Atividades económicas do 8.º ano: 103 perguntas, 10 quizzes, 10 desenhos e 5 fichas de aula com soluções.
+- [x] Caderno ligado a tudo: botão "Recursos" em cada parte (quizzes, mapas, fotografias, fichas, bingo, Google Maps e Google Earth).
+- [x] Bingo de conceitos: cartões para imprimir e definições para projetar, com verificação do cartão.
+- [x] Ligações para o Google Maps e o Google Earth na página inicial, em Lugares e no Caderno. O Nuno prefere projetá-los a ter mais fotografias em Lugares.
 
 ## A seguir (por ordem)
-1. [ ] Mais Lugares: Eixample (Barcelona) com foto nítida, bairro residencial, universidade, rural/urbano, relevo.
+1. [ ] Caderno com espaços para completar; "Qual é o intruso?"; repetir as perguntas que a turma falhou.
 2. [ ] Fotografias reais de Lisboa nas perguntas (o Nuno escolhe; usar só fotos próprias ou com licença livre).
 3. [ ] 7.º ano: acertar as perguntas com o que for dado em cada aula (o Nuno diz o que mudar).
 4. [ ] Modo "pergunta a pergunta para NEE": 3 opções e linguagem ainda mais simples.
