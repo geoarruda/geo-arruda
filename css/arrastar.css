@@ -97,3 +97,15 @@
 .co-ok{fill:#1E8F4E;stroke:#fff;stroke-width:5}.co-ok.dada{fill:#2D5DA8}#coFeitos .co-ok{stroke-width:3}
 .co-pergunta circle{fill:#0B2C40;stroke:#fff;stroke-width:5}.co-pergunta text{fill:#fff;font-size:32px;font-weight:800;text-anchor:middle}
 @media(max-width:800px){.co-corpo{flex:none;padding:10px}.co-mapa{width:max(760px,calc(100vw - 20px))}.co-pede .btn{flex:1 1 40%;padding:8px}.co-pede span{padding:6px 12px;font-size:23px}}
+/* Jogo «Completa o apontamento» (js/jogo-apontamento.js) */
+.arr-largo{flex-flow:row wrap;align-items:center;margin-top:18px}.arr-largo>div:first-child{flex:1 1 340px}.arr-largo h3,.arr-largo p{margin:0}.arr-largo p{margin-top:6px}
+.arr-corpo.texto{grid-template-rows:minmax(0,1fr)}.arr-corpo.texto .arr-palco{overflow:auto}
+.arr-corpo.texto .cad-folha{flex:1;min-width:0;height:max-content}
+.arr-corpo.texto .esp-b{font-family:inherit;font-size:1em}
+.arr-corpo.texto .cheia{gap:6px}.arr-corpo.texto .cheia .arr-peca{flex-basis:52px}
+.arr-corpo.feito{grid-template-columns:minmax(0,1fr)}.arr-corpo.feito .arr-lista{display:none}
+@media(max-width:800px){
+ .arr-corpo.texto{flex:1 0 auto;padding-bottom:20px}.arr-corpo.texto .arr-palco{overflow:visible}.arr-corpo.texto .cad-folha{font-size:18px}
+ /* As palavras ficam sempre à vista, por cima da mensagem */
+ .arr-corpo.texto .arr-lista{position:sticky;bottom:62px;z-index:2;background:var(--bg);border-top:1px solid var(--linha);padding:8px 0;justify-content:flex-start}
+}
