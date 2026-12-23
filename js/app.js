@@ -4,21 +4,38 @@
 var HOME = { turma: '' };
 var TREINO = { u: '', c: '', d: '', n: 10, tempo: false };
 
-var ILUSTRACAO = '<svg viewBox="0 0 600 330" role="img" aria-label="Ponte 25 de Abril sobre o Tejo, vista de Alcântara">' +
-  '<g fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="1.2"><path d="M-20 60q120-40 240 0t240 0 240 0"/><path d="M-20 90q120-40 240 0t240 0 240 0"/><path d="M-20 30q120-40 240 0t240 0 240 0"/><circle cx="520" cy="70" r="40"/><circle cx="520" cy="70" r="62"/><circle cx="520" cy="70" r="84"/></g>' +
-  '<path d="M0 205 L0 150 Q40 128 70 140 Q100 120 130 150 L150 205Z" fill="#12405b"/>' +
-  '<path d="M450 205 L470 160 Q520 132 560 150 Q585 140 600 148 L600 205Z" fill="#12405b"/>' +
-  '<rect x="0" y="205" width="600" height="125" fill="#0f3a53"/>' +
-  '<g fill="none" stroke="#5fb3b3" stroke-opacity=".55" stroke-width="2"><path d="M20 240q15-6 30 0t30 0"/><path d="M230 262q15-6 30 0t30 0 30 0"/><path d="M420 236q15-6 30 0t30 0"/><path d="M100 290q15-6 30 0t30 0 30 0"/><path d="M480 300q15-6 30 0t30 0"/></g>' +
-  '<g stroke="#D8432A"><path d="M0 132 Q90 120 177 58 Q300 196 423 58 Q510 120 600 132" fill="none" stroke-width="4"/>' +
-  '<g stroke-width="1.5">' + (function () { var s = ''; for (var x = 20; x < 600; x += 16) { var y; if (x < 177) y = 132 - (x / 177) * 74 + Math.sin(x / 177 * Math.PI) * 10; else if (x < 423) { var t = (x - 177) / 246; y = 58 + 4 * 138 * t * (1 - t) * 0.5 + 0; y = 58 + (1 - Math.pow(2 * t - 1, 2)) * 69 + 0; } else y = 58 + ((x - 423) / 177) * 74 - Math.sin((x - 423) / 177 * Math.PI) * 10; s += '<line x1="' + x + '" y1="' + y.toFixed(1) + '" x2="' + x + '" y2="196"/>'; } return s; })() + '</g>' +
-  '<rect x="170" y="50" width="14" height="200" fill="#D8432A" stroke="none"/><rect x="416" y="50" width="14" height="200" fill="#D8432A" stroke="none"/>' +
-  '<g stroke-width="3"><path d="M170 92h14M170 140h14M416 92h14M416 140h14"/></g></g>' +
-  '<rect x="0" y="194" width="600" height="9" fill="#D8432A"/><rect x="0" y="203" width="600" height="3" fill="#8f2a1a"/>' +
-  '<g><path d="M70 104c-11 0-19 8-19 18 0 14 19 30 19 30s19-16 19-30c0-10-8-18-19-18z" fill="#fff"/><circle cx="70" cy="122" r="7" fill="#D8432A"/>' +
-  '<text x="96" y="118" fill="#fff" font-size="15" font-weight="700" font-family="Archivo,system-ui">EB Francisco de Arruda</text><text x="96" y="136" fill="#fff" fill-opacity=".7" font-size="13" font-family="Archivo,system-ui">Alcântara, Lisboa</text></g>' +
-  '<g transform="translate(300 286)"><rect x="-36" y="-10" width="72" height="16" rx="4" fill="#E3A32B"/><rect x="-28" y="-20" width="30" height="10" fill="#178383"/><rect x="4" y="-20" width="24" height="10" fill="#2D5DA8"/></g>' +
-  '</svg>';
+/* Ícones de linha do Início e dos menus (24×24, todos com o mesmo traço). */
+var ICONES = {
+  caderno: '<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h4M12 12h4M4 7h3M4 12h3M4 17h3"/>',
+  quizzes: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
+  jogos: '<path d="M12 3v18M3 12h18M12 3L9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/>',
+  bingo: '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
+  mapas: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.6 4 5.6 4 9s-1 6.4-4 9c-3-2.6-4-5.6-4-9s1-6.4 4-9z"/>',
+  lugares: '<path d="M4 7h4l1.5-2.5h5L16 7h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  fichas: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+  espacos: '<path d="M4 20h16M5 16l1-4L15.5 2.5l3 3L9 15z"/>',
+  imprimir: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14"/>'
+};
+function icone(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONES[k] + '</svg>'; }
+
+/* Fotografias do Início (Wikimedia Commons, livres de direitos). A primeira é a do topo. */
+var FOTO_TOPO = { alt: 'Ponte 25 de Abril iluminada à noite, com o Cristo Rei ao fundo e as casas de Lisboa à frente',
+  foto: { autor: 'Alexkom000', licenca: 'CC BY 4.0', pagina: 'https://commons.wikimedia.org/wiki/File:2025-08-09_View_of_the_25_de_Abril_Bridge_at_night_1.jpg' } };
+var ALCANTARA = [
+  { id: 'alcantara-1700', n: 'Cerca de 1700', q: 'A ponte e a ribeira de Alcântara, num painel de azulejos.', alt: 'Painel de azulejos azuis e brancos com a antiga ponte de Alcântara, barcos e casas',
+    foto: { autor: 'RickMorais', licenca: 'CC BY-SA 4.0', pagina: 'https://commons.wikimedia.org/wiki/File:Ponte_de_Alc%C3%A2ntara_(Grande_Panorama_de_Lisboa,_MNAz).png' } },
+  { id: 'alcantara-1830', n: 'Cerca de 1830', q: 'O vale e o aqueduto, desenhados por André Monteiro da Cruz.', alt: 'Desenho antigo do vale de Alcântara, com o Aqueduto das Águas Livres',
+    foto: { autor: 'GualdimG', licenca: 'CC BY-SA 4.0', pagina: 'https://commons.wikimedia.org/wiki/File:Vista_do_vale_de_Alc%C3%A2ntara,_Lisboa,_c._1830,_MNAA_01.jpg' } },
+  { id: 'alcantara-1917', n: '1917', q: 'Um comboio com soldados chega ao cais de Alcântara.', alt: 'Fotografia antiga a preto e branco de um comboio com soldados junto ao cais de Alcântara',
+    foto: { autor: 'Joshua Benoliel', licenca: 'Domínio público', pagina: 'https://commons.wikimedia.org/wiki/File:1917_-_Chegada_ao_cais_de_Alc%C3%A2ntara_(Lisboa,Portugal)_de_um_transporte_de_tropas.jpg' } },
+  { id: 'alcantara-hoje', n: 'Hoje', q: 'Na Doca de Santo Amaro, os armazéns do porto são agora restaurantes.', alt: 'Esplanadas em antigos armazéns da Doca de Santo Amaro, com a Ponte 25 de Abril ao fundo',
+    foto: { autor: 'DimiTalen', licenca: 'CC0', pagina: 'https://commons.wikimedia.org/wiki/File:Restaurants,_Doca_de_Santo_Amaro,_Lisbon,_2010.jpg' } }
+];
+function inicioAlcantara() {
+  return '<section class="alc"><div class="wrap"><h2>Alcântara, ontem e hoje</h2><div class="alc-g">' + ALCANTARA.map(function (f) {
+    return '<figure><img src="img/inicio/' + f.id + '.jpg" width="640" height="427" loading="lazy" alt="' + esc(f.alt) + '"><figcaption><b>' + esc(f.n) + '</b><span>' + esc(f.q) + '</span><small>' + creditoFoto(f.foto) + '</small></figcaption></figure>';
+  }).join('') + '</div></div></section>';
+}
 
 function render() {
   var r = (location.hash || '#inicio').slice(1) || 'inicio', parte = '';
@@ -69,33 +86,33 @@ function ligarCartoes(el) {
    Daqui saem os dois menus e o Início. [endereço, ícone, nome, descrição] */
 var ATALHOS = {
   projetar: [
-    ['#caderno', '📓', 'Caderno', 'A matéria para passar do quadro.'],
-    ['#quizzes', '🎯', 'Quizzes', 'Com equipas ou com a turma toda.'],
-    ['#arrastar', '🖐️', 'Jogos', 'Um aluno de cada vez, no computador.'],
-    ['#bingo', '🎲', 'Bingo de conceitos', 'Definições no quadro, cartões na mesa.'],
-    ['#mapas', '🌍', 'Mapas', 'Continentes, natalidade, IDH e outros.'],
-    ['#lugares', '📷', 'Lugares', 'Fotografias de sítios reais.']
+    ['#caderno', 'caderno', 'Caderno', 'A matéria para passar do quadro.'],
+    ['#quizzes', 'quizzes', 'Quizzes', 'Com equipas ou com a turma toda.'],
+    ['#arrastar', 'jogos', 'Jogos', 'Um aluno de cada vez, no computador.'],
+    ['#bingo', 'bingo', 'Bingo de conceitos', 'Definições no quadro, cartões na mesa.'],
+    ['#mapas', 'mapas', 'Mapas', 'Continentes, natalidade, IDH e outros.'],
+    ['#lugares', 'lugares', 'Lugares', 'Fotografias de sítios reais.']
   ],
   imprimir: [
-    ['#fichas', '📝', 'Fichas de aula', 'Com soluções. Inclui os Murdokus.'],
-    ['#espacos', '✏️', 'Caderno com espaços', 'A matéria para completar.'],
-    ['#bingo', '🎲', 'Cartões do bingo', 'Folhas A4 para cortar.'],
-    ['#imprimir', '🗺️', 'Mapas para imprimir', 'Mudos ou com nomes.']
+    ['#fichas', 'fichas', 'Fichas de aula', 'Com soluções. Inclui os Murdokus.'],
+    ['#espacos', 'espacos', 'Caderno com espaços', 'A matéria para completar.'],
+    ['#bingo', 'bingo', 'Cartões do bingo', 'Folhas A4 para cortar.'],
+    ['#imprimir', 'imprimir', 'Mapas para imprimir', 'Mudos ou com nomes.']
   ]
 };
 /* Os Links têm entrada própria no menu; no Início, os dois mais usados abrem logo (pedido do Nuno, 23/12/2026). */
 function inicioLinks() {
-  return '<div class="ini-links"><h3>Links</h3><div>' + LINKS.slice(0, 2).map(function (l) { return '<a class="btn" href="' + esc(l.u) + '" target="_blank" rel="noopener"><span aria-hidden="true">' + l.ic + '</span> ' + esc(l.t) + '</a>'; }).join('') + '<a class="btn o" href="#links">Ver todos os links</a></div></div>';
+  return '<div class="ini-links"><h3>Links</h3><div>' + LINKS.slice(0, 2).map(function (l) { return '<a class="btn" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a>'; }).join('') + '<a class="btn o" href="#links">Ver todos os links</a></div></div>';
 }
 function renderInicio(app) {
   var grupo = function (l, fim) {
     return '<div class="atalhos">' + l.map(function (a) {
-      return '<a class="atalho" href="' + a[0] + '"><span class="ic" aria-hidden="true">' + a[1] + '</span><span><h3>' + a[2] + '</h3><p>' + a[3] + '</p></span></a>';
+      return '<a class="atalho" href="' + a[0] + '"><span class="ic">' + icone(a[1]) + '</span><span><h3>' + a[2] + '</h3><p>' + a[3] + '</p></span></a>';
     }).join('') + (fim || '') + '</div>';
   };
   app.innerHTML =
-    '<section class="hero"><div class="wrap"><div><h1>Geografia · 3.º ciclo<br>AE Francisco de Arruda</h1><p>Pensar, localizar, compreender.</p></div><div class="ilus">' + ILUSTRACAO + '</div></div></section>' +
-    '<section class="sec inicio"><div class="wrap"><h2>Projetar na aula</h2>' + grupo(ATALHOS.projetar, inicioLinks()) + '<h2>Imprimir antes da aula</h2>' + grupo(ATALHOS.imprimir) + '</div></section>';
+    '<section class="hero"><img class="hero-f" src="img/inicio/topo.jpg" srcset="img/inicio/topo-p.jpg 900w, img/inicio/topo.jpg 1920w" sizes="100vw" alt="' + esc(FOTO_TOPO.alt) + '" fetchpriority="high"><div class="wrap"><img class="hero-s" src="img/simbolo-escola.png" width="96" height="94" alt="Símbolo do Agrupamento de Escolas Francisco de Arruda"><div><h1>Geografia</h1><p>3.º ciclo · Agrupamento de Escolas Francisco de Arruda</p></div></div><small class="hero-c">' + creditoFoto(FOTO_TOPO.foto) + '</small></section>' +
+    '<section class="sec inicio"><div class="wrap"><h2>Projetar na aula</h2>' + grupo(ATALHOS.projetar, inicioLinks()) + '<h2>Imprimir antes da aula</h2>' + grupo(ATALHOS.imprimir) + '</div></section>' + inicioAlcantara();
 }
 
 /* ---------------- Menus Projetar e Imprimir ---------------- */
@@ -110,7 +127,7 @@ function menuMarcar(r) {
 }
 $$('[data-menu]').forEach(function (b) {
   var l = b.nextElementSibling;
-  l.innerHTML = ATALHOS[b.dataset.menu].map(function (a) { return '<a href="' + a[0] + '"><span aria-hidden="true">' + a[1] + '</span>' + a[2] + '</a>'; }).join('');
+  l.innerHTML = ATALHOS[b.dataset.menu].map(function (a) { return '<a href="' + a[0] + '">' + icone(a[1]) + a[2] + '</a>'; }).join('');
   b.onclick = function () { var abre = l.hidden; menuFechar(); l.hidden = !abre; b.setAttribute('aria-expanded', String(abre)); };
   /* Fecha também quando se escolhe a página que já está aberta. */
   l.onclick = function (e) { if (e.target.closest('a')) menuFechar(); };

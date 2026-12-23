@@ -37,6 +37,7 @@ Prioridade pensada para turmas com muitas dificuldades, com aula projetada e equ
 - [x] Botão "Completar" no Caderno: os alunos arrastam as palavras para os espaços e depois a turma passa o texto.
 - [x] "Qual é o intruso?": 8 quizzes com 72 perguntas, para o 7.º e o 8.º ano.
 - [x] Repetir as perguntas que a turma falhou, no fim do quiz ou noutra aula.
+- [x] Visual mais sóbrio: fotografia da ponte à noite no Início, "Alcântara, ontem e hoje", símbolo da escola e ícones de linha.
 
 ## A seguir (por ordem)
 1. [ ] Fotografias reais de Lisboa nas perguntas (o Nuno escolhe; usar só fotos próprias ou com licença livre).
