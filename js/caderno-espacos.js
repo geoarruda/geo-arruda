@@ -45,9 +45,11 @@ var LACUNAS = {
   'lit-gestao': ['arribas', 'passadiços', 'areia', 'esgotos', 'perigo'], 'lit-avanco': ['subir', 'Esporão', 'Paredão', 'dunas']
 };
 var ESP = { ids: [], ver: false, sol: false };
+/* Pares de palavras que servem nos dois espaços: qualquer uma está certa. */
+var ESP_TROCA = { 'mob-portugal': ['França', 'Alemanha'], 'min-petroleo': ['sol', 'vento'], 'loc-continentes': ['Pacífico', 'Atlântico'], 'loc-absoluta': ['latitude', 'longitude'], 'map-mental': ['partida', 'chegada'], 'agr-fatores': ['Clima', 'Relevo'], 'tel-telecom': ['antenas', 'satélites'] };
 
 /* Uma parte com espaços: { html, palavras, falta }. "falta" serve só para testar a lista. */
-function espParte(p, sol) {
+function espParte(p, sol, lacuna) {
   var b = copia(p.b), pal = [], marca = function (t) { pal.push(t); return '\uE000' + (pal.length - 1) + '\uE001'; }, extra = (LACUNAS[p.id] || []).slice();
   b.forEach(function (x) { if (x[0] === 'd') { var m = x[1].match(/^(.*?)(\s*\([^)]*\))?$/); x[1] = marca(m[1]) + (m[2] || ''); } });
   var tapa = function (t) {
@@ -62,9 +64,9 @@ function espParte(p, sol) {
   var anda = function (v) { return Array.isArray(v) ? v.map(anda) : tapa(v); };
   b = b.map(function (x) { return x[0] === 'g' ? x : [x[0]].concat(x[0] === 'q' ? [x[1], anda(x[2])] : x[0] === 'l' || x[0] === 'n' ? [x[1], anda(x[2])] : x[0] === 'd' ? [x[1], anda(x[2])] : x.slice(1).map(anda)); });
   var html = b.map(cadBloco).join('').replace(/\uE000(\d+)\uE001/g, function (_, i) {
-    var w = pal[+i]; return sol ? '<b class="esp-r">' + esc(w) + '</b>' : '<span class="esp-l" style="width:' + Math.max(5, Math.min(16, w.length * .62 + 2)).toFixed(1) + 'em"></span>';
+    var w = pal[+i]; if (lacuna) return lacuna(w, +i); return sol ? '<b class="esp-r">' + esc(w) + '</b>' : '<span class="esp-l" style="width:' + Math.max(5, Math.min(16, w.length * .62 + 2)).toFixed(1) + 'em"></span>';
   });
-  return { html: html, falta: extra, palavras: pal.slice().sort(function (a, c) { return a.localeCompare(c, 'pt', { sensitivity: 'base', numeric: true }); }) };
+  return { html: html, falta: extra, ordem: pal, palavras: pal.slice().sort(function (a, c) { return a.localeCompare(c, 'pt', { sensitivity: 'base', numeric: true }); }) };
 }
 
 function renderEspacos(app) {
@@ -112,3 +114,45 @@ function renderEspFolhas(app) {
   $('#espImp').onclick = function () { window.print(); };
   $$('[data-s]', app).forEach(function (b) { b.onclick = function () { ESP.sol = b.dataset.s === '1'; renderEspFolhas(app); }; });
 }
+
+/* ---------- Completar no quadro ----------
+   A parte do Caderno projetada com espaços. Um aluno vai ao computador e leva cada
+   palavra ao seu espaço. No fim fica o texto do Caderno, igual, para a turma copiar. */
+function espJogoDe(p) {
+  if (!CAD.jogo || CAD.jogo.id !== p.id) {
+    var pal = espParte(p, false).ordem;
+    CAD.jogo = { id: p.id, pal: pal, ordem: baralhar(pal.map(function (_, i) { return i; }).slice()), feitas: {} };
+  }
+  return CAD.jogo;
+}
+function espAcabou(j) { return j.pal.every(function (_, i) { return j.feitas[i]; }); }
+function espServe(j, i, k) { var t = ESP_TROCA[j.id] || []; return i === k || (t.indexOf(j.pal[i]) >= 0 && t.indexOf(j.pal[k]) >= 0); }
+function espPista(w) { return /^\d/.test(w) ? 'Aqui falta um número.' : 'A palavra certa começa por “' + w.charAt(0).toUpperCase() + '”.'; }
+/* { caixa, folha } para renderCadParte; com tudo certo, a folha é a do Caderno. */
+function espJogoHtml(p) {
+  var j = espJogoDe(p);
+  if (espAcabou(j)) return { acabou: true, caixa: '<p class="esp-msg certo" role="status">Está completo! Agora passem para o caderno.</p>', folha: cadFolha(p) };
+  var e = espParte(p, false, function (w, i) { return j.feitas[i] ? '<span class="esp-ok">' + esc(w) + '</span>' : '<span class="arr-alvo esp-b" role="button" tabindex="0" aria-label="Espaço vazio" data-k="' + i + '" style="width:' + Math.max(4, w.length * .6 + 1.2).toFixed(1) + 'em">&#8203;</span>'; });
+  return { caixa: '<div class="esp-topo"><div class="esp-caixa" id="espCaixa">' + j.ordem.map(function (i) { return '<button class="arr-peca' + (j.feitas[i] ? ' feita' : '') + '" data-i="' + i + '"' + (j.feitas[i] ? ' disabled' : '') + '>' + esc(j.pal[i]) + '</button>'; }).join('') + '</div><p class="esp-msg" id="espMsg" role="status">Leva cada palavra ao seu espaço.</p></div>',
+    folha: '<h2 class="cad-tit">' + cadTexto(p.t) + '</h2>' + e.html };
+}
+/* A mecânica de arrastar é a dos jogos (js/arrastar-motor.js). redesenhar: volta a pôr a parte no ecrã. */
+function espLigar(p, redesenhar) {
+  var j = CAD.jogo, raiz = $('#cadPag'), msg = $('#espMsg'); if (!msg) return;
+  var diz = function (t, c) { msg.textContent = t; msg.className = 'esp-msg ' + c; };
+  CAD.motor = arrLigar({
+    raiz: raiz, pecas: $$('#espCaixa .arr-peca'), alvos: $$('#cadFolha .esp-b'),
+    serve: function (b, a) { return espServe(j, +b.dataset.i, +a.dataset.k) || espPista(j.pal[+a.dataset.k]); },
+    certo: function (b, a) {
+      var i = +b.dataset.i;
+      /* Se a palavra também servia noutro espaço, vai para o dela: o texto final tem de ser o do Caderno. */
+      if (+a.dataset.k !== i) { a.classList.remove('cheio'); a = $('#cadFolha .esp-b[data-k="' + i + '"]'); a.classList.add('cheio'); }
+      j.feitas[i] = true; a.textContent = j.pal[i]; a.removeAttribute('tabindex'); a.removeAttribute('role'); a.removeAttribute('aria-label');
+      diz('Certo: ' + j.pal[i] + '.', 'certo');
+    },
+    errado: function (b, a, pista) { diz('Ainda não. ' + pista, 'errado'); },
+    completo: function () { setTimeout(function () { if (CAD.jogo === j && $('#cadPag')) redesenhar(); }, 900); }
+  });
+}
+function espDesligar() { if (CAD.motor) { CAD.motor.desligar(); CAD.motor = null; } }
+window.addEventListener('hashchange', function () { if (location.hash.indexOf('#caderno/') !== 0) { espDesligar(); CAD.completar = ''; CAD.jogo = null; } });

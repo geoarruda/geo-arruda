@@ -433,6 +433,10 @@ details.mais[open] summary{margin-bottom:8px}
 .esp-folha .cad-fig circle[style]{fill:#fff!important}
 .esp-l{display:inline-block;border-bottom:1.2px solid #000;height:1.1em;vertical-align:baseline;max-width:100%}.esp-r{text-decoration:underline;text-underline-offset:.2em}
 @media print{.folha+.esp-folha{margin-top:0;break-before:page}}
+.esp-caixa{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 8px}.esp-caixa .arr-peca{flex:0 1 auto;min-height:44px;font-size:clamp(17px,1.6vw,24px);padding:5px 14px}
+.esp-msg{margin:0 0 10px;padding:6px 12px;border-radius:10px;background:var(--sup);font-weight:600;font-size:clamp(16px,1.4vw,21px);line-height:1.3}.esp-msg.certo{background:color-mix(in srgb,var(--certo) 16%,var(--bg))}.esp-msg.errado{background:color-mix(in srgb,var(--ocre) 24%,var(--bg))}
+.arr-alvo.esp-b{display:inline-flex;height:1.3em;padding:0 .3em;border-width:2px;border-radius:6px;vertical-align:baseline;max-width:100%;line-height:1;white-space:nowrap}.arr-alvo.esp-b.cheio{border-width:2px}.esp-ok{font-weight:700}
+@media(max-width:600px){.esp-topo{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-top:1px solid var(--linha);padding:8px 12px}.cad-pag:has(.esp-topo){padding-bottom:230px}.esp-caixa{margin:0 0 8px;gap:6px}.esp-topo .esp-msg{margin:0}.cad-pag:has(.esp-topo) td:first-child{overflow-wrap:normal;hyphens:none}.esp-caixa .arr-peca{font-size:15px;min-height:42px;padding:4px 10px}.esp-caixa .arr-peca.feita{display:none}}
 /* Murdoku */
 .fic-temas{display:flex;flex-wrap:wrap;gap:4px 28px}.fic-cartoes{display:flex;flex-wrap:wrap;gap:14px}.fic-cartoes .imp-cartao{width:250px}@media(max-width:600px){.fic-temas section,.fic-cartoes .imp-cartao{width:100%}}
 .fic-mini{padding:6px;height:190px}.fic-d{margin:0;font-size:14px;color:var(--ink2)}.fic-ano{margin-top:28px;font-size:26px}.fic-tema{font-size:17px;margin:16px 0 8px;color:var(--ink2)}.imp-cartao .acoes{flex-wrap:wrap;align-items:center}.fic-word{font-size:14px;font-weight:600;color:var(--ink2);padding:8px 4px}
