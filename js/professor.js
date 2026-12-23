@@ -1,28 +1,27 @@
 /* =====================================================================
-   ÁREA DO PROFESSOR: perguntas, quizzes, resultados, turmas, dados
+   ÁREA DO PROFESSOR: perguntas, quizzes, resultados, definições
    ===================================================================== */
-var PROF = { ok: false, tab: 'perguntas', f: { u: '', c: '', t: '', d: '', x: '' }, edit: null, quiz: null, rf: '' };
+var PROF = { ok: false, tab: 'perguntas', f: { u: '', c: '', t: '', d: '', x: '' }, edit: null, quiz: null, rf: '', anosAbertos: {} };
 
 function modoContas() { return Dados.modo === 'firebase' || Dados.modo === 'cache'; }
 function renderProfessor(app) {
   if (modoContas()) { if (!Dados.prof) return ecraLogin(app); }
   else if (!PROF.ok) return ecraPin(app);
-  var tabs = [['perguntas', 'Perguntas'], ['quizzes', 'Quizzes'], ['resultados', 'Resultados'], ['turmas', 'Turmas e conteúdos'], ['avaliacao', 'Avaliação'], ['dados', 'Cópias e dados'], ['docs', 'Documentos'], ['escola', 'Escola']];
+  var tabs = [['perguntas', 'Perguntas'], ['quizzes', 'Quizzes'], ['resultados', 'Resultados'], ['avaliacao', 'Avaliação'], ['docs', 'Documentos'], ['escola', 'Escola'], ['definicoes', 'Definições']];
   app.innerHTML = '<div class="wrap sec"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px;margin:0;margin-right:auto">Área do professor</h1>' + (modoContas() ? '<span style="color:var(--ink2);font-size:14px">' + esc(Dados.user && Dados.user.email || '') + '</span><button class="btn o s" id="bLock">Terminar sessão</button>' : '<button class="btn o s" id="bLock">Bloquear</button>') + '</div>' +
     '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" data-t="' + t[0] + '" class="' + (PROF.tab === t[0] ? 'on' : '') + '" aria-selected="' + (PROF.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="pc"></div></div>';
   $$('.tabs button', app).forEach(function (b) { b.onclick = function () { PROF.tab = b.dataset.t; PROF.edit = null; PROF.quiz = null; render(); }; });
   $('#bLock').onclick = async function () { if (modoContas()) { await sairConta(); toast('Sessão terminada.'); } PROF.ok = false; render(); };
   var lembrar = ultimaCopiaHa();
-  if (lembrar !== null && lembrar > 30) { var av = document.createElement('div'); av.className = 'aviso'; av.innerHTML = '<b>Cópia de segurança:</b> ' + (lembrar === Infinity ? 'ainda não fizeste nenhuma.' : 'a última foi há ' + lembrar + ' dias.') + ' Vai a <b>Cópias e dados → Exportar tudo</b> e guarda o ficheiro no teu OneDrive.'; $('.tabs', app).before(av); }
+  if (lembrar !== null && lembrar > 30) { var av = document.createElement('div'); av.className = 'aviso'; av.innerHTML = '<b>Cópia de segurança:</b> ' + (lembrar === Infinity ? 'ainda não fizeste nenhuma.' : 'a última foi há ' + lembrar + ' dias.') + ' Vai a <b>Definições → Cópias de segurança → Exportar tudo</b> e guarda o ficheiro no teu OneDrive.'; $('.tabs', app).before(av); }
   var pc = $('#pc');
   if (PROF.tab === 'perguntas') PROF.edit ? editorPergunta(pc) : listaPerguntas(pc);
   else if (PROF.tab === 'quizzes') PROF.quiz ? editorQuiz(pc) : listaQuizzes(pc);
   else if (PROF.tab === 'resultados') vistaResultados(pc);
-  else if (PROF.tab === 'turmas') vistaTurmas(pc);
   else if (PROF.tab === 'avaliacao') vistaAvaliacao(pc);
   else if (PROF.tab === 'docs') vistaDocumentos(pc);
   else if (PROF.tab === 'escola') vistaEscola(pc);
-  else vistaDados(pc);
+  else vistaDefinicoes(pc);
 }
 
 function ultimaCopiaHa() {
@@ -358,24 +357,48 @@ function verResultado(r) {
   abrirModal(h, function (c) { $('#fx', c).onclick = fecharModal; });
 }
 
-/* -------------------- TURMAS E CONTEÚDOS -------------------- */
-function vistaTurmas(pc) {
+/* -------------------- DEFINIÇÕES --------------------
+   Quatro blocos: Acessos, Turmas, Conteúdos e Cópias de segurança. */
+function vistaDefinicoes(pc) {
+  var bloco = function (id, titulo, frase) { return '<section class="def-bloco" aria-labelledby="' + id + 'T"><h2 id="' + id + 'T">' + titulo + '</h2><p class="def-frase">' + frase + '</p><div id="' + id + '"></div></section>'; };
+  pc.innerHTML =
+    bloco('defAcessos', 'Acessos', modoContas() ? 'As pessoas que podem entrar nesta Área do professor.' : 'O código que abre esta Área do professor.') +
+    bloco('defTurmas', 'Turmas', 'A lista que aparece quando crias um quiz, quando o projetas e quando vês os resultados. Normalmente só mexes aqui no início do ano.') +
+    bloco('defConteudos', 'Conteúdos', 'As matérias que servem para arrumar as perguntas, segundo as Aprendizagens Essenciais. Só precisas disto se quiseres acrescentar uma matéria tua.') +
+    bloco('defCopias', 'Cópias de segurança', 'Para guardares num ficheiro tudo o que criaste e o recuperares se for preciso.');
+  blocoAcessos($('#defAcessos'));
+  blocoTurmas($('#defTurmas'));
+  blocoConteudos($('#defConteudos'));
+  blocoCopias($('#defCopias'));
+}
+
+function blocoTurmas(pc) {
   var c = cfg();
-  var h = '<div class="editor"><div><h3>Turmas</h3><table class="t"><tbody>' + c.turmas.map(function (t, i) { return '<tr><td><input type="text" data-tn="' + i + '" value="' + esc(t) + '"></td><td style="width:1%"><button class="btn s d" data-trm="' + i + '">Remover</button></td></tr>'; }).join('') + '</tbody></table>' +
-    '<div class="barra-acoes"><input type="text" id="nt" placeholder="Nova turma, ex.: 7.º A" style="width:auto;flex:1"><button class="btn r" id="addT">Adicionar</button></div><p class="teclas">Mudar o nome de uma turma não altera os resultados antigos.</p>' +
-    (modoContas() ? blocoAcesso() : '<h3 style="margin-top:24px">Código de acesso</h3><button class="btn o" id="mudaPin">Mudar o código</button>') + '</div>';
-  h += '<div><h3>Unidades e conteúdos</h3><p class="teclas" style="margin-top:0">Organizados por ano, segundo as Aprendizagens Essenciais de Geografia. Podes acrescentar conteúdos teus.</p>' + curriculo().map(function (u) {
-    var extra = c.extra[u.id] || [];
-    return '<div class="cartao" style="margin-bottom:12px"><span class="unid">' + u.ano + '.º ano</span><h3>' + esc(u.nome) + '</h3><div class="meta">' + u.conteudos.map(function (x) { var e = extra.indexOf(x) >= 0; return '<span class="etq">' + esc(x) + (e ? ' <button class="btn s d" style="min-height:24px;padding:0 6px" data-crm="' + u.id + '" data-cv="' + esc(x) + '" aria-label="Remover ' + esc(x) + '">✕</button>' : '') + '</span>'; }).join('') + '</div><div class="barra-acoes" style="margin:4px 0 0"><input type="text" data-nc="' + u.id + '" placeholder="Novo conteúdo" style="width:auto;flex:1"><button class="btn s r" data-ac="' + u.id + '">Adicionar</button></div></div>';
-  }).join('') + '</div></div>';
-  pc.innerHTML = h;
+  pc.innerHTML = '<div class="def-estreito"><table class="t"><tbody>' + c.turmas.map(function (t, i) { return '<tr><td><input type="text" data-tn="' + i + '" value="' + esc(t) + '" aria-label="Nome da turma"></td><td style="width:1%"><button class="btn s d" data-trm="' + i + '" aria-label="Remover a turma ' + esc(t) + '">Remover</button></td></tr>'; }).join('') + '</tbody></table>' +
+    '<div class="barra-acoes"><input type="text" id="nt" placeholder="Nova turma, ex.: 7.º A" aria-label="Nova turma" style="width:auto;flex:1"><button class="btn r" id="addT">Adicionar</button></div><p class="teclas">Mudar o nome de uma turma não altera os resultados antigos.</p></div>';
   $$('[data-tn]').forEach(function (i) { i.onchange = function () { var t = c.turmas.slice(); var v = i.value.trim(); if (!v) return; t[+i.dataset.tn] = v; guardarCfg({ turmas: t }); toast('Turma atualizada.'); }; });
   $$('[data-trm]').forEach(function (b) { b.onclick = async function () { var t = c.turmas.slice(); if (t.length < 2) { toast('Tem de ficar pelo menos uma turma.'); return; } if (await confirmar('Remover a turma ' + t[+b.dataset.trm] + '?', 'Remover', true)) { t.splice(+b.dataset.trm, 1); guardarCfg({ turmas: t }); render(); } }; });
   $('#addT').onclick = function () { var v = $('#nt').value.trim(); if (!v) return; if (c.turmas.indexOf(v) >= 0) { toast('Essa turma já existe.'); return; } guardarCfg({ turmas: c.turmas.concat([v]) }); render(); };
+}
+
+function blocoConteudos(pc) {
+  var c = cfg(), porAno = {};
+  curriculo().forEach(function (u) { (porAno[u.ano] = porAno[u.ano] || []).push(u); });
+  pc.innerHTML = Object.keys(porAno).map(function (ano) {
+    return '<details class="mais def-ano" data-ano="' + ano + '"' + (PROF.anosAbertos[ano] ? ' open' : '') + '><summary>' + ano + '.º ano</summary><div class="def-unidades">' + porAno[ano].map(function (u) {
+      var extra = c.extra[u.id] || [];
+      return '<div class="cartao"><h3>' + esc(u.nome) + '</h3><div class="meta">' + u.conteudos.map(function (x) { var e = extra.indexOf(x) >= 0; return '<span class="etq">' + esc(x) + (e ? ' <button class="btn s d" style="min-height:24px;padding:0 6px" data-crm="' + u.id + '" data-cv="' + esc(x) + '" aria-label="Remover ' + esc(x) + '">✕</button>' : '') + '</span>'; }).join('') + '</div><div class="barra-acoes" style="margin:auto 0 0"><input type="text" data-nc="' + u.id + '" placeholder="Novo conteúdo" aria-label="Novo conteúdo em ' + esc(u.nome) + '" style="width:auto;flex:1;min-width:0"><button class="btn s r" data-ac="' + u.id + '">Adicionar</button></div></div>';
+    }).join('') + '</div></details>';
+  }).join('');
+  $$('.def-ano', pc).forEach(function (d) { d.ontoggle = function () { PROF.anosAbertos[d.dataset.ano] = d.open; }; });
   $$('[data-ac]').forEach(function (b) { b.onclick = function () { var u = b.dataset.ac, v = $('[data-nc="' + u + '"]').value.trim(); if (!v) return; var x = copia(c.extra); x[u] = (x[u] || []).concat([v]); guardarCfg({ extra: x }); render(); }; });
   $$('[data-crm]').forEach(function (b) { b.onclick = function () { var u = b.dataset.crm, x = copia(c.extra); x[u] = (x[u] || []).filter(function (v) { return v !== b.dataset.cv; }); guardarCfg({ extra: x }); render(); }; });
-  if (modoContas()) ligarAcesso();
-  if ($('#mudaPin')) $('#mudaPin').onclick = function () {
+}
+
+function blocoAcessos(pc) {
+  if (modoContas()) { pc.innerHTML = '<div class="def-estreito">' + listaAcessos() + '</div>'; ligarAcesso(); return; }
+  pc.innerHTML = '<button class="btn o" id="mudaPin">Mudar o código</button>';
+  $('#mudaPin').onclick = function () {
     abrirModal('<h2>Mudar o código</h2><form id="mp"><label class="campo"><span>Novo código (4 a 8 algarismos)</span><input type="password" id="np" inputmode="numeric" maxlength="8" autocomplete="off"></label><div class="barra-acoes"><button class="btn p">Guardar</button><button type="button" class="btn o" id="npc">Cancelar</button></div></form>', function (m) {
       $('#npc', m).onclick = fecharModal;
       $('#mp', m).onsubmit = async function (e) { e.preventDefault(); var p = $('#np', m).value.trim(); if (!/^\d{4,8}$/.test(p)) { toast('Usa 4 a 8 algarismos.'); return; } guardarCfg({ pin: await hashPin(p) }); fecharModal(); toast('Código alterado.'); };
@@ -383,9 +406,9 @@ function vistaTurmas(pc) {
   };
 }
 
-function blocoAcesso() {
+function listaAcessos() {
   var dono = emailDono(), eu = (Dados.user && Dados.user.email || '').toLowerCase(), souDono = eu === dono;
-  return '<h3 style="margin-top:24px">Quem pode entrar na Área do professor</h3><table class="t"><tbody>' +
+  return '<table class="t"><tbody>' +
     '<tr><td>' + esc(dono || '(e-mail do responsável ainda não definido)') + '</td><td style="width:1%;white-space:nowrap;color:var(--ink2)">responsável</td></tr>' +
     Dados.acesso.filter(function (e) { return e !== dono; }).map(function (e) { return '<tr><td>' + esc(e) + '</td><td style="width:1%">' + (souDono ? '<button class="btn s d" data-arm="' + esc(e) + '">Remover</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
     (souDono ? '<div class="barra-acoes"><input type="text" id="novoAcesso" placeholder="e-mail Google da pessoa" style="width:auto;flex:1" autocomplete="off"><button class="btn r" id="addAcesso">Dar acesso</button></div><p class="teclas">A pessoa entra no site com essa conta Google, em Professor → Entrar com Google.</p>' : '<p class="teclas">Só o responsável pode dar ou tirar acessos.</p>');
@@ -404,7 +427,7 @@ function ligarAcesso() {
   }; });
 }
 
-/* -------------------- CÓPIAS E DADOS -------------------- */
+/* -------------------- CÓPIAS DE SEGURANÇA -------------------- */
 function exportar(nome, texto, tipo, nota) {
   var ok = false;
   try { var b = new Blob([texto], { type: tipo }); var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); ok = true; } catch (e) {}
@@ -425,14 +448,14 @@ function importarPacote(j) {
   COLS.forEach(function (c) { (j[c] || []).forEach(function (x) { if (x && x.id) { guardar(c, x); n++; } }); });
   return n;
 }
-function vistaDados(pc) {
+function blocoCopias(pc) {
   var nuvem = Dados.modo === 'nuvem';
   var nP = Object.keys(Dados.col.perguntas).length, nQ = Object.keys(Dados.col.quizzes).length, nR = Object.keys(Dados.col.resultados).length;
   var fb = Dados.modo === 'firebase';
   var h = '<div class="aviso' + (nuvem || fb ? ' ok' : '') + '"><b>' + (fb ? 'Os teus dados estão guardados na nuvem (Firebase).' : nuvem ? 'Os teus dados estão guardados na tua conta Claude.' : 'Os teus dados estão guardados só neste navegador, neste computador.') + '</b> ' +
     (fb ? 'Aparecem em qualquer computador: basta abrir o site e entrar com a tua conta Google. Mesmo assim, exporta uma cópia uma vez por mês e guarda-a no OneDrive.' : nuvem ? 'Aparecem em qualquer computador onde abras esta página com a tua conta.' : 'Noutro computador não aparecem automaticamente: usa Exportar aqui e Importar no outro. Se limpares o histórico do navegador, perdem-se, por isso faz cópias de segurança.') + '</div>';
   h += '<div class="kpis"><div class="kpi"><b>' + nP + '</b><span>perguntas tuas ou alteradas</span></div><div class="kpi"><b>' + nQ + '</b><span>quizzes teus ou alterados</span></div><div class="kpi"><b>' + nR + '</b><span>resultados</span></div></div>';
-  h += '<div class="grelha"><div class="cartao"><h3>Cópia de segurança</h3><p>Guarda tudo (perguntas, quizzes, resultados, turmas) num ficheiro .json.</p><div class="acoes"><button class="btn r" id="exp">Exportar tudo</button></div></div>' +
+  h += '<div class="grelha"><div class="cartao"><h3>Exportar</h3><p>Guarda tudo (perguntas, quizzes, resultados, turmas) num ficheiro .json.</p><div class="acoes"><button class="btn r" id="exp">Exportar tudo</button></div></div>' +
     '<div class="cartao"><h3>Importar</h3><p>Junta uma cópia exportada. O que já existe com o mesmo nome interno é substituído.</p><div class="acoes"><label class="btn o"><input type="file" id="imp" accept=".json,application/json" hidden>Escolher ficheiro</label><button class="btn o" id="impT">Colar texto</button></div></div>' +
     (fb ? '' : '<div class="cartao"><h3>Publicar o banco para todas as salas</h3><p>Exporta só perguntas e quizzes como <b>dados.json</b> e põe esse ficheiro na pasta do site (ao lado do index.html). Todos os computadores passam a vê-los. Explicado na Ajuda.</p><div class="acoes"><button class="btn o" id="pub">Exportar dados.json</button></div></div>') +
     '<div class="cartao"><h3>Recomeçar</h3><p>Apaga as tuas perguntas, quizzes e resultados ' + (fb ? 'da nuvem' : nuvem ? 'da tua conta' : 'deste navegador') + '. As perguntas de demonstração voltam ao original.</p><div class="acoes"><button class="btn d" id="rst">Apagar tudo</button></div></div></div>';

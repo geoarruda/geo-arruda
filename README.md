@@ -26,5 +26,5 @@ Para atualizar: repete o passo 3 com os ficheiros novos (substituem os antigos).
 ## Dados e privacidade
 
 - Não há contas de alunos nem nomes de alunos.
-- Na versão GitHub, o que o professor cria fica guardado no navegador do computador onde foi criado. Use **Cópias e dados → Exportar** para levar para outro computador, ou publique um `dados.json`.
+- Na versão GitHub, o que o professor cria fica guardado no navegador do computador onde foi criado. Use **Definições → Cópias de segurança → Exportar tudo** para levar para outro computador, ou publique um `dados.json`.
 - O código da Área do professor é uma fechadura simples para quando o ecrã está projetado, não uma proteção forte.
