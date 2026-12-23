@@ -3,6 +3,7 @@
    Os alunos vêm um a um ao computador e arrastam uma peça para o sítio.
    Certo: a peça fica lá. Errado: volta à lista e aparece uma pista curta.
    Também funciona sem arrastar: clicar na peça e depois no sítio.
+   O jogo «Completa o apontamento» também a usa e está em js/jogo-apontamento.js.
    O jogo das coordenadas (clicar no mapa) usa a mesma página e está em js/coordenadas.js.
    O motor está em js/arrastar-motor.js, os conteúdos em js/arrastar-dados.js e os desenhos em js/arrastar-figuras.js.
    ===================================================================== */
@@ -15,11 +16,13 @@ function arrDoCaderno(id) { return ARRASTAR.filter(function (j) { return j.cad.s
 function renderArrastar(app, parte) {
   arrFechar();
   var p = (parte || '').split('/'), j = arrJogo(p[0]);
+  if (p[0] === 'apontamento') return renderApontamento(app, p.slice(1));
   if (j) return arrAbrir(app, j, Math.min(j.niveis.length, Math.max(1, +p[1] || 1)) - 1);
-  var itens = ARRASTAR.map(function (x) { return { j: x, anos: [x.ano], temas: temasLigados('jogo', x.id) }; }), passa = function (x) { return filtroPassa(x.anos, x.temas); };
+  var itens = ARRASTAR.map(function (x) { return { j: x, anos: [x.ano], temas: temasLigados('jogo', x.id) }; }), partes = apoItens(), passa = function (x) { return filtroPassa(x.anos, x.temas); };
   app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Jogos</h1></div>' +
     '<p class="imp-intro">Projeta o jogo e chama um aluno de cada vez. Ele arrasta uma peça com o rato ou, no jogo das coordenadas, clica no mapa. Se errar, aparece uma pista e tenta outra vez.</p>' +
-    filtroHtml(itens) + (itens.some(passa) ? '' : filtroVazio('jogos')) +
+    filtroHtml(itens.concat(partes)) + (itens.concat(partes).some(passa) ? '' : filtroVazio('jogos')) +
+    (partes.some(passa) ? '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">📝</span> Completa o apontamento</h3><p>O apontamento do Caderno com espaços. Os alunos arrastam as palavras para o sítio certo e no fim passam o texto completo.</p></div><div class="acoes"><a class="btn p s" href="#arrastar/apontamento">Escolher a parte da matéria</a></div></article>' : '') +
     [7, 8].map(function (a) {
       var l = itens.filter(function (x) { return x.j.ano === a && passa(x); }); if (!l.length) return '';
       return '<h2 class="imp-g">' + a + '.º ano</h2><div class="grelha">' + l.map(function (y) {
@@ -82,13 +85,14 @@ function arrBarraLigar(el, solucao) {
   $('#arrRe').onclick = arrComecar;
   $('#arrSol').onclick = solucao;
   $('#arrEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
-  $('#arrSair').onclick = function () { location.hash = CAD.voltar ? '#caderno/' + CAD.voltar : '#arrastar'; };
+  $('#arrSair').onclick = function () { location.hash = CAD.voltar ? '#caderno/' + CAD.voltar : ARR.jogo.lista || '#arrastar'; };
 }
 
 function arrComecar() {
   if (ARR.motor) ARR.motor.desligar();
   var j = ARR.jogo, n = j.niveis[ARR.nivel], el = $('#arr');
   if (n.tipo === 'grelha') return coordComecar(el, n);
+  if (n.tipo === 'texto') return apoComecar(el, n);
   ARR.pecas = baralhar(n.pecas).map(function (p) { return { p: p, feita: false }; });
   el.innerHTML = arrBarra('Ver solução') +
     '<div class="arr-corpo ' + n.tipo + '"><div class="arr-palco">' + arrTabuleiro(n) + '</div><div class="arr-lista' + (ARR.pecas.length > 11 ? ' muitas' : '') + '" aria-label="Peças">' + ARR.pecas.map(function (x, i) {
