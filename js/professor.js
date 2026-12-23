@@ -7,7 +7,7 @@ function modoContas() { return Dados.modo === 'firebase' || Dados.modo === 'cach
 function renderProfessor(app) {
   if (modoContas()) { if (!Dados.prof) return ecraLogin(app); }
   else if (!PROF.ok) return ecraPin(app);
-  var tabs = [['perguntas', 'Perguntas'], ['quizzes', 'Quizzes'], ['resultados', 'Resultados'], ['turmas', 'Turmas e conteúdos'], ['avaliacao', 'Avaliação'], ['dados', 'Cópias e dados'], ['docs', 'Documentos']];
+  var tabs = [['perguntas', 'Perguntas'], ['quizzes', 'Quizzes'], ['resultados', 'Resultados'], ['turmas', 'Turmas e conteúdos'], ['avaliacao', 'Avaliação'], ['dados', 'Cópias e dados'], ['docs', 'Documentos'], ['escola', 'Escola']];
   app.innerHTML = '<div class="wrap sec"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px;margin:0;margin-right:auto">Área do professor</h1>' + (modoContas() ? '<span style="color:var(--ink2);font-size:14px">' + esc(Dados.user && Dados.user.email || '') + '</span><button class="btn o s" id="bLock">Terminar sessão</button>' : '<button class="btn o s" id="bLock">Bloquear</button>') + '</div>' +
     '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" data-t="' + t[0] + '" class="' + (PROF.tab === t[0] ? 'on' : '') + '" aria-selected="' + (PROF.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="pc"></div></div>';
   $$('.tabs button', app).forEach(function (b) { b.onclick = function () { PROF.tab = b.dataset.t; PROF.edit = null; PROF.quiz = null; render(); }; });
@@ -21,6 +21,7 @@ function renderProfessor(app) {
   else if (PROF.tab === 'turmas') vistaTurmas(pc);
   else if (PROF.tab === 'avaliacao') vistaAvaliacao(pc);
   else if (PROF.tab === 'docs') vistaDocumentos(pc);
+  else if (PROF.tab === 'escola') vistaEscola(pc);
   else vistaDados(pc);
 }
 
