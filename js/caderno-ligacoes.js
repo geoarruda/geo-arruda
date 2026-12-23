@@ -98,10 +98,13 @@ var MAPS_URL = 'https://www.google.com/maps', EARTH_URL = 'https://earth.google.
 function urlMaps(q) { return MAPS_URL + '/search/?api=1&query=' + encodeURIComponent(q); }
 function urlEarth(q) { return EARTH_URL + 'search/' + encodeURIComponent(q); }
 
+/* Quiz "Qual é o intruso?" de cada tema; junta-se aos quizzes da parte. */
+var CAD_INTRUSO = { pop: 'z44', mob: 'z44', div: 'z44', fix: 'z45', rec: 'z46', min: 'z46', agr: 'z46', gado: 'z46', silv: 'z46', pes: 'z46', ind: 'z47', ter: 'z48', com: 'z47', tur: 'z47', tra: 'z47', tel: 'z47', map: 'z48', loc: 'z49', cli: 'z50', bio: 'z50', rel: 'z51', rio: 'z51', lit: 'z51', 'ter-setor': 'z47' };
 function cadRecursos(id) {
   var geral = CAD_LIGA[id.slice(0, id.indexOf('-') + 1)] || {}, parte = CAD_LIGA[id] || {}, r = {}, k;
   for (k in geral) r[k] = geral[k];
   for (k in parte) r[k] = parte[k];
+  r.quiz = (r.quiz || []).concat(CAD_INTRUSO[id] || CAD_INTRUSO[id.split('-')[0]] || []);
   return r;
 }
 /* O painel: cada botão leva dados (data-rec = tipo, data-v = id) que cadAbrirRecurso trata. */
@@ -114,7 +117,7 @@ function cadPainel(id) {
   var temB = r.bingo && bingoTemas().some(function (b) { return b.id === r.bingo; });
   junta('📝 Fichas e jogos', (r.fichas || []).map(function (f) { var x = FICHAS.filter(function (y) { return y.id === f; })[0]; return x ? '<a class="btn" href="fichas/' + f + '.pdf" target="_blank" rel="noopener">' + esc(x.t) + '</a>' : ''; })
     .concat((r.murdoku || []).map(function (m) { var x = MURDOKU.filter(function (y) { return y.id === m; })[0]; return x ? bt('murdoku', m, 'Murdoku: ' + x.t) : ''; }), temB ? bt('bingo', r.bingo, 'Bingo de conceitos') : ''));
-  junta('🖨️ Mapas para imprimir', (r.imprimir || []).map(function (m) { return bt('imprimir', m, IMPRIMIR.filter(function (x) { return x.id === m; })[0].t); }));
+  junta('🖨️ Para imprimir', [bt('espacos', id, 'Esta parte com espaços')].concat((r.imprimir || []).map(function (m) { return bt('imprimir', m, IMPRIMIR.filter(function (x) { return x.id === m; })[0].t); })));
   g.push('<section><h3>🛰️ Ver no Google</h3><ul class="cad-ver">' + (r.ver || []).map(function (q) {
     return '<li><span>' + esc(q) + '</span><a class="btn s" href="' + urlMaps(q) + '" target="_blank" rel="noopener">Maps</a><a class="btn s" href="' + urlEarth(q) + '" target="_blank" rel="noopener">Earth</a></li>';
   }).join('') + '<li><span>' + ((r.ver || []).length ? 'Outro sítio' : 'Procurar um sítio') + '</span><a class="btn s" href="' + MAPS_URL + '" target="_blank" rel="noopener">Maps</a><a class="btn s" href="' + EARTH_URL + '" target="_blank" rel="noopener">Earth</a></li></ul></section>');
@@ -129,9 +132,10 @@ function cadAbrirRecurso(tipo, v) {
     if (tipo === 'lugares') { LUG.tema = v; LUG.esconder = false; LUG.ordem = null; }
     if (tipo === 'imprimir') { IMP.sel = v; IMP.nomes = false; }
     if (tipo === 'bingo') { BING.tema = v; BING.ver = ''; }
+    if (tipo === 'espacos') { ESP.ids = [v]; ESP.ver = true; ESP.sol = false; }
     if (tipo === 'murdoku') { MUR.sel = v; MUR.sol = false; }
     CAD.voltar = CAD.atual;
-    location.hash = { mapa: '#mapas', lugares: '#lugares', imprimir: '#imprimir', bingo: '#bingo', murdoku: '#fichas' }[tipo];
+    location.hash = { mapa: '#mapas', lugares: '#lugares', imprimir: '#imprimir', bingo: '#bingo', espacos: '#espacos', murdoku: '#fichas' }[tipo];
   });
 }
 function cadMostrarRecursos(sim) {
@@ -146,7 +150,7 @@ function cadLigarRecursos() { $('#cadRecB').onclick = function () { cadMostrarRe
 /* "Voltar ao caderno": aparece nas páginas abertas a partir do botão Recursos. */
 function cadChip(r) {
   var a = $('#cadVoltar');
-  if (['mapas', 'lugares', 'imprimir', 'bingo', 'fichas'].indexOf(r) < 0) CAD.voltar = '';
+  if (['mapas', 'lugares', 'imprimir', 'bingo', 'espacos', 'fichas'].indexOf(r) < 0) CAD.voltar = '';
   if (!CAD.voltar) { if (a) a.remove(); return; }
   if (!a) { a = document.createElement('a'); a.id = 'cadVoltar'; a.className = 'btn t nao-imprimir'; a.textContent = '← Voltar ao caderno'; document.body.appendChild(a); }
   a.href = '#caderno/' + CAD.voltar;
