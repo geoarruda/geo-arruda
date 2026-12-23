@@ -7,6 +7,7 @@
                      postos: peças que já aparecem no sítio
      tipo 'colunas'  colunas: [[id, título, explicação]]; cada coluna recebe várias peças
      tipo 'pares'    pares: [[id, emoji, texto]]; cada um recebe uma peça
+     tipo 'grelha'   jogo das coordenadas (js/coordenadas.js), sem peças · guias: mostra as linhas até aos números · ver 'pontos': ao contrário
    Peça:  [id do espaço certo, texto, pista, sigla ou emoji]. A pista aparece quando a peça cai no sítio errado:
           ajuda a pensar, não diz a resposta.
    ===================================================================== */
@@ -34,6 +35,11 @@ var ARRASTAR = (function () {
     { n: 'Cardeais e colaterais', tipo: 'figura', fig: 'rosa', pede: 'Arrasta cada ponto para o seu lugar na rosa dos ventos.', tam: [150, 54], f: 1.9, alvos: rosaA(oito), pecas: rosaP(oito) },
     { n: 'Intermédios', tipo: 'figura', fig: 'rosa16', pede: 'Os outros já lá estão. Arrasta os pontos intermédios.', tam: [150, 54], f: 1.9, alvos: rosaA(todos), postos: rosaP(oito), pecas: rosaP(inter) },
     { n: 'Rosa completa', tipo: 'figura', fig: 'rosa16', pede: 'Completa a rosa dos ventos com os 16 pontos.', tam: [150, 54], f: 1.9, alvos: rosaA(todos), pecas: rosaP(todos) }] },
+
+  { id: 'coordenadas', ano: 7, t: 'Latitude e longitude', d: 'Clicar no ponto certo do mapa a partir das coordenadas.', ic: '📍', cad: ['loc-linhas', 'loc-latitude', 'loc-absoluta'], niveis: [
+    { n: 'Com ajuda', tipo: 'grelha', guias: true, pede: 'Clica no ponto do mapa com esta latitude e esta longitude. As linhas ajudam-te.' },
+    { n: 'Sem ajuda', tipo: 'grelha', pede: 'Clica no ponto do mapa com esta latitude e esta longitude.' },
+    { n: 'Ao contrário', tipo: 'grelha', ver: 'pontos', pede: 'Que coordenadas tem o ponto marcado no mapa? Escolhe em cima.' }] },
 
   { id: 'clima', ano: 7, t: 'Zonas climáticas e biomas', d: 'Zonas, linhas e biomas no planisfério.', ic: '🌡️', cad: ['cli-zonas', 'bio-'], niveis: [
     { n: 'Zonas climáticas', tipo: 'figura', fig: 'zonas', pede: 'Arrasta cada zona climática para o seu lugar no planisfério.', tam: [286, 44], f: 2.05,
