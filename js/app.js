@@ -1,7 +1,7 @@
 /* =====================================================================
    APP: navegação e páginas públicas (Início, Quizzes, Ajuda)
    ===================================================================== */
-var HOME = { turma: '', ano: 0, u: '' };
+var HOME = { turma: '' };
 var TREINO = { u: '', c: '', d: '', n: 10, tempo: false };
 
 var ILUSTRACAO = '<svg viewBox="0 0 600 330" role="img" aria-label="Ponte 25 de Abril sobre o Tejo, vista de Alcântara">' +
@@ -27,8 +27,7 @@ function render() {
   if (r === 'praticar' || r === 'atividades') r = 'quizzes';
   if (r === 'murdoku') r = 'fichas';
   if (['inicio', 'quizzes', 'mapas', 'imprimir', 'caderno', 'fichas', 'bingo', 'espacos', 'arrastar', 'lugares', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
-  var rn = r === 'imprimir' ? 'mapas' : r === 'bingo' ? 'fichas' : r === 'espacos' ? 'caderno' : r;
-  $$('.top nav a').forEach(function (a) { a.classList.toggle('on', a.dataset.r === rn); if (a.dataset.r === rn) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  menuMarcar(r);
   var app = $('#app');
   if (r !== 'imprimir') IMP.sel = '';
   if (r !== 'fichas') MUR.sel = '';
@@ -52,12 +51,11 @@ function render() {
   if (Dados.modo === 'cache' && r !== 'professor') { var av = document.createElement('div'); av.className = 'wrap'; av.innerHTML = '<p class="aviso">Sem ligação à base de dados. Estás a usar a última cópia guardada neste computador. Os resultados ficam guardados aqui e são enviados mais tarde.</p>'; app.prepend(av); }
 }
 
-function quizzesVisiveis(turma, u, ano) {
-  return todosQuizzes().filter(function (q) { return perguntasDoQuiz(q).length && (!turma || (q.turmas || []).indexOf(turma) >= 0) && (!u || unidadesDoQuiz(q).indexOf(u) >= 0) && (!ano || anosDoQuiz(q).indexOf(ano) >= 0); });
-}
+/* O ano vem das perguntas e dos temas: um quiz ligado ao Caderno de dois anos aparece nos dois. */
+function quizInfo(q) { var t = temasDoQuiz(q), a = anosDoQuiz(q); return { q: q, temas: t, anos: a.concat(anosDosTemas(t).filter(function (x) { return a.indexOf(x) < 0; })) }; }
 function cartaoQuiz(q) {
-  var ps = perguntasDoQuiz(q), tipos = tiposDoQuiz(q);
-  return '<article class="cartao"><span class="unid">' + anosDoQuiz(q).map(function (x) { return x + '.º ano'; }).join(', ') + ' · ' + unidadesDoQuiz(q).map(nomeUnidade).join(' · ') + '</span><h3>' + esc(q.titulo) + '</h3><p>' + esc(q.descricao || '') + '</p>' +
+  var ps = perguntasDoQuiz(q), tipos = tiposDoQuiz(q), temas = temasDoQuiz(q);
+  return '<article class="cartao"><span class="unid">' + anosDoQuiz(q).map(function (x) { return x + '.º ano'; }).join(', ') + ' · ' + (temas.length > 3 ? 'Vários temas' : temas.map(function (x) { return temaDe(x).n; }).join(' · ')) + '</span><h3>' + esc(q.titulo) + '</h3><p>' + esc(q.descricao || '') + '</p>' +
     '<div class="meta"><span class="etq">' + ps.length + ' perguntas</span>' + tipos.map(function (t) { return '<span class="etq">' + TIPOS[t].n + '</span>'; }).join('') + '</div>' +
     '<div class="acoes"><button class="btn p" data-proj="' + q.id + '">Projetar</button><button class="btn o" data-treino="' + q.id + '" title="Fazer o quiz sozinho, com correção imediata">Experimentar</button></div></article>';
 }
@@ -66,47 +64,82 @@ function ligarCartoes(el) {
   $$('[data-treino]', el).forEach(function (b) { b.onclick = function () { var q = getQuiz(b.dataset.treino); iniciarTreino(q, perguntasDoQuiz(q), false); }; });
 }
 
-var ATALHOS = [
-  ['#quizzes', '🎯', 'Quizzes', 'Projetar na aula ou experimentar sozinho antes.'],
-  ['#mapas', '🌍', 'Mapas', 'Continentes, natalidade, IDH e outros mapas do mundo, por cores.'],
-  ['#lugares', '📷', 'Lugares', 'Fotos de sítios reais, com ligação ao Google Maps em satélite.'],
-  ['#imprimir', '🖨️', 'Mapas para imprimir', 'Mapas A4 mudos ou com nomes: mundo, continentes, Portugal, Lisboa.'],
-  ['#caderno', '📓', 'Apontamentos de caderno', 'A matéria do 7.º e do 8.º ano para passar do quadro, pela ordem do manual.'],
-  ['#fichas', '📝', 'Fichas de aula', 'Folhas A4 para imprimir, com soluções, por ano e tema.'],
-  ['#bingo', '🎲', 'Bingo de conceitos', 'Cartões para imprimir e definições para projetar.'],
-  ['#arrastar', '🖐️', 'Jogos de arrastar', 'Os alunos vêm ao computador e põem cada peça no sítio certo.'],
-  ['#professor', '📁', 'Área do professor', 'Perguntas, resultados, avaliação e documentos.'],
-  [MAPS_URL, '📍', 'Google Maps', 'Abre noutro separador.'],
-  [EARTH_URL, '🛰️', 'Google Earth', 'Abre noutro separador.']
-];
+/* Tudo o que o site tem, pelo uso: projetar na aula ou imprimir antes dela.
+   Daqui saem os dois menus e o Início. [endereço, ícone, nome, descrição] */
+var ATALHOS = {
+  projetar: [
+    ['#caderno', '📓', 'Caderno', 'A matéria para passar do quadro.'],
+    ['#quizzes', '🎯', 'Quizzes', 'Com equipas ou com a turma toda.'],
+    ['#arrastar', '🖐️', 'Jogos de arrastar', 'Um aluno de cada vez, no computador.'],
+    ['#bingo', '🎲', 'Bingo de conceitos', 'Definições no quadro, cartões na mesa.'],
+    ['#mapas', '🌍', 'Mapas', 'Continentes, natalidade, IDH e outros.'],
+    ['#lugares', '📷', 'Lugares', 'Fotografias de sítios reais.'],
+    [MAPS_URL, '📍', 'Google Maps', 'Abre noutro separador.'],
+    [EARTH_URL, '🛰️', 'Google Earth', 'Abre noutro separador.']
+  ],
+  imprimir: [
+    ['#fichas', '📝', 'Fichas de aula', 'Com soluções. Inclui os Murdokus.'],
+    ['#espacos', '✏️', 'Caderno com espaços', 'A matéria para completar.'],
+    ['#bingo', '🎲', 'Cartões do bingo', 'Folhas A4 para cortar.'],
+    ['#imprimir', '🗺️', 'Mapas para imprimir', 'Mudos ou com nomes.']
+  ]
+};
+function atalhoHref(a) { return 'href="' + a[0] + '"' + (a[0].charAt(0) === '#' ? '' : ' target="_blank" rel="noopener"'); }
 function renderInicio(app) {
+  var grupo = function (k) {
+    return '<div class="atalhos">' + ATALHOS[k].map(function (a) {
+      return '<a class="atalho" ' + atalhoHref(a) + '><span class="ic" aria-hidden="true">' + a[1] + '</span><span><h3>' + a[2] + '</h3><p>' + a[3] + '</p></span></a>';
+    }).join('') + '</div>';
+  };
   app.innerHTML =
     '<section class="hero"><div class="wrap"><div><h1>Geografia · 3.º ciclo<br>AE Francisco de Arruda</h1><p>Pensar, localizar, compreender.</p></div><div class="ilus">' + ILUSTRACAO + '</div></div></section>' +
-    '<section class="sec"><div class="wrap"><div class="atalhos">' + ATALHOS.map(function (a) {
-      return '<a class="atalho" href="' + a[0] + '"' + (a[0].charAt(0) === '#' ? '' : ' target="_blank" rel="noopener"') + '><span class="ic" aria-hidden="true">' + a[1] + '</span><span><h3>' + a[2] + '</h3><p>' + a[3] + '</p></span></a>';
-    }).join('') + '</div></div></section>';
+    '<section class="sec inicio"><div class="wrap"><h2>Projetar na aula</h2>' + grupo('projetar') + '<h2>Imprimir antes da aula</h2>' + grupo('imprimir') + '</div></section>';
 }
 
+/* ---------------- Menus Projetar e Imprimir ---------------- */
+function menuFechar() { $$('[data-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; }); }
+function menuMarcar(r) {
+  menuFechar();
+  var on = function (a, sim) { a.classList.toggle('on', sim); if (sim) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
+  $$('.top nav a').forEach(function (a) { on(a, a.getAttribute('href') === '#' + r); });
+  /* O bingo está nos dois menus: conta como "Projetar". */
+  var dono = Object.keys(ATALHOS).filter(function (k) { return ATALHOS[k].some(function (a) { return a[0] === '#' + r; }); })[0];
+  $$('[data-menu]').forEach(function (b) { b.classList.toggle('on', b.dataset.menu === dono); });
+}
+$$('[data-menu]').forEach(function (b) {
+  var l = b.nextElementSibling;
+  l.innerHTML = ATALHOS[b.dataset.menu].map(function (a) { return '<a ' + atalhoHref(a) + '><span aria-hidden="true">' + a[1] + '</span>' + a[2] + '</a>'; }).join('');
+  b.onclick = function () { var abre = l.hidden; menuFechar(); l.hidden = !abre; b.setAttribute('aria-expanded', String(abre)); };
+  /* Fecha também quando se escolhe a página que já está aberta. */
+  l.onclick = function (e) { if (e.target.closest('a')) menuFechar(); };
+});
+document.addEventListener('click', function (e) { if (!e.target.closest('.mn')) menuFechar(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  var b = $('[data-menu][aria-expanded=true]'); if (b) { menuFechar(); b.focus(); }
+});
+
 function renderQuizzes(app) {
-  var turmas = cfg().turmas, lista = quizzesVisiveis(HOME.turma, HOME.u, HOME.ano), t = TREINO;
+  var turmas = cfg().turmas, t = TREINO;
+  var todos = todosQuizzes().filter(function (q) { return perguntasDoQuiz(q).length && (!HOME.turma || (q.turmas || []).indexOf(HOME.turma) >= 0); }).map(quizInfo);
+  var lista = todos.filter(function (x) { return filtroPassa(x.anos, x.temas); }), grelha = function (l) { return '<div class="grelha">' + l.map(function (x) { return cartaoQuiz(x.q); }).join('') + '</div>'; };
   var falhas = turmas.filter(function (x) { return !HOME.turma || x === HOME.turma; }).map(function (x) { return [x, falhadasDaTurma(x).length]; }).filter(function (x) { return x[1]; });
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Quizzes</h1></div>' +
     '<p class="imp-intro"><b>Projetar</b> abre o quiz para a turma, com equipas. <b>Experimentar</b> deixa-te fazê-lo sozinho, com correção imediata, para preparar a aula.</p>' +
-    '<div class="filtros"><button class="chip' + (!HOME.turma ? ' on' : '') + '" data-ht="">Todas as turmas</button>' + turmas.map(function (x) { return '<button class="chip' + (HOME.turma === x ? ' on' : '') + '" data-ht="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') +
-    '</div><div class="filtros" style="margin-top:-8px"><button class="chip' + (!HOME.ano ? ' on' : '') + '" data-ha="0">Todos os anos</button>' + ANOS.map(function (n) { return '<button class="chip' + (HOME.ano === n ? ' on' : '') + '" data-ha="' + n + '">' + n + '.º ano</button>'; }).join('') +
-    (HOME.ano ? '<span style="width:12px"></span><button class="chip' + (!HOME.u ? ' on' : '') + '" data-hu="">Todos os temas</button>' + window.CURRICULO.filter(function (u) { return u.ano === HOME.ano; }).map(function (u) { return '<button class="chip' + (HOME.u === u.id ? ' on' : '') + '" data-hu="' + u.id + '">' + esc(u.nome) + '</button>'; }).join('') : '') + '</div>' +
+    filtroHtml(todos, '<label class="filtro-t">Turma <select id="qT"><option value="">Todas</option>' + turmas.map(function (x) { return '<option' + (HOME.turma === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>') +
+    (falhas.length ? '<div class="falhas"><b>Repetir o que a turma falhou:</b>' + falhas.map(function (x) { return '<button class="btn o s" data-falha="' + esc(x[0]) + '">' + esc(x[0]) + ' (' + x[1] + (x[1] === 1 ? ' pergunta' : ' perguntas') + ')</button>'; }).join('') + '</div>' : '') +
+    (!lista.length ? (filtroNome() ? filtroVazio('quizzes') : '<div class="vazio">Ainda não há quizzes para esta turma.</div>') : FILTRO.ano ? grelha(lista) :
+      /* Sem filtro, cada quiz aparece uma só vez, no seu ano principal. */
+      ANOS.concat(0).map(function (a) { var l = lista.filter(function (x) { return (x.anos[0] || 0) === a; }); return l.length ? '<h2 class="imp-g">' + (a ? a + '.º ano' : 'Outros') + '</h2>' + grelha(l) : ''; }).join('')) +
     '<details class="cartao treino-box"' + (t.aberto ? ' open' : '') + ' id="tBox"><summary>Experimentar perguntas soltas, por tema e dificuldade</summary><div class="linha2" style="align-items:end">' +
     '<label class="campo"><span>Tema</span><select id="tU">' + opcoesUnidades(t.u, true) + '</select></label>' +
     '<label class="campo"><span>Conteúdo</span><select id="tC">' + opcoesConteudos(t.u, t.c, true) + '</select></label>' +
     '<label class="campo"><span>Dificuldade</span><select id="tD"><option value="">Qualquer</option>' + [1, 2, 3].map(function (d) { return '<option value="' + d + '"' + (t.d === String(d) ? ' selected' : '') + '>' + DIF[d] + '</option>'; }).join('') + '</select></label>' +
     '<label class="campo"><span>Perguntas</span><select id="tN">' + [5, 10, 15, 20].map(function (n) { return '<option' + (t.n === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label></div>' +
-    '<label style="margin-bottom:12px;display:block"><input type="checkbox" id="tT"' + (t.tempo ? ' checked' : '') + '> Contra o relógio (20 segundos por pergunta)</label><div class="acoes"><button class="btn p" id="tGo">Começar</button><span id="tInfo" style="color:var(--ink2);align-self:center"></span></div></details>' +
-    (falhas.length ? '<div class="falhas"><b>Repetir o que a turma falhou:</b>' + falhas.map(function (x) { return '<button class="btn o s" data-falha="' + esc(x[0]) + '">' + esc(x[0]) + ' (' + x[1] + (x[1] === 1 ? ' pergunta' : ' perguntas') + ')</button>'; }).join('') + '</div>' : '') +
-    (lista.length ? '<div class="grelha">' + lista.map(function (q) { return cartaoQuiz(q); }).join('') + '</div>' : '<div class="vazio">' + (HOME.ano ? 'Ainda não há quizzes para o ' + HOME.ano + '.º ano com estes filtros. Podes criá-los na Área do professor, ou pedir-me para os preparar.' : 'Não há quizzes com estes filtros. Cria um na Área do professor.') + '</div>') + '</div>';
-  $$('[data-ht]', app).forEach(function (b) { b.onclick = function () { HOME.turma = b.dataset.ht; renderQuizzes(app); }; });
+    '<label style="margin-bottom:12px;display:block"><input type="checkbox" id="tT"' + (t.tempo ? ' checked' : '') + '> Contra o relógio (20 segundos por pergunta)</label><div class="acoes"><button class="btn p" id="tGo">Começar</button><span id="tInfo" style="color:var(--ink2);align-self:center"></span></div></details>' + '</div>';
+  filtroLigar(app, function () { renderQuizzes(app); });
+  $('#qT').onchange = function () { HOME.turma = this.value; renderQuizzes(app); };
   $$('[data-falha]', app).forEach(function (b) { b.onclick = function () { prepararSessao(quizFalhadas(b.dataset.falha)); }; });
-  $$('[data-hu]', app).forEach(function (b) { b.onclick = function () { HOME.u = b.dataset.hu; renderQuizzes(app); }; });
-  $$('[data-ha]', app).forEach(function (b) { b.onclick = function () { HOME.ano = +b.dataset.ha; HOME.u = ''; renderQuizzes(app); }; });
   var info = function () { var n = filtrarPerguntas({ u: t.u, c: t.c, d: t.d, t: '', x: '' }).length; $('#tInfo').textContent = n + ' perguntas disponíveis'; };
   $('#tBox').ontoggle = function () { t.aberto = this.open; };
   $('#tU').onchange = function () { t.u = this.value; t.c = ''; t.aberto = true; renderQuizzes(app); };
@@ -125,15 +158,16 @@ function renderQuizzes(app) {
 function renderAjuda(app) {
   var sec = function (t, c) { return '<section style="margin-bottom:28px"><h2 style="font-size:24px">' + t + '</h2>' + c + '</section>'; };
   app.innerHTML = '<div class="wrap sec" style="max-width:860px"><h1 style="font-size:clamp(30px,4vw,44px)">Ajuda</h1>' +
-    sec('Usar na aula', '<ol><li>Liga o computador ao projetor e abre o endereço do site no navegador (Chrome ou Edge).</li><li>Em <b>Quizzes</b>, filtra pela turma e carrega em <b>Projetar</b> no quiz que queres.</li><li>Escolhe a turma, se jogam em <b>equipas</b> (2 a 6) ou a <b>turma toda</b>, e o tempo por pergunta.</li><li>Lê a pergunta. Quando quiseres, carrega em <b>Mostrar resposta</b>: aparece a resposta certa e a explicação.</li><li>Marca as equipas que acertaram (ou se a turma acertou) e passa à seguinte. No fim aparece a classificação.</li><li>Se houve perguntas em que ninguém acertou, carrega em <b>Repetir as que falharam</b>. Também podes repeti-las noutra aula: na página <b>Quizzes</b> aparece um botão com o nome da turma. Para veres as que ficaram de outros computadores, entra na Área do professor.</li></ol>' +
+    sec('Usar na aula', '<ol><li>Liga o computador ao projetor e abre o endereço do site no navegador (Chrome ou Edge).</li><li>Em <b>Projetar</b> → <b>Quizzes</b>, escolhe o tema e carrega em <b>Projetar</b> no quiz que queres.</li><li>Escolhe a turma, se jogam em <b>equipas</b> (2 a 6) ou a <b>turma toda</b>, e o tempo por pergunta.</li><li>Lê a pergunta. Quando quiseres, carrega em <b>Mostrar resposta</b>: aparece a resposta certa e a explicação.</li><li>Marca as equipas que acertaram (ou se a turma acertou) e passa à seguinte. No fim aparece a classificação.</li><li>Se houve perguntas em que ninguém acertou, carrega em <b>Repetir as que falharam</b>. Também podes repeti-las noutra aula: na página <b>Quizzes</b> aparece um botão com o nome da turma. Para veres as que ficaram de outros computadores, entra na Área do professor.</li></ol>' +
       '<p>Se um aluno disser a resposta, podes clicar nela antes de a revelar: fica marcada e o site sugere logo se a turma acertou.</p>' +
       '<table class="t"><tbody><tr><td><kbd>→</kbd> ou <kbd>Espaço</kbd></td><td>Mostra a resposta; se já estiver à vista, passa à seguinte</td></tr><tr><td><kbd>←</kbd></td><td>Volta à pergunta anterior</td></tr><tr><td><kbd>R</kbd></td><td>Mostra a resposta (nos turnos, se a equipa ainda não respondeu, conta como ninguém acertou)</td></tr><tr><td><kbd>L</kbd></td><td>Lê a pergunta em voz alta (outra vez para parar). Também há o botão 🔊 Ouvir</td></tr><tr><td><kbd>T</kbd></td><td>Inicia ou pausa o cronómetro</td></tr><tr><td><kbd>F</kbd></td><td>Ecrã inteiro</td></tr><tr><td><kbd>Esc</kbd></td><td>Sair da atividade</td></tr></tbody></table>' +
       '<p>Funciona bem com um comando de apresentações sem fios (as setas avançam e recuam).</p>') +
     sec('Tipos de atividade', '<ul><li><b>Escolha múltipla</b> e <b>Verdadeiro ou falso</b>.</li><li><b>Resposta rápida</b>: a pergunta aparece, os alunos respondem no caderno ou no quadro branco, tu mostras a resposta e marcas quem acertou.</li><li><b>Mapa</b>: clicar num país ou no sítio de uma cidade, no mapa-mundo, no mapa de Portugal (distritos) ou no mapa da Área Metropolitana de Lisboa (concelhos). Usa + e − para aproximar.</li><li><b>Imagens</b>: as perguntas de escolha múltipla, verdadeiro ou falso, resposta rápida e caça ao erro podem ter uma ilustração do site ou uma fotografia tua.</li><li><b>Gráfico ou tabela</b>: ler barras, linhas, pirâmides etárias ou tabelas e responder.</li><li><b>Caça ao erro</b>: encontrar a palavra errada na frase e escolher a correção.</li><li><b>Qual é o intruso?</b>: quatro palavras, e uma não pertence ao grupo. A equipa diz qual é e explica porquê. Estão nos quizzes, por tema.</li><li><b>Desafio relâmpago</b>: qualquer quiz com 10 ou 20 segundos e resposta automática no fim do tempo.</li></ul>') +
-    sec('Mapas, Lugares, mapas para imprimir e fichas', '<ul><li><b>Mapas</b>: o mapa-mundo por cores (continentes, natalidade, IDH…). Passa a seta por um país (ou toca nele) para ver o valor e a capital. Podes comparar dois mapas e esconder os nomes.</li><li><b>Lugares</b>: fotos de sítios reais. Clica na foto para a projetar em ecrã inteiro e usa as setas para passar à seguinte. “Ver no mapa” abre o Google Maps em satélite. Em “Lisboa que mudou” cada sítio diz o que era antes e o que é hoje. Em “Paisagens do mundo”, “Esconder nomes” baralha as fotos e esconde o nome e o mapa: os alunos adivinham e tu carregas em “Mostrar resposta”.</li><li><b>Mapas para imprimir</b> (dentro de Mapas): escolhe o mapa, “Mudo” ou “Com nomes”, e carrega em Imprimir.</li><li><b>Fichas de aula</b>: folhas A4 por ano e tema. “Ficha” abre a folha dos alunos, “Soluções” a do professor e “Word” descarrega a ficha para editares. Os Murdokus também estão aqui: projeta primeiro “Como se joga” e depois imprime um caso.</li></ul>') +
-    sec('Apontamentos de caderno', '<p>Em <b>Caderno</b> está o índice dos manuais do 7.º e do 8.º ano. Escolhe o ano e clica numa parte para a projetar: aparece a matéria que os alunos passam para o caderno. A letra ajusta-se ao ecrã.</p><table class="t"><tbody><tr><td><kbd>→</kbd> e <kbd>←</kbd></td><td>Parte seguinte e parte anterior</td></tr><tr><td><kbd>F</kbd></td><td>Ecrã inteiro</td></tr></tbody></table><p>“Ver tudo seguido” mostra o documento completo, que podes imprimir para quem faltou.</p><p>O botão <b>Recursos</b> abre o que há no site sobre essa parte: quizzes, mapas, fotografias, fichas, bingo e sítios para ver no Google Maps e no Google Earth. Para regressar, carrega em “Voltar ao caderno”.</p><p>O botão <b>Completar</b> tapa algumas palavras do texto. Um aluno de cada vez vem ao computador e arrasta uma palavra para o espaço certo (ou clica na palavra e depois no espaço). Se errar, aparece uma pista. No fim fica o texto completo, para a turma passar.</p><p>Em <b>Folhas com espaços</b> tens a mesma matéria para completar, com uma caixa de palavras e as soluções. Serve para quem faltou ou demora muito a copiar.</p>') +
-    sec('Bingo de conceitos', '<ol><li>Em <b>Fichas</b> → <b>Bingo de conceitos</b>, escolhe o tema e imprime os cartões. Cada folha A4 tem dois ou quatro cartões para cortar.</li><li>Carrega em <b>Projetar o jogo</b>. Aparece uma definição e os alunos procuram a palavra no cartão.</li><li>Carrega em <b>Mostrar a palavra</b> para confirmar e segue para a definição seguinte. Também funcionam as setas <kbd>→</kbd> e <kbd>←</kbd>.</li><li>Quando alguém gritar bingo, carrega em <b>Verificar cartão</b> e escreve o número do cartão.</li></ol>') +
-    sec('Jogos de arrastar', '<ol><li>Em <b>Jogos</b>, escolhe o jogo e o nível, e projeta em ecrã inteiro (tecla <kbd>F</kbd>).</li><li>Chama um aluno de cada vez. Ele arrasta uma peça com o rato para o sítio certo.</li><li>Se acertar, a peça fica lá. Se errar, volta à lista e aparece uma <b>pista</b> em baixo.</li></ol><p>Também dá para clicar na peça e depois no sítio, sem arrastar. <b>Ver solução</b> põe as peças que faltam, a azul. <b>Recomeçar</b> baralha as peças outra vez.</p>') +
+    sec('Encontrar o que queres', '<p>O menu tem dois grupos: <b>Projetar</b>, com o que se usa na aula, e <b>Imprimir</b>, com as folhas A4. No Início está tudo à vista.</p><p>Em <b>Quizzes</b>, <b>Jogos de arrastar</b> e <b>Fichas de aula</b>, carrega num tema para veres só o que há sobre ele. O que junta várias matérias aparece em todas elas. O tema fica escolhido quando mudas de página. Para voltares a ver tudo, carrega em <b>Tudo</b>.</p>') +
+    sec('Mapas, Lugares, mapas para imprimir e fichas', '<ul><li><b>Mapas</b>: o mapa-mundo por cores (continentes, natalidade, IDH…). Passa a seta por um país (ou toca nele) para ver o valor e a capital. Podes comparar dois mapas e esconder os nomes.</li><li><b>Lugares</b>: fotos de sítios reais. Clica na foto para a projetar em ecrã inteiro e usa as setas para passar à seguinte. “Ver no mapa” abre o Google Maps em satélite. Em “Lisboa que mudou” cada sítio diz o que era antes e o que é hoje. Em “Paisagens do mundo”, “Esconder nomes” baralha as fotos e esconde o nome e o mapa: os alunos adivinham e tu carregas em “Mostrar resposta”.</li><li><b>Mapas para imprimir</b> (em Imprimir): escolhe o mapa, “Mudo” ou “Com nomes”, e carrega em Imprimir.</li><li><b>Fichas de aula</b>: folhas A4 por ano e tema. “Ficha” abre a folha dos alunos, “Soluções” a do professor e “Word” descarrega a ficha para editares. Os Murdokus também estão aqui: projeta primeiro “Como se joga” e depois imprime um caso.</li></ul>') +
+    sec('Apontamentos de caderno', '<p>Em <b>Caderno</b> está o índice dos manuais do 7.º e do 8.º ano. Escolhe o ano e clica numa parte para a projetar: aparece a matéria que os alunos passam para o caderno. A letra ajusta-se ao ecrã.</p><table class="t"><tbody><tr><td><kbd>→</kbd> e <kbd>←</kbd></td><td>Parte seguinte e parte anterior</td></tr><tr><td><kbd>F</kbd></td><td>Ecrã inteiro</td></tr></tbody></table><p>“Ver tudo seguido” mostra o documento completo, que podes imprimir para quem faltou.</p><p>O botão <b>Recursos</b> abre o que há no site sobre essa parte: quizzes, mapas, fotografias, fichas, bingo e sítios para ver no Google Maps e no Google Earth. Para regressar, carrega em “Voltar ao caderno”.</p><p>O botão <b>Completar</b> tapa algumas palavras do texto. Um aluno de cada vez vem ao computador e arrasta uma palavra para o espaço certo (ou clica na palavra e depois no espaço). Se errar, aparece uma pista. No fim fica o texto completo, para a turma passar.</p><p>Em <b>Imprimir</b> → <b>Caderno com espaços</b> tens a mesma matéria para completar, com uma caixa de palavras e as soluções. Serve para quem faltou ou demora muito a copiar.</p>') +
+    sec('Bingo de conceitos', '<ol><li>Em <b>Projetar</b> → <b>Bingo de conceitos</b>, escolhe o tema e imprime os cartões. Cada folha A4 tem dois ou quatro cartões para cortar.</li><li>Carrega em <b>Projetar o jogo</b>. Aparece uma definição e os alunos procuram a palavra no cartão.</li><li>Carrega em <b>Mostrar a palavra</b> para confirmar e segue para a definição seguinte. Também funcionam as setas <kbd>→</kbd> e <kbd>←</kbd>.</li><li>Quando alguém gritar bingo, carrega em <b>Verificar cartão</b> e escreve o número do cartão.</li></ol>') +
+    sec('Jogos de arrastar', '<ol><li>Em <b>Projetar</b> → <b>Jogos de arrastar</b>, escolhe o jogo e o nível, e projeta em ecrã inteiro (tecla <kbd>F</kbd>).</li><li>Chama um aluno de cada vez. Ele arrasta uma peça com o rato para o sítio certo.</li><li>Se acertar, a peça fica lá. Se errar, volta à lista e aparece uma <b>pista</b> em baixo.</li></ol><p>Também dá para clicar na peça e depois no sítio, sem arrastar. <b>Ver solução</b> põe as peças que faltam, a azul. <b>Recomeçar</b> baralha as peças outra vez.</p>') +
     sec('Área do professor', '<p>' + (modoContas() ? 'Protegida por início de sessão com Google: só entram as contas autorizadas (tu e quem tu autorizares, como a coordenadora).' : 'Protegida por um código teu (é uma fechadura simples, para os alunos não entrarem quando o ecrã está projetado; não é uma palavra-passe de segurança).') + ' Lá podes:</p><ul><li>criar, editar, duplicar e apagar perguntas, com pré-visualização;</li><li>montar quizzes à mão ou gerá-los por tema, conteúdo e dificuldade;</li><li>escolher para que turmas é cada quiz;</li><li>ver resultados por turma, os conteúdos com mais dificuldades e exportar para Excel;</li><li>abrir as questões-aula e as fichas de avaliação em <b>Avaliação</b> (PDF, Word, versão NEE e correção);</li><li>acrescentar turmas e conteúdos e fazer cópias de segurança.</li></ul>') +
     sec('Onde ficam os dados', '<p>' + (modoContas() ? 'Tudo o que crias fica guardado na nuvem (Firebase) e aparece em qualquer computador. Para alterar dados ou ver resultados, entra na Área do professor com a tua conta Google. Para projetar ou treinar não é preciso entrar. Se projetares sem sessão iniciada, os resultados ficam neste computador e são enviados quando entrares.' : Dados.modo === 'nuvem' ? 'Neste momento estás a usar a versão dentro do Claude: tudo o que crias fica guardado na tua conta e aparece em qualquer computador onde entres.' : 'Nesta versão, tudo o que crias fica guardado <b>neste navegador</b>. Para levar para outro computador: Área do professor → Cópias e dados → Exportar tudo, e no outro computador, Importar.') + '</p>' +
       '<p>Para que as tuas perguntas apareçam em <b>todos</b> os computadores da escola sem importar nada: exporta o <b>dados.json</b> (Área do professor → Cópias e dados) e coloca-o na pasta do site, ao lado do index.html. Se usares o GitHub: no teu repositório, <i>Add file → Upload files</i>, arrasta o dados.json e carrega em <i>Commit changes</i>. Em 1 a 2 minutos o site atualiza.</p>') +

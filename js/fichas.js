@@ -33,24 +33,29 @@ function fichaCartao(f) {
 }
 function murCartoes() {
   var abrir = function (s) { return '<button class="btn p s" data-mur="' + s + '">Ficha</button>'; };
-  return [{ tema: 'População', h: '<article class="imp-cartao"><div class="imp-mini mur-mini">' + murTabuleiro(MUR_EXEMPLO, 'mex') + '</div><h3>Murdoku: como se joga</h3><p class="fic-d">Regras e exemplo resolvido, para projetar antes do primeiro caso.</p><div class="acoes"><button class="btn p s" data-mur="regras">Abrir</button><button class="btn o s" data-mur="tudo">Os 4 casos</button></div></article>' }]
+  return [{ tema: FILTRO.tema === 'cidades' ? 'Espaços urbanos' : 'População', temas: ['populacao', 'cidades'], h: '<article class="imp-cartao"><div class="imp-mini mur-mini">' + murTabuleiro(MUR_EXEMPLO, 'mex') + '</div><h3>Murdoku: como se joga</h3><p class="fic-d">Regras e exemplo resolvido, para projetar antes do primeiro caso.</p><div class="acoes"><button class="btn p s" data-mur="regras">Abrir</button><button class="btn o s" data-mur="tudo">Os 4 casos</button></div></article>' }]
     .concat(MURDOKU.map(function (c, i) {
-      return { tema: c.p === '1.º período' ? 'População' : 'Espaços urbanos', h: '<article class="imp-cartao"><div class="imp-mini mur-mini">' + murTabuleiro(c, 'm' + c.id) + '</div><h3>Murdoku ' + (i + 1) + ': ' + esc(c.t) + '</h3><p class="fic-d">Mistério de dedução sobre ' + esc(c.tema.charAt(0).toLowerCase() + c.tema.slice(1)) + '.</p><div class="meta"><span class="etq">' + c.nivel + '</span></div><div class="acoes">' + abrir(c.id) + '<button class="btn o s" data-mur="' + c.id + '" data-sol="1">Soluções</button></div></article>' };
+      return { tema: c.p === '1.º período' ? 'População' : 'Espaços urbanos', temas: temasLigados('murdoku', c.id), h: '<article class="imp-cartao"><div class="imp-mini mur-mini">' + murTabuleiro(c, 'm' + c.id) + '</div><h3>Murdoku ' + (i + 1) + ': ' + esc(c.t) + '</h3><p class="fic-d">Mistério de dedução sobre ' + esc(c.tema.charAt(0).toLowerCase() + c.tema.slice(1)) + '.</p><div class="meta"><span class="etq">' + c.nivel + '</span></div><div class="acoes">' + abrir(c.id) + '<button class="btn o s" data-mur="' + c.id + '" data-sol="1">Soluções</button></div></article>' };
     }));
 }
 function renderFichas(app) {
   if (MUR.sel) return renderMurFolha(app);
-  var sitios = FICHAS_SITIOS.filter(function (s) { return FICHAS.some(function (f) { return f.onde.indexOf(s[0]) >= 0; }); });
+  /* Uma ficha de dois anos entra uma vez em cada ano, com os temas desse ano. */
+  var nee = FIC.onde === 'sozinho', itens = [];
+  FICHAS.forEach(function (f) { f.onde.forEach(function (a) { if (a !== 'sozinho') itens.push({ anos: [a], temas: temasLigados('fichas', f.id).filter(function (t) { return temaDe(t).ano === a; }), tema: f.tema, h: fichaCartao(f) }); }); });
+  murCartoes().forEach(function (m) { itens.push({ anos: [8], temas: m.temas, tema: m.tema, h: m.h }); });
+  var mostra = itens.filter(function (x) { return filtroPassa(x.anos, x.temas); });
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Fichas de aula</h1></div>' +
     '<p class="imp-intro">Folhas A4 para imprimir antes da aula. <b>Ficha</b> abre a folha dos alunos e <b>Soluções</b> abre a do professor. As fichas com duas páginas são para imprimir <b>só de um lado</b>, em duas folhas, para os alunos as terem lado a lado.</p>' +
-    '<p><a class="btn o" href="#bingo">🎲 Bingo de conceitos</a></p>' +
-    '<div class="filtros">' + [['', 'Todas']].concat(sitios).map(function (s) { return '<button class="chip' + (String(FIC.onde) === String(s[0]) ? ' on' : '') + '" data-onde="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' +
-    sitios.filter(function (s) { return FIC.onde ? String(s[0]) === FIC.onde : s[0] !== 'sozinho'; }).map(function (s) {
-      var l = FICHAS.filter(function (f) { return f.onde.indexOf(s[0]) >= 0; }).map(function (f) { return { tema: f.tema, h: fichaCartao(f) }; }), temas = [];
-      if (s[0] === 8) l = l.concat(murCartoes());
+    filtroHtml(itens, '<button class="chip' + (nee ? ' on' : '') + '" aria-pressed="' + nee + '" data-onde="sozinho">' + FICHAS_SITIOS[3][1] + '</button>', nee) +
+    (nee || mostra.length ? '' : filtroVazio('fichas')) +
+    FICHAS_SITIOS.map(function (s) {
+      var l = nee ? (s[0] === 'sozinho' ? FICHAS.filter(function (f) { return f.onde.indexOf('sozinho') >= 0; }).map(function (f) { return { tema: f.tema, h: fichaCartao(f) }; }) : []) : mostra.filter(function (x) { return x.anos[0] === s[0]; }), temas = [];
+      if (!l.length) return '';
       l.forEach(function (x) { if (temas.indexOf(x.tema) < 0) temas.push(x.tema); });
       return '<h2 class="imp-g fic-ano">' + s[1] + '</h2>' + '<div class="fic-temas">' + temas.map(function (t) { return '<section><h3 class="fic-tema">' + esc(t) + '</h3><div class="fic-cartoes">' + l.filter(function (x) { return x.tema === t; }).map(function (x) { return x.h; }).join('') + '</div></section>'; }).join('') + '</div>';
     }).join('') + '</div>';
-  $$('[data-onde]', app).forEach(function (b) { b.onclick = function () { FIC.onde = b.dataset.onde; renderFichas(app); }; });
+  $('[data-onde]', app).onclick = function () { FIC.onde = 'sozinho'; renderFichas(app); };
+  filtroLigar(app, function () { FIC.onde = ''; renderFichas(app); });
   $$('[data-mur]', app).forEach(function (b) { b.onclick = function () { MUR.sel = b.dataset.mur; MUR.sol = !!b.dataset.sol; renderFichas(app); window.scrollTo(0, 0); }; });
 }
