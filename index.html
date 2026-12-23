@@ -126,6 +126,7 @@ textarea{min-height:90px;resize:vertical;line-height:1.4}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--linha);margin-bottom:20px}
 .tabs button{background:none;border:0;padding:12px 14px;font-weight:700;color:var(--ink2);border-bottom:3px solid transparent;margin-bottom:-2px;min-height:44px}
 .tabs button.on{color:var(--ink);border-color:var(--ponte)}
+@media(min-width:900px) and (max-width:1100px){.tabs{gap:2px}.tabs button{padding:12px 10px}}
 table.t{width:100%;border-collapse:collapse;font-size:15px}
 table.t th{text-align:left;font-size:13px;color:var(--ink2);font-weight:700;padding:8px;border-bottom:2px solid var(--linha)}
 table.t td{padding:9px 8px;border-bottom:1px solid var(--linha);vertical-align:top}
@@ -358,6 +359,7 @@ details.mais[open] summary{margin-bottom:8px}
 .alc small{font-size:12px;color:var(--ink2)}.alc small a{color:inherit}
 .atalho h3{margin:1px 0 3px;font-size:19px}
 .atalho p{margin:0;color:var(--ink2);font-size:15px}
+.esc-g{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}.esc-g .atalho{align-items:flex-start}.esc-g small{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--ink2)}
 .treino-box{margin:0 0 22px}
 .treino-box summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
 /* Mapas para imprimir */
@@ -545,6 +547,7 @@ details.mais[open] summary{margin-bottom:8px}
 <script src="js/banco-eco.js"></script>
 <script src="js/banco-intruso.js"></script>
 <script src="js/links.js"></script>
+<script src="js/escola.js"></script>
 <script src="js/temas.js"></script>
 <script src="js/app.js"></script>
 </body>
