@@ -15,15 +15,20 @@ function renderArrastar(app, parte) {
   arrFechar();
   var p = (parte || '').split('/'), j = arrJogo(p[0]);
   if (j) return arrAbrir(app, j, Math.min(j.niveis.length, Math.max(1, +p[1] || 1)) - 1);
+  var itens = ARRASTAR.map(function (x) { return { j: x, anos: [x.ano], temas: temasLigados('jogo', x.id) }; }), passa = function (x) { return filtroPassa(x.anos, x.temas); };
   app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Jogos de arrastar</h1></div>' +
     '<p class="imp-intro">Projeta o jogo e chama um aluno de cada vez. Ele arrasta uma peça com o rato: se acertar, a peça fica no sítio. Se errar, volta à lista e aparece uma pista.</p>' +
+    filtroHtml(itens) + (itens.some(passa) ? '' : filtroVazio('jogos')) +
     [7, 8].map(function (a) {
-      return '<h2 class="imp-g">' + a + '.º ano</h2><div class="grelha">' + ARRASTAR.filter(function (x) { return x.ano === a; }).map(function (x) {
+      var l = itens.filter(function (x) { return x.j.ano === a && passa(x); }); if (!l.length) return '';
+      return '<h2 class="imp-g">' + a + '.º ano</h2><div class="grelha">' + l.map(function (y) {
+        var x = y.j;
         return '<article class="cartao arr-cartao"><h3><span aria-hidden="true">' + x.ic + '</span> ' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p><div class="acoes">' + x.niveis.map(function (n, i) {
           return '<a class="btn ' + (i ? 'o' : 'p') + ' s" href="#arrastar/' + x.id + '/' + (i + 1) + '">' + esc(n.n) + '</a>';
         }).join('') + '</div></article>';
       }).join('') + '</div>';
     }).join('') + '</div>';
+  filtroLigar(app, function () { renderArrastar(app, ''); });
 }
 
 function arrAbrir(app, j, nivel) {

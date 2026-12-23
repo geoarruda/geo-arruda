@@ -100,7 +100,7 @@ function renderCaderno(app, id) {
     return renderCadParte(app, l, l.findIndex(function (y) { return y.p.id === id; }));
   }
   var ultima = CAD.ultimas[CAD.ano];
-  app.innerHTML = '<div class="wrap sec cad-ind"><div class="mapas-topo"><h1>Apontamentos de caderno</h1><a class="btn o" href="#caderno/tudo-' + CAD.ano + '">Ver tudo seguido</a><a class="btn o" href="#espacos">Folhas com espaços</a></div>' +
+  app.innerHTML = '<div class="wrap sec cad-ind"><div class="mapas-topo"><h1>Apontamentos de caderno</h1><a class="btn o" href="#caderno/tudo-' + CAD.ano + '">Ver tudo seguido</a><a class="btn o" href="#espacos">Caderno com espaços</a></div>' +
     '<div class="filtros">' + [7, 8].map(function (n) { return '<button class="chip' + (n === CAD.ano ? ' on' : '') + '" data-cano="' + n + '">' + n + '.º ano</button>'; }).join('') + '</div>' +
     '<p class="imp-intro">Pela ordem do manual. Clica numa parte para a projetar e a turma passar para o caderno. Com as setas ← e → segues para as partes seguintes.</p>' +
     '<div class="cad-temas">' + CADERNO.filter(function (t) { return t.ano === CAD.ano; }).map(function (t) {

@@ -35,9 +35,17 @@ button{cursor:pointer}
 .marca b{font-size:20px;font-weight:800;letter-spacing:-.02em}
 .marca small{display:block;font-size:12px;opacity:.75;line-height:1.2}
 .top nav{display:flex;gap:4px;flex-wrap:wrap}
-.top nav a{color:#fff;text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:600;font-size:15px;opacity:.85}
-.top nav a:hover{opacity:1;background:#ffffff1a}
-.top nav a.on{background:#fff;color:var(--tejo);opacity:1}
+.top nav a,.mn>button{color:#ffffffd9;background:none;border:0;text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:600;font-size:15px;line-height:1.5}
+.top nav a:hover,.mn>button:hover,.mn>button[aria-expanded=true]{color:#fff;background:#ffffff1a}
+.top nav a.on,.mn>button.on{background:#fff;color:var(--tejo)}
+.mn{position:relative}
+.mn>button::after{content:"";display:inline-block;margin-left:7px;border:5px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:middle}
+.mn-l{position:absolute;right:0;top:calc(100% + 8px);width:290px;max-height:calc(100vh - 80px);overflow:auto;background:var(--bg);border:1px solid var(--linha);border-radius:14px;box-shadow:0 12px 34px #0005;padding:8px}
+.mn-l[hidden]{display:none}
+.top nav .mn-l a{display:flex;gap:12px;align-items:center;min-height:46px;color:var(--ink);border-radius:9px;padding:8px 12px;font-size:17px}
+.top nav .mn-l a:hover{background:var(--sup2)}
+.top nav .mn-l a.on{background:color-mix(in srgb,var(--ocre) 20%,var(--bg));color:var(--ink)}
+@media(max-width:600px){.top nav{gap:0}.top .in{padding:8px 12px;gap:4px}.top nav>a,.mn>button{padding:9px 5px;font-size:13.5px}.mn>button::after{margin-left:3px;border-width:4px;border-bottom:0}.mn{position:static}.mn-l{left:12px;right:12px;top:calc(100% + 4px);width:auto}}
 </style>
 <header class="top"><div class="in">
  <a class="marca" href="#inicio" aria-label="Geo Farruda, início">
@@ -46,12 +54,9 @@ button{cursor:pointer}
  </a>
  <nav aria-label="Principal">
   <a href="#inicio" data-r="inicio">Início</a>
-  <a href="#quizzes" data-r="quizzes">Quizzes</a>
-  <a href="#mapas" data-r="mapas">Mapas</a>
-  <a href="#lugares" data-r="lugares">Lugares</a>
-  <a href="#caderno" data-r="caderno">Caderno</a>
-  <a href="#fichas" data-r="fichas">Fichas</a>
-  <a href="#arrastar" data-r="arrastar">Jogos</a>
+  <div class="mn"><button type="button" data-menu="projetar" aria-expanded="false" aria-controls="mnProjetar">Projetar</button><div class="mn-l" id="mnProjetar" hidden></div></div>
+  <div class="mn"><button type="button" data-menu="imprimir" aria-expanded="false" aria-controls="mnImprimir">Imprimir</button><div class="mn-l" id="mnImprimir" hidden></div></div>
+  <a href="#links" data-r="links">Links</a>
   <a href="#professor" data-r="professor">Professor</a>
   <a href="#ajuda" data-r="ajuda">Ajuda</a>
  </nav>
@@ -61,11 +66,11 @@ button{cursor:pointer}
 main{min-height:70vh}
 .wrap{max-width:1240px;margin:auto;padding:0 20px}
 .hero{background:var(--tejo);color:#fff;position:relative;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center;padding-top:28px;padding-bottom:0}
-.hero h1{font-size:clamp(32px,4.6vw,52px);font-weight:800;margin-top:8px}
-.hero p{font-size:17px;max-width:520px;opacity:.88;margin:0 0 20px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center;padding-top:14px;padding-bottom:0}
+.hero h1{font-size:clamp(28px,3.2vw,42px);font-weight:800;margin-top:0}
+.hero p{font-size:17px;max-width:520px;opacity:.88;margin:0 0 16px}
 .hero .ilus{align-self:end}
-.hero .ilus svg{display:block;width:100%;height:auto}
+.hero .ilus svg{display:block;width:100%;height:auto;max-height:170px}
 .hero .acoes{display:flex;gap:10px;flex-wrap:wrap;padding-bottom:30px}
 @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.hero .ilus{order:2}.hero .acoes{padding-bottom:8px}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid transparent;font-weight:700;font-size:16px;text-decoration:none;background:var(--sup2);color:var(--ink);line-height:1.1}
@@ -80,10 +85,14 @@ main{min-height:70vh}
 .btn.d{background:transparent;color:var(--errado);border-color:color-mix(in srgb,var(--errado) 40%,transparent)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .sec{padding:28px 0}
+.wrap.sec{padding-left:20px;padding-right:20px}
 .sec h2{font-size:28px}
 .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 18px}
 .chip{border:2px solid var(--linha);background:transparent;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;min-height:40px}
 .chip.on{background:var(--tejo);border-color:var(--tejo);color:#fff}
+.filtro{display:grid;gap:8px;margin:12px 0 20px}.filtro-l{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.chip.ano{font-weight:800;border-color:currentColor}
+.filtro-t{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:600;font-size:15px}.filtro-t select{width:auto;min-height:40px;padding:4px 10px}
+@media(max-width:600px){.filtro-l{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:3px 20px}.filtro-l>*{flex:none}}
 :root[data-theme=dark] .chip.on{background:#e8eef1;color:#0b2c40;border-color:#e8eef1}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip.on{background:#e8eef1;color:#0b2c40;border-color:#e8eef1}}
 .grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
@@ -327,11 +336,14 @@ details.mais[open] summary{margin-bottom:8px}
 .lug-ant{left:14px;top:50%;transform:translateY(-50%)}
 .lug-seg{right:14px;top:50%;transform:translateY(-50%)}
 /* Início: atalhos */
-.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:6px}
-.atalho{display:flex;gap:14px;align-items:flex-start;background:var(--sup);border:1px solid var(--linha);border-radius:16px;padding:18px;color:inherit;text-decoration:none;transition:box-shadow .15s,transform .15s}
+.inicio h2{font-size:24px;margin:0 0 10px}.inicio .atalhos+h2{margin-top:24px}
+.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.atalho{display:flex;gap:14px;align-items:flex-start;background:var(--sup);border:1px solid var(--linha);border-radius:16px;padding:13px 14px;color:inherit;text-decoration:none;transition:box-shadow .15s,transform .15s}
+.ini-links{grid-column:1/-1;border:2px solid var(--linha);border-radius:16px;padding:12px 14px}.ini-links h3{font-size:17px;margin:0 0 8px}.ini-links>div{display:flex;flex-wrap:wrap;gap:8px}.ini-links .btn{min-height:42px;padding:8px 14px}
+@media(min-width:1090px){.ini-links{grid-column:span 2}}
 .atalho:hover,.atalho:focus-visible{box-shadow:0 6px 20px #0b1f2c1f;transform:translateY(-2px)}
-.atalho .ic{flex:0 0 52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--tejo);color:#fff;font-size:26px}
-.atalho h3{margin:2px 0 4px;font-size:21px}
+.atalho .ic{flex:0 0 46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--tejo);color:#fff;font-size:26px}
+.atalho h3{margin:1px 0 3px;font-size:19px}
 .atalho p{margin:0;color:var(--ink2);font-size:15px}
 .treino-box{margin:0 0 22px}
 .treino-box summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
@@ -518,6 +530,8 @@ details.mais[open] summary{margin-bottom:8px}
 <script src="js/banco-mais.js"></script>
 <script src="js/banco-eco.js"></script>
 <script src="js/banco-intruso.js"></script>
+<script src="js/links.js"></script>
+<script src="js/temas.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
