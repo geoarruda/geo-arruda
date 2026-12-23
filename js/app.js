@@ -83,17 +83,19 @@ var ATALHOS = {
     ['#imprimir', '🗺️', 'Mapas para imprimir', 'Mudos ou com nomes.']
   ]
 };
-/* Os Links têm entrada própria no menu; no Início aparecem ao lado do que se projeta. */
-var ATALHO_LINKS = ['#links', '🔗', 'Links', 'Google Maps, Google Earth, IPMA e outros.'];
+/* Os Links têm entrada própria no menu; no Início, os dois mais usados abrem logo (pedido do Nuno, 23/12/2026). */
+function inicioLinks() {
+  return '<div class="ini-links"><h3>Links</h3><div>' + LINKS.slice(0, 2).map(function (l) { return '<a class="btn" href="' + esc(l.u) + '" target="_blank" rel="noopener"><span aria-hidden="true">' + l.ic + '</span> ' + esc(l.t) + '</a>'; }).join('') + '<a class="btn o" href="#links">Ver todos os links</a></div></div>';
+}
 function renderInicio(app) {
-  var grupo = function (l) {
+  var grupo = function (l, fim) {
     return '<div class="atalhos">' + l.map(function (a) {
       return '<a class="atalho" href="' + a[0] + '"><span class="ic" aria-hidden="true">' + a[1] + '</span><span><h3>' + a[2] + '</h3><p>' + a[3] + '</p></span></a>';
-    }).join('') + '</div>';
+    }).join('') + (fim || '') + '</div>';
   };
   app.innerHTML =
     '<section class="hero"><div class="wrap"><div><h1>Geografia · 3.º ciclo<br>AE Francisco de Arruda</h1><p>Pensar, localizar, compreender.</p></div><div class="ilus">' + ILUSTRACAO + '</div></div></section>' +
-    '<section class="sec inicio"><div class="wrap"><h2>Projetar na aula</h2>' + grupo(ATALHOS.projetar.concat([ATALHO_LINKS])) + '<h2>Imprimir antes da aula</h2>' + grupo(ATALHOS.imprimir) + '</div></section>';
+    '<section class="sec inicio"><div class="wrap"><h2>Projetar na aula</h2>' + grupo(ATALHOS.projetar, inicioLinks()) + '<h2>Imprimir antes da aula</h2>' + grupo(ATALHOS.imprimir) + '</div></section>';
 }
 
 /* ---------------- Menus Projetar e Imprimir ---------------- */

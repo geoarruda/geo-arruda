@@ -1,6 +1,7 @@
 /* =====================================================================
    LINKS (#links): sítios de fora que servem para a aula, todos juntos e
    sem divisão por ano (decisão do Nuno, 23/12/2026).
+   Os dois primeiros aparecem também no Início.
    Para acrescentar um: { t: nome, ic: emoji, u: endereço, d: para que serve, numa frase }
    ===================================================================== */
 var LINKS = [
