@@ -118,12 +118,17 @@ function renderCadParte(app, l, i) {
   var x = l[i], seta = function (y, t, n) { return y ? '<a class="btn" href="#caderno/' + y.p.id + '" title="' + esc(y.p.t) + '" aria-label="' + n + ': ' + esc(y.p.t) + '">' + t + '</a>' : '<button class="btn" disabled aria-label="' + n + '">' + t + '</button>'; };
   var cheio = document.fullscreenElement && document.fullscreenElement.id === 'cadPag';
   CAD.atual = CAD.ultimas[CAD.ano] = x.p.id;
+  /* O Caderno abre sempre com o texto completo; só o botão «Completar» o põe com espaços. */
+  if (CAD.completar !== x.p.id) { CAD.completar = ''; CAD.jogo = null; }
+  var jogo = CAD.completar ? espJogoHtml(x.p) : null;
   try { localStorage.setItem(cadChave(CAD.ano), x.p.id); } catch (e) { /* sem armazenamento */ }
   var dentro = '<div class="wrap"><div class="cad-barra"><a class="btn o" href="#caderno">Índice</a><span class="onde">' + x.s.n + '. ' + esc(x.s.nome) + (x.p.p ? ' · ' + cadPag(x.p) : '') + '</span>' +
-    seta(l[i - 1], '←', 'Parte anterior') + seta(l[i + 1], '→', 'Parte seguinte') + '<button class="btn p" id="cadRecB" aria-expanded="false" aria-controls="cadRec">Recursos</button><button class="btn t" id="cadEcra">Ecrã inteiro</button><div class="cad-rec" id="cadRec" hidden></div></div><article class="cad-folha" id="cadFolha">' + cadFolha(x.p) + '</article></div>';
+    seta(l[i - 1], '←', 'Parte anterior') + seta(l[i + 1], '→', 'Parte seguinte') + '<button class="btn" id="cadCompl">' + (jogo ? 'Ver completo' : 'Completar') + '</button><button class="btn p" id="cadRecB" aria-expanded="false" aria-controls="cadRec">Recursos</button><button class="btn t" id="cadEcra">Ecrã inteiro</button><div class="cad-rec" id="cadRec" hidden></div></div>' + (jogo ? jogo.caixa : '') + '<article class="cad-folha" id="cadFolha">' + (jogo ? jogo.folha : cadFolha(x.p)) + '</article></div>';
   /* Em ecrã inteiro troca-se só o interior, para não sair do ecrã inteiro ao mudar de parte. */
   if (cheio) $('#cadPag').innerHTML = dentro; else app.innerHTML = '<div class="cad-pag" id="cadPag">' + dentro + '</div>';
   $('#cadEcra').onclick = cadEcra;
+  $('#cadCompl').onclick = function () { CAD.completar = CAD.completar ? '' : x.p.id; CAD.jogo = null; renderCadParte(app, l, i); };
+  if (jogo) espLigar(x.p, function () { renderCadParte(app, l, i); });
   cadLigarRecursos();
   cadAjustar();
 }
