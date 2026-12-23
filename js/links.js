@@ -10,9 +10,13 @@ var LINKS = [
   { t: 'The True Size', ic: '📐', u: 'https://thetruesize.com/', d: 'Arrastar um país para cima de outro e comparar o tamanho real.' },
   { t: 'IPMA', ic: '🌦️', u: 'https://www.ipma.pt/pt/index.html', d: 'O tempo que faz hoje em Lisboa e no resto do país.' },
   { t: 'Ventusky', ic: '🌬️', u: 'https://www.ventusky.com/', d: 'Vento, chuva e temperatura a mexer no mapa do mundo.' },
+  { t: 'River Runner', ic: '💧', u: 'https://river-runner-global.samlearner.com/', d: 'Seguir uma gota de água pelo rio até ao mar.' },
+  { t: 'MEO Beachcam', ic: '🏖️', u: 'https://beachcam.meo.pt/livecams/', d: 'Praias portuguesas em direto, para ver o mar, as arribas e os areais.' },
+  { t: 'Densidade populacional', ic: '🌐', u: 'https://luminocity3d.org/WorldPopDen/', d: 'As áreas do mundo cheias de gente e os vazios humanos.' },
   { t: 'PopulationPyramid', ic: '👥', u: 'https://www.populationpyramid.net/pt/portugal/', d: 'A pirâmide etária de qualquer país, em qualquer ano.' },
   { t: 'MarineTraffic', ic: '🚢', u: 'https://www.marinetraffic.com/', d: 'Os navios que andam agora no mar e no Tejo.' },
   { t: 'Flightradar24', ic: '✈️', u: 'https://www.flightradar24.com/', d: 'Os aviões que estão agora no ar.' },
+  { t: 'Cabos submarinos', ic: '🔌', u: 'https://www.submarinecablemap.com/', d: 'Os cabos que levam a internet pelo fundo do mar.' },
   { t: 'Pordata', ic: '📊', u: 'https://www.pordata.pt/', d: 'Números sobre Portugal e a Europa: população, trabalho, ambiente.' },
   { t: 'Site da escola', ic: '🏫', u: 'http://www.aefarruda.pt/', d: 'Agrupamento de Escolas Francisco de Arruda.' }
 ];
