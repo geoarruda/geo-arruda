@@ -28,7 +28,7 @@ Prioridade pensada para turmas com muitas dificuldades, com aula projetada e equ
 - [x] Mais variedade para o 2.º período: 106 perguntas novas (39 do 8.º e 67 do 7.º), 15 desenhos novos, 9 perguntas com fotografias dos Lugares e 3 quizzes novos. As perguntas entram nos quizzes que já existem.
 - [x] Verdadeiro/falso e resposta rápida com imagem: a imagem fica ao lado das respostas, para caber no projetor.
 - [x] Área do professor → Avaliação: 17 questões-aula e 6 fichas de avaliação do 8.º ano, por conteúdo, em PDF e Word, com versão adaptada e correção.
-- [x] Caderno: apontamentos do 8.º ano para passar do quadro, pela ordem do manual, com letra ajustada ao ecrã e versão para imprimir.
+- [x] Caderno: apontamentos do 7.º e do 8.º ano para passar do quadro, pela ordem do manual, com letra ajustada ao ecrã e versão para imprimir.
 - [x] Atividades económicas do 8.º ano: 103 perguntas, 10 quizzes, 10 desenhos e 5 fichas de aula com soluções.
 - [x] Caderno ligado a tudo: botão "Recursos" em cada parte (quizzes, mapas, fotografias, fichas, bingo, Google Maps e Google Earth).
 - [x] Bingo de conceitos: cartões para imprimir e definições para projetar, com verificação do cartão.

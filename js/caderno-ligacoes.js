@@ -52,11 +52,47 @@ var CAD_LIGA = {
   'ind-transformadora': { fichas: ['viagem-da-camisola'] },
   'ind-mundo': { quiz: ['z38', 'z43'], mapa: ['idh'], imprimir: ['mundo-paises'], ver: ['Shenzhen, China'] },
   'ind-portugal': { imprimir: ['portugal-distritos'] },
-  'ter-': { quiz: ['z10', 'z39'], bingo: 'comercio' },
+  'ter-setor': { quiz: ['z10', 'z39'], bingo: 'comercio' },
   'com-': { quiz: ['z39'], bingo: 'comercio', ver: ['Porto de Sines', 'Porto de Roterdão'] },
   'tur-': { quiz: ['z39'], bingo: 'comercio', ver: ['Albufeira, Portugal', 'Benidorm, Espanha', 'Veneza, Itália'] },
   'tra-': { quiz: ['z40'], fichas: ['apanha-o-metro'], bingo: 'comercio', ver: ['Aeroporto de Lisboa', 'Porto de Roterdão', 'Canal do Panamá'] },
-  'tel-': { quiz: ['z40'], bingo: 'comercio' }
+  'tel-': { quiz: ['z40'], bingo: 'comercio' },
+  /* 7.º ano ('ter-' é a Terra; a parte 'ter-setor' do 8.º tem a sua linha, acima) */
+  'ter-': { quiz: ['z23'], bingo: 'terra' },
+  'ter-paisagem': { lugares: ['mundo'], ver: ['Monsaraz, Portugal', 'Serra da Estrela, Portugal'] },
+  'ter-tipos': { lugares: ['mundo'], ver: ['Serra da Estrela, Portugal', 'Parque das Nações, Lisboa'] },
+  'ter-mudanca': { lugares: ['mudancas'], ver: ['Parque das Nações, Lisboa', 'LX Factory, Lisboa'] },
+  'map-': { quiz: ['z24'], bingo: 'terra' },
+  'map-escala': { quiz: ['z13'] },
+  'map-calculo': { quiz: ['z13'] },
+  'map-escolher': { quiz: ['z13'], imprimir: ['mundo-paises', 'lisboa-freguesias'] },
+  'map-tipos': { mapa: ['densidade'], imprimir: ['portugal-distritos'] },
+  'loc-': { quiz: ['z16'], bingo: 'localizacao' },
+  'loc-rosa': { quiz: ['z14'], fichas: ['desenha-a-ilha'] },
+  'loc-relativa': { quiz: ['z14'], fichas: ['desenha-a-ilha'], imprimir: ['peninsula-iberica'] },
+  'loc-linhas': { quiz: ['z15'], fichas: ['caca-ao-tesouro'] },
+  'loc-latitude': { quiz: ['z15'], fichas: ['caca-ao-tesouro'] },
+  'loc-absoluta': { quiz: ['z15'], fichas: ['caca-ao-tesouro'] },
+  'loc-continentes': { mapa: ['continentes'], fichas: ['volta-ao-mundo'], imprimir: ['mundo-continentes'] },
+  'loc-conhecer': { quiz: ['z12'], mapa: ['continentes'], fichas: ['volta-ao-mundo'], imprimir: ['mundo-paises', 'europa'] },
+  'loc-territorio': { quiz: ['z22'], imprimir: ['portugal-distritos', 'lisboa-freguesias'] },
+  'loc-ue': { quiz: ['z12'], imprimir: ['europa'], ver: ['Parlamento Europeu, Estrasburgo'] },
+  'loc-adesao': { quiz: ['z12'], imprimir: ['europa'] },
+  'cli-': { quiz: ['z25'], bingo: 'clima' },
+  'cli-zonas': { quiz: ['z26'], lugares: ['mundo'], imprimir: ['mundo-continentes'] },
+  'bio-': { quiz: ['z26'], lugares: ['mundo'], imprimir: ['mundo-continentes'], bingo: 'clima' },
+  'bio-quentes': { ver: ['Floresta da Amazónia', 'Serengeti, Tanzânia', 'Deserto do Saara'] },
+  'bio-frios': { ver: ['Gronelândia', 'Sibéria'] },
+  'bio-destruicao': { ver: ['Ariquemes, Brasil'] },
+  'rel-': { quiz: ['z27'], fichas: ['desenha-a-ilha'], bingo: 'relevo', ver: ['Serra da Estrela, Portugal'] },
+  'rel-mundo': { imprimir: ['mundo-continentes'], ver: ['Himalaias', 'Cordilheira dos Andes'] },
+  'rio-': { quiz: ['z28'], bingo: 'relevo', ver: ['Rio Tejo, Santarém', 'Rio Douro, Pinhão'] },
+  'rio-mundo': { imprimir: ['mundo-continentes'], ver: ['Rio Amazonas, Manaus', 'Rio Nilo, Luxor'] },
+  'rio-foz': { ver: ['Delta do Nilo, Egito', 'Estuário do Tejo'] },
+  'rio-barragens': { ver: ['Barragem do Alqueva', 'Barragem de Castelo do Bode'] },
+  'lit-': { quiz: ['z29'], fichas: ['desenha-a-ilha'], bingo: 'relevo', ver: ['Cabo da Roca, Portugal', 'Ria Formosa, Faro'] },
+  'lit-gestao': { ver: ['Costa da Caparica, Portugal', 'Praia de Ofir, Portugal'] },
+  'lit-avanco': { ver: ['Costa da Caparica, Portugal', 'Furadouro, Ovar'] }
 };
 var MAPS_URL = 'https://www.google.com/maps', EARTH_URL = 'https://earth.google.com/web/';
 function urlMaps(q) { return MAPS_URL + '/search/?api=1&query=' + encodeURIComponent(q); }
@@ -75,8 +111,9 @@ function cadPainel(id) {
   junta('🎯 Quizzes', (r.quiz || []).map(function (q) { var z = getQuiz(q); return z && perguntasDoQuiz(z).length ? bt('quiz', q, z.titulo) : ''; }));
   junta('🌍 Mapas e fotografias', (r.mapa || []).map(function (m) { return bt('mapa', m, m === 'continentes' ? 'Continentes' : window.GEO_IND.mundo[m].nome); })
     .concat((r.lugares || []).map(function (l) { return bt('lugares', l, TEMAS_LUGARES.filter(function (x) { return x.id === l; })[0].n); })));
+  var temB = r.bingo && bingoTemas().some(function (b) { return b.id === r.bingo; });
   junta('📝 Fichas e jogos', (r.fichas || []).map(function (f) { var x = FICHAS.filter(function (y) { return y.id === f; })[0]; return x ? '<a class="btn" href="fichas/' + f + '.pdf" target="_blank" rel="noopener">' + esc(x.t) + '</a>' : ''; })
-    .concat((r.murdoku || []).map(function (m) { var x = MURDOKU.filter(function (y) { return y.id === m; })[0]; return x ? bt('murdoku', m, 'Murdoku: ' + x.t) : ''; }), r.bingo ? bt('bingo', r.bingo, 'Bingo de conceitos') : ''));
+    .concat((r.murdoku || []).map(function (m) { var x = MURDOKU.filter(function (y) { return y.id === m; })[0]; return x ? bt('murdoku', m, 'Murdoku: ' + x.t) : ''; }), temB ? bt('bingo', r.bingo, 'Bingo de conceitos') : ''));
   junta('🖨️ Mapas para imprimir', (r.imprimir || []).map(function (m) { return bt('imprimir', m, IMPRIMIR.filter(function (x) { return x.id === m; })[0].t); }));
   g.push('<section><h3>🛰️ Ver no Google</h3><ul class="cad-ver">' + (r.ver || []).map(function (q) {
     return '<li><span>' + esc(q) + '</span><a class="btn s" href="' + urlMaps(q) + '" target="_blank" rel="noopener">Maps</a><a class="btn s" href="' + urlEarth(q) + '" target="_blank" rel="noopener">Earth</a></li>';
@@ -93,7 +130,7 @@ function cadAbrirRecurso(tipo, v) {
     if (tipo === 'imprimir') { IMP.sel = v; IMP.nomes = false; }
     if (tipo === 'bingo') { BING.tema = v; BING.ver = ''; }
     if (tipo === 'murdoku') { MUR.sel = v; MUR.sol = false; }
-    CAD.voltar = CAD.ultima;
+    CAD.voltar = CAD.atual;
     location.hash = { mapa: '#mapas', lugares: '#lugares', imprimir: '#imprimir', bingo: '#bingo', murdoku: '#fichas' }[tipo];
   });
 }
@@ -101,7 +138,7 @@ function cadMostrarRecursos(sim) {
   var p = $('#cadRec'), b = $('#cadRecB'); if (!p) return;
   p.hidden = !sim; b.setAttribute('aria-expanded', String(sim));
   if (!sim) return;
-  p.innerHTML = cadPainel(CAD.ultima);
+  p.innerHTML = cadPainel(CAD.atual);
   $('#cadRecX').onclick = function () { cadMostrarRecursos(false); b.focus(); };
   $$('[data-rec]', p).forEach(function (x) { x.onclick = function () { cadAbrirRecurso(x.dataset.rec, x.dataset.v); }; });
 }

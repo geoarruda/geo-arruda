@@ -20,10 +20,12 @@ var BINGO_TEMAS = [
     ['Setor terciário', 'comércio e serviços.'], ['Mão de obra', 'os trabalhadores de uma fábrica.'], ['Recurso renovável', 'não se esgota ou volta a formar-se depressa. Exemplo: o vento.'], ['Recurso não renovável', 'demora milhões de anos a formar-se e pode acabar. Exemplo: o petróleo.']],
     def: { 'Indústria transformadora': 'fábricas que fazem produtos a partir de matérias-primas.' }, fora: ['Setor secundário'] },
   { id: 'comercio', ano: 8, n: 'Comércio, turismo e transportes', pre: ['ter-', 'com-', 'tur-', 'tra-', 'tel-'], fora: ['Rede de transportes'] },
-  { id: 'terra', ano: 7, n: 'Paisagem e mapas', pre: ['ter-', 'map-'] },
+  { id: 'terra', ano: 7, n: 'Paisagem e mapas', pre: ['ter-', 'map-'],
+    def: { 'Escala numérica': 'escala escrita com números, como 1 : 100 000.', 'Paisagem natural': 'paisagem que as pessoas não mudaram, ou quase não mudaram.', 'Paisagem humanizada': 'paisagem que foi mudada pelas pessoas.', 'Paisagem multifuncional': 'paisagem que serve para várias atividades ao mesmo tempo.', 'Observação direta': 'estar no lugar e vê-lo com os nossos olhos.', 'Observação indireta': 'ver o lugar por fotografias, vídeos ou mapas.' } },
   { id: 'localizacao', ano: 7, n: 'Localização', pre: ['loc-'] },
   { id: 'clima', ano: 7, n: 'Clima e biomas', pre: ['cli-', 'bio-'] },
-  { id: 'relevo', ano: 7, n: 'Relevo, rios e litoral', pre: ['rel-', 'rio-', 'lit-'] }
+  { id: 'relevo', ano: 7, n: 'Relevo, rios e litoral', pre: ['rel-', 'rio-', 'lit-'],
+    def: { 'Arriba viva': 'costa alta e rochosa onde o mar ainda bate.', 'Arriba morta': 'costa alta e rochosa onde o mar já não chega.', 'Leito de estiagem': 'parte do leito que ainda tem água no verão.', 'Leito de inundação': 'terreno que o rio só ocupa quando há cheias.', 'Leito normal': 'terreno por onde o rio corre quase todo o ano.' } }
 ];
 var BING = { tema: 'populacao', lado: 3, n: 30, ver: '', jogo: null };
 
