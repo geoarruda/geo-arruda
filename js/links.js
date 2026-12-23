@@ -11,7 +11,6 @@ var LINKS = [
   { t: 'IPMA', ic: '🌦️', u: 'https://www.ipma.pt/pt/index.html', d: 'O tempo que faz hoje em Lisboa e no resto do país.' },
   { t: 'Ventusky', ic: '🌬️', u: 'https://www.ventusky.com/', d: 'Vento, chuva e temperatura a mexer no mapa do mundo.' },
   { t: 'PopulationPyramid', ic: '👥', u: 'https://www.populationpyramid.net/pt/portugal/', d: 'A pirâmide etária de qualquer país, em qualquer ano.' },
-  { t: 'Dollar Street', ic: '🏠', u: 'https://www.gapminder.org/dollar-street', d: 'Fotografias das casas de famílias do mundo inteiro, por rendimento.' },
   { t: 'MarineTraffic', ic: '🚢', u: 'https://www.marinetraffic.com/', d: 'Os navios que andam agora no mar e no Tejo.' },
   { t: 'Flightradar24', ic: '✈️', u: 'https://www.flightradar24.com/', d: 'Os aviões que estão agora no ar.' },
   { t: 'Pordata', ic: '📊', u: 'https://www.pordata.pt/', d: 'Números sobre Portugal e a Europa: população, trabalho, ambiente.' },
