@@ -78,7 +78,7 @@ function renderLugares(app) {
     if (!LUG.ordem) LUG.ordem = baralhar(lista.map(function (l) { return l.id; }));
     lista.sort(function (a, b) { return LUG.ordem.indexOf(a.id) - LUG.ordem.indexOf(b.id); });
   }
-  app.innerHTML = '<div class="wrap sec">' + (T.jogo ? defsMini() : '') + '<div class="mapas-topo"><h1>Lugares</h1></div>' +
+  app.innerHTML = '<div class="wrap sec">' + (T.jogo ? defsMini() : '') + '<div class="mapas-topo"><h1>Lugares</h1><a class="btn o s" href="' + MAPS_URL + '" target="_blank" rel="noopener">Google Maps</a><a class="btn o s" href="' + EARTH_URL + '" target="_blank" rel="noopener">Google Earth</a></div>' +
     '<p class="imp-intro">Fotografias de sítios reais para projetar. Clica numa foto para a veres em ecrã inteiro (setas para passar à seguinte). “Ver no mapa” abre o sítio no Google Maps, em satélite.</p>' +
     '<div class="filtros">' + TEMAS_LUGARES.map(function (t) { return '<button class="chip' + (t.id === T.id ? ' on' : '') + '" data-lt="' + t.id + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' +
     (T.intro ? '<div class="lug-barra"><p>' + esc(T.intro) + '</p>' +

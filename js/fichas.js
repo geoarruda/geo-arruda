@@ -14,7 +14,12 @@ var FICHAS = [
   { id: 'caca-ao-tesouro', onde: [7], tema: 'Localização', t: 'Caça ao tesouro com coordenadas', d: 'A latitude e a longitude dão as letras do nome de uma ilha.', tempo: '30 min', modo: 'Individual ou pares' },
   { id: 'constroi-a-tua-cidade', onde: [8], tema: 'Espaços urbanos', t: 'Constrói a tua cidade', d: 'Põem casas, lojas e fábricas numa planta, com oito regras.', tempo: '40 min', modo: 'Grupo' },
   { id: 'detetives-do-bairro', onde: [8], tema: 'Espaços urbanos', t: 'Detetives do bairro', d: 'Observam uma rua, descobrem o que é problema urbano e propõem soluções.', tempo: '35 min', modo: 'Individual ou pares' },
-  { id: 'desenha-a-ilha', onde: [7], tema: 'Relevo, rios e litoral', t: 'Desenha a ilha', d: 'Desenham uma ilha passo a passo e usam a rosa dos ventos e a escala.', tempo: '40 min', modo: 'Individual' }
+  { id: 'desenha-a-ilha', onde: [7], tema: 'Relevo, rios e litoral', t: 'Desenha a ilha', d: 'Desenham uma ilha passo a passo e usam a rosa dos ventos e a escala.', tempo: '40 min', modo: 'Individual' },
+  { id: 'viagem-da-camisola', onde: [8], tema: 'Atividades económicas', t: 'A viagem da camisola', d: 'Põem nove desenhos por ordem e descobrem os setores de atividade.', tempo: '35 min', modo: 'Individual ou pares' },
+  { id: 'portugal-a-mesa', onde: [8], tema: 'Atividades económicas', t: 'Portugal à mesa', d: 'Onze pistas para descobrir o que se produz em cada região do país.', tempo: '40 min', modo: 'Pares' },
+  { id: 'ultimo-peixe', onde: [8], tema: 'Atividades económicas', t: 'O último peixe', d: 'Jogo de pesca com duas partidas: sem regras e com regras. O mar aguenta?', tempo: '45 min', modo: 'Grupo de 4' },
+  { id: 'onde-pomos-a-fabrica', onde: [8], tema: 'Atividades económicas', t: 'Onde pomos a fábrica?', d: 'Escolhem o melhor lugar para três fábricas, num mapa inventado.', tempo: '40 min', modo: 'Individual ou pares' },
+  { id: 'apanha-o-metro', onde: [8], tema: 'Atividades económicas', t: 'Apanha o metro', d: 'Contam ligações e minutos numa rede e escolhem o transporte certo.', tempo: '40 min', modo: 'Individual ou pares' }
 ];
 var FICHAS_SITIOS = [[7, '7.º ano'], [8, '8.º ano'], [9, '9.º ano'], ['sozinho', '📁 NEE']];
 var FIC = { onde: '' };
@@ -38,6 +43,7 @@ function renderFichas(app) {
   var sitios = FICHAS_SITIOS.filter(function (s) { return FICHAS.some(function (f) { return f.onde.indexOf(s[0]) >= 0; }); });
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Fichas de aula</h1></div>' +
     '<p class="imp-intro">Folhas A4 para imprimir antes da aula. <b>Ficha</b> abre a folha dos alunos e <b>Soluções</b> abre a do professor. As fichas com duas páginas são para imprimir <b>só de um lado</b>, em duas folhas, para os alunos as terem lado a lado.</p>' +
+    '<p><a class="btn o" href="#bingo">🎲 Bingo de conceitos</a></p>' +
     '<div class="filtros">' + [['', 'Todas']].concat(sitios).map(function (s) { return '<button class="chip' + (String(FIC.onde) === String(s[0]) ? ' on' : '') + '" data-onde="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' +
     sitios.filter(function (s) { return FIC.onde ? String(s[0]) === FIC.onde : s[0] !== 'sozinho'; }).map(function (s) {
       var l = FICHAS.filter(function (f) { return f.onde.indexOf(s[0]) >= 0; }).map(function (f) { return { tema: f.tema, h: fichaCartao(f) }; }), temas = [];
