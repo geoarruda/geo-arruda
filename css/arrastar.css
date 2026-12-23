@@ -69,3 +69,31 @@
 }
 .arr-fig .arr-alvo:has(b){flex-direction:column;gap:0;padding:0;white-space:nowrap}
 .figura .muitas .arr-peca,.arr-voa.sigla{flex-direction:column;gap:0}
+/* Jogo das coordenadas (js/coordenadas.js): latitude a vermelho, como o Equador; longitude a verde, como Greenwich */
+.co-corpo{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px 14px}
+.co-palco{flex:1}
+/* Altura para duas linhas: o mapa não mexe quando aparece a pista */
+.co-corpo+.arr-pe{min-height:86px}
+.co-pede{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;min-height:60px}
+.co-pede span{border-radius:12px;padding:6px 20px;color:#fff;font-weight:800;font-size:clamp(26px,2.9vw,42px);line-height:1.1;white-space:nowrap}
+.co-pede span.co-lat{background:#B93520}.co-pede span.co-lon{background:#0F6E6E}
+.co-pede small{font-size:.6em;font-weight:600;margin-right:.3em}
+.co-pede .btn{font-size:clamp(19px,2vw,29px);min-height:56px;border-color:var(--linha)}
+.co-pede .btn.nao{background:#FBE1E1;border-color:#C62F2F;color:#0B2C40;text-decoration:line-through;opacity:.8}
+.co-pede .btn.sim{background:#DDF3E5;border-color:#1E8F4E;color:#0B2C40;opacity:1}
+.co-mapa{display:block;width:min(100cqw,calc(100cqh*var(--rz)));aspect-ratio:2020/1000;background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--linha);font-family:inherit;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.co-mapa[tabindex]{cursor:pointer}
+.co-mar{fill:#DCECF5}.co-terra path{fill:#C9DDB4;stroke:#fff;stroke-width:1.5}
+.co-linhas{fill:none;stroke:#4A6E85;stroke-width:1.6;stroke-opacity:.65}
+.co-moldura{fill:none;stroke:#0B2C40;stroke-width:3}
+.co-eq,.co-gr{fill:none;stroke-width:6}.co-eq{stroke:#D8432A}.co-gr{stroke:#178383}
+.co-nums text{font-size:31px;font-weight:700}.co-nums .co-lon{text-anchor:middle}
+.co-mapa text.co-lat{fill:#A92E1B}.co-mapa text.co-lon{fill:#0F6E6E}
+.co-nums text.on{font-size:36px;font-weight:800;paint-order:stroke;stroke:#FFE39A;stroke-width:10px;stroke-linejoin:round}
+.co-nome{font-size:30px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round}
+.co-cruz{fill:none;stroke:#D9971C;stroke-width:8;stroke-opacity:.85;pointer-events:none}
+#coCursor circle{fill:#D9971C;fill-opacity:.55;stroke:#0B2C40;stroke-width:5}
+#coCursor.nao circle{fill:#C62F2F;fill-opacity:1;stroke:#fff}
+.co-ok{fill:#1E8F4E;stroke:#fff;stroke-width:5}.co-ok.dada{fill:#2D5DA8}#coFeitos .co-ok{stroke-width:3}
+.co-pergunta circle{fill:#0B2C40;stroke:#fff;stroke-width:5}.co-pergunta text{fill:#fff;font-size:32px;font-weight:800;text-anchor:middle}
+@media(max-width:800px){.co-corpo{flex:none;padding:10px}.co-mapa{width:max(760px,calc(100vw - 20px))}.co-pede .btn{flex:1 1 40%;padding:8px}.co-pede span{padding:6px 12px;font-size:23px}}
