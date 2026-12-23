@@ -26,7 +26,7 @@ function disponiveisPara(qz, ps) {
 
 /* ---------- Janela de preparação antes de projetar ---------- */
 function prepararSessao(quizId) {
-  var qz = getQuiz(quizId); if (!qz) return;
+  var qz = typeof quizId === 'string' ? getQuiz(quizId) : quizId; if (!qz) return;
   var ps = perguntasDoQuiz(qz);
   if (!ps.length) { toast('Este quiz não tem perguntas.'); return; }
   var disp = disponiveisPara(qz, ps);
@@ -70,7 +70,7 @@ function prepararSessao(quizId) {
           $('#sQL', c).textContent = 'Perguntas por equipa';
           sel.innerHTML = Array.from({ length: Math.min(max, 15) }, function (_, i) { return '<option value="' + (i + 1) + '"' + (i + 1 === sug ? ' selected' : '') + '>' + (i + 1) + '</option>'; }).join('');
           if (ant && +ant <= Math.min(max, 15) && sel.dataset.modo === 'turnos' && sel.dataset.n == n) sel.value = ant;
-          else if (!sel.dataset.modo && PR.porEquipa && PR.porEquipa <= Math.min(max, 15)) sel.value = PR.porEquipa;
+          else if (!sel.dataset.modo && qz.id !== 'falhadas' && PR.porEquipa && PR.porEquipa <= Math.min(max, 15)) sel.value = PR.porEquipa;
           sel.dataset.modo = 'turnos'; sel.dataset.n = n;
         } else {
           $('#sQL', c).textContent = 'Número de perguntas';
@@ -331,14 +331,14 @@ function desenharRodape() {
       else h += '<button class="btn t" id="bSeg"' + (q.tipo === 'rapida' && st.auto == null ? ' disabled' : '') + '>' + (S.i < S.perguntas.length - 1 ? 'Seguinte →' : 'Ver resultado →') + '</button>';
     }
   } else {
-    h += '<span class="esp"></span><button class="btn o" id="bRever">Rever desde o início</button><button class="btn p" id="bFim">Terminar</button>';
+    h += '<span class="esp"></span><button class="btn o" id="bRever">Rever desde o início</button>' + (falhadasSessao().length ? '<button class="btn t" id="bRepetir">Repetir as que falharam (' + falhadasSessao().length + ')</button>' : '') + '<button class="btn p" id="bFim">Terminar</button>';
   }
   r.innerHTML = h;
   var on = function (id, f) { var b = $('#' + id); if (b) b.onclick = f; };
   on('bAnt', anterior); on('bTempo', alternarTempo); on('bRev', function () { if (S.modo === 'praticar') { st.revelada = true; pararTempo(); desenharPalco(); } else revelar(); });
   on('bSeg', seguinte);
   on('bSaltar', function () { st.revelada = true; S.prem[S.i] = false; pararTempo(); desenharPalco(); });
-  on('bRever', function () { irPara(0); }); on('bFim', fecharPalco);
+  on('bRepetir', repetirFalhadas); on('bRever', function () { irPara(0); }); on('bFim', fecharPalco);
 }
 
 function terminar() {
@@ -346,6 +346,26 @@ function terminar() {
   if (S.modo === 'projetar') guardarResultado();
   desenharPalco();
 }
+/* Perguntas em que ninguém acertou (as que ficaram por marcar não contam). */
+function falhadasSessao() {
+  return S.perguntas.filter(function (q, i) { var p = S.prem[i]; return p === false || (Array.isArray(p) && !p.length) || (p !== null && typeof p === 'object' && !Object.keys(p).length); });
+}
+function repetirFalhadas() {
+  var c = {}; ['modo', 'turma', 'equipas', 'modoEq', 'ressalto', 'tempo', 'autoTempo', 'autoRevelar', 'baralharOps'].forEach(function (k) { c[k] = S[k]; });
+  c.quiz = Object.assign({}, S.quiz, { titulo: /^Repetir/.test(S.quiz.titulo) ? S.quiz.titulo : 'Repetir: ' + S.quiz.titulo }); c.perguntas = falhadasSessao();
+  pararTempo(); iniciarSessao(c);
+}
+/* Por turma: perguntas falhadas da última vez que foram feitas, da mais recente para a mais antiga.
+   Junta os resultados da nuvem (só com sessão iniciada) e os que estão neste computador. */
+function falhadasDaTurma(turma) {
+  var vistas = {}, l = [], m = perguntasMap(), rs = todosResultados();
+  (lsGet(CHAVE_PEND) || []).forEach(function (r) { if (!rs.some(function (x) { return x.id === r.id; })) rs.push(r); });
+  rs.filter(function (r) { return r.turma === turma; }).sort(function (a, b) { return a.data < b.data ? 1 : a.data > b.data ? -1 : b.id < a.id ? -1 : 1; }).forEach(function (r) {
+    (r.perguntas || []).forEach(function (q) { if (q.v == null || vistas[q.id]) return; vistas[q.id] = 1; if (q.v === 0 && m[q.id]) l.push(q.id); });
+  });
+  return l;
+}
+function quizFalhadas(turma) { return { id: 'falhadas', titulo: 'Repetir: o que falhou no ' + turma, perguntas: falhadasDaTurma(turma).slice(0, 20), turmas: [turma] }; }
 function guardarResultado() {
   var algum = S.prem.some(function (x) { return x != null; });
   if (!algum) return;
