@@ -3,7 +3,7 @@
    quadro, pela ordem do índice do manual (texto original). Sem sumários,
    por decisão do Nuno (23/12/2026).
    Cada parte: { id, p: páginas do manual, t: título, b: [blocos] }
-   Blocos:  ['d', termo, definição]      ['l', título, [itens]]
+   Blocos:  ['d', termo, definição]      ['l', título, [itens]]   ['n', título, [passos numerados]]
             ['f', fórmula]               ['e', exemplo]
             ['p', frase]                 ['q', [cabeçalho], [[linha], …]]  quadro
             ['g', figura]                (figuras em js/caderno.js)
@@ -11,7 +11,7 @@
    As definições batem certo com as da avaliação (pasta avaliacao/).
    ===================================================================== */
 var CADERNO = [
-{ tema: 'Tema 1', nome: 'População e povoamento', sub: [
+{ ano: 8, tema: 'Tema 1', nome: 'População e povoamento', sub: [
   { n: 1, nome: 'População', partes: [
     { id: 'pop-evolucao', p: '10–11', t: 'A evolução da população', b: [
       ['p', 'Hoje somos mais de 8 mil milhões de pessoas no mundo.'],
@@ -162,7 +162,7 @@ var CADERNO = [
       ['q', ['Problema', 'Solução'], [['Trânsito e poluição', 'Mais transportes públicos e ciclovias'], ['Lixo nas ruas', 'Mais ecopontos e mais recolha'], ['Falta de jardins', 'Criar parques e plantar árvores'], ['Casas caras', 'Construir casas a preços baixos'], ['Prédios em ruínas', 'Recuperar os edifícios antigos'], ['Solidão', 'Centros de dia e apoio em casa']]]] }
   ] }
 ] },
-{ tema: 'Tema 2', nome: 'Atividades económicas', sub: [
+{ ano: 8, tema: 'Tema 2', nome: 'Atividades económicas', sub: [
   { n: 1, nome: 'Recursos, processos de produção e sustentabilidade', partes: [
     { id: 'rec-naturais', p: '88–91', t: 'Os recursos naturais', b: [
       ['d', 'Recurso natural', 'o que a natureza dá e as pessoas usam.'],
