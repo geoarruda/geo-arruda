@@ -33,12 +33,14 @@ Prioridade pensada para turmas com muitas dificuldades, com aula projetada e equ
 - [x] Caderno ligado a tudo: botão "Recursos" em cada parte (quizzes, mapas, fotografias, fichas, bingo, Google Maps e Google Earth).
 - [x] Bingo de conceitos: cartões para imprimir e definições para projetar, com verificação do cartão.
 - [x] Ligações para o Google Maps e o Google Earth na página inicial, em Lugares e no Caderno. O Nuno prefere projetá-los a ter mais fotografias em Lugares.
+- [x] Caderno com espaços: folhas do 7.º e do 8.º ano para completar, com caixa de palavras e soluções.
+- [x] "Qual é o intruso?": 8 quizzes com 72 perguntas, para o 7.º e o 8.º ano.
+- [x] Repetir as perguntas que a turma falhou, no fim do quiz ou noutra aula.
 
 ## A seguir (por ordem)
-1. [ ] Caderno com espaços para completar; "Qual é o intruso?"; repetir as perguntas que a turma falhou.
-2. [ ] Fotografias reais de Lisboa nas perguntas (o Nuno escolhe; usar só fotos próprias ou com licença livre).
-3. [ ] 7.º ano: acertar as perguntas com o que for dado em cada aula (o Nuno diz o que mudar).
-4. [ ] Modo "pergunta a pergunta para NEE": 3 opções e linguagem ainda mais simples.
+1. [ ] Fotografias reais de Lisboa nas perguntas (o Nuno escolhe; usar só fotos próprias ou com licença livre).
+2. [ ] 7.º ano: acertar as perguntas com o que for dado em cada aula (o Nuno diz o que mudar).
+3. [ ] Modo "pergunta a pergunta para NEE": 3 opções e linguagem ainda mais simples.
 
 ## Ideias para mais tarde
 - Conteúdos do 9.º ano.

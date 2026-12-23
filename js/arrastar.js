@@ -3,9 +3,9 @@
    Os alunos vêm um a um ao computador e arrastam uma peça para o sítio.
    Certo: a peça fica lá. Errado: volta à lista e aparece uma pista curta.
    Também funciona sem arrastar: clicar na peça e depois no sítio.
-   Conteúdos em js/arrastar-dados.js, desenhos em js/arrastar-figuras.js.
+   O motor está em js/arrastar-motor.js, os conteúdos em js/arrastar-dados.js e os desenhos em js/arrastar-figuras.js.
    ===================================================================== */
-var ARR = { jogo: null, nivel: 0, pecas: [], sel: -1, largar: null };
+var ARR = { jogo: null, nivel: 0, pecas: [], motor: null };
 
 function arrJogo(id) { return ARRASTAR.filter(function (j) { return j.id === id; })[0]; }
 /* Jogos ligados a uma parte do Caderno (a chave pode ser o início do id). */
@@ -34,7 +34,7 @@ function arrAbrir(app, j, nivel) {
   arrComecar();
 }
 function arrFechar() {
-  if (ARR.largar) ARR.largar();
+  if (ARR.motor) { ARR.motor.desligar(); ARR.motor = null; }
   var el = $('#arr'); if (!el) return;
   if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
   el.remove(); document.body.classList.remove('arr-aberto'); ARR.jogo = null;
@@ -65,9 +65,9 @@ function arrTabuleiro(n) {
 }
 
 function arrComecar() {
-  if (ARR.largar) ARR.largar();
+  if (ARR.motor) ARR.motor.desligar();
   var j = ARR.jogo, n = j.niveis[ARR.nivel], el = $('#arr');
-  ARR.pecas = baralhar(n.pecas).map(function (p) { return { p: p, feita: false }; }); ARR.sel = -1;
+  ARR.pecas = baralhar(n.pecas).map(function (p) { return { p: p, feita: false }; });
   el.innerHTML = '<div class="pb"><span class="tt">' + esc(j.t) + '</span>' +
     (j.niveis.length > 1 ? '<span class="arr-niveis">' + j.niveis.map(function (x, i) { return '<button class="btn s' + (i === ARR.nivel ? ' on' : '') + '" data-nivel="' + i + '"' + (i === ARR.nivel ? ' aria-current="true"' : '') + '>' + esc(x.n) + '</button>'; }).join('') + '</span>' : '') +
     '<button class="btn s" id="arrRe">Recomeçar</button><button class="btn s" id="arrSol">Ver solução</button><button class="btn s" id="arrEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button><button class="btn s p" id="arrSair">' + (CAD.voltar ? 'Voltar ao caderno' : 'Sair') + '</button></div>' +
@@ -77,89 +77,25 @@ function arrComecar() {
   arrMsg('', n.pede); arrConta();
   $$('[data-nivel]', el).forEach(function (b) { b.onclick = function () { arrNivel(+b.dataset.nivel); }; });
   $('#arrRe').onclick = arrComecar;
-  $('#arrSol').onclick = function () { ARR.pecas.forEach(function (x, i) { if (!x.feita) arrPor(i, 'dada'); }); arrEscolher(-1); arrFim(true); };
+  $('#arrSol').onclick = function () { ARR.pecas.forEach(function (x, i) { if (!x.feita) arrPor(i, 'dada'); }); ARR.motor.escolher(null); arrFim(true); };
   $('#arrEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
   $('#arrSair').onclick = function () { location.hash = CAD.voltar ? '#caderno/' + CAD.voltar : '#arrastar'; };
-  $$('[data-peca]', el).forEach(function (b) {
-    b.addEventListener('pointerdown', arrPegar);
-    /* detail 0: Enter ou Espaço no teclado (com rato ou dedo, trata o pointerup). */
-    b.addEventListener('click', function (e) { if (e.detail === 0) arrEscolher(ARR.sel === +b.dataset.peca ? -1 : +b.dataset.peca); });
-  });
-  $$('[data-alvo]', el).forEach(function (a) {
-    a.addEventListener('click', function () { if (ARR.sel >= 0) arrTentar(ARR.sel, a); });
-    if (a.tagName === 'DIV') a.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); a.click(); } });
+  var peca = function (b) { return ARR.pecas[+b.dataset.peca].p; };
+  ARR.motor = arrLigar({
+    raiz: el, pecas: $$('[data-peca]', el), alvos: $$('[data-alvo]', el), varias: n.tipo === 'colunas',
+    serve: function (b, a) { return peca(b)[0] === a.dataset.alvo || peca(b)[2]; },
+    certo: function (b) { arrPor(+b.dataset.peca, ''); arrMsg('certo', peca(b)[1] + '.'); },
+    errado: function (b, a, pista) { arrMsg('errado', pista); },
+    completo: function () { arrFim(false); }
   });
 }
 function arrMsg(tipo, txt) { var m = $('#arrMsg'); m.className = tipo; m.innerHTML = txt ? (tipo === 'errado' ? '<b>Ainda não.</b> Pista: ' : tipo === 'certo' ? '<b>Certo!</b> ' : '') + esc(txt) : ''; }
 function arrConta() { $('#arrConta').textContent = ARR.pecas.filter(function (x) { return x.feita; }).length + ' de ' + ARR.pecas.length; }
-function arrEscolher(i) { ARR.sel = i; $$('[data-peca]', $('#arr')).forEach(function (b) { b.classList.toggle('sel', +b.dataset.peca === i); }); $('#arr').classList.toggle('escolhida', i >= 0); }
-
-/* Arrastar com rato, dedo ou caneta: uma cópia da peça segue o ponteiro. */
-function arrPegar(e) {
-  if (e.button || ARR.largar) return;
-  e.preventDefault();
-  var b = this, i = +b.dataset.peca, r = b.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, el = $('#arr'), moveu = false, perto = null, id = e.pointerId;
-  if (ARR.pecas[i].feita) return;
-  b.focus({ preventScroll: true });
-  var g = b.cloneNode(true); g.removeAttribute('data-peca'); g.className = 'arr-peca arr-voa'; g.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
-  var marcar = function (a) { if (perto === a) return; if (perto) perto.classList.remove('perto'); perto = a; if (a) a.classList.add('perto'); };
-  var mover = function (ev) {
-    if (ev.pointerId !== id) return;
-    var dx = ev.clientX - x0, dy = ev.clientY - y0;
-    if (!moveu && Math.abs(dx) + Math.abs(dy) < 6) return;
-    if (!moveu) { moveu = true; arrEscolher(-1); el.appendChild(g); b.classList.add('fora'); }
-    g.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-    marcar(arrAlvoEm(ev.clientX, ev.clientY, { left: r.left + dx, top: r.top + dy, right: r.right + dx, bottom: r.bottom + dy }));
-  };
-  var fim = function () {
-    document.removeEventListener('pointermove', mover); document.removeEventListener('pointerup', solta); document.removeEventListener('pointercancel', cancela);
-    marcar(null); ARR.largar = null;
-  };
-  var voltar = function () {
-    b.classList.remove('fora'); if (!g.parentNode) return;
-    var tira = function () { g.remove(); };
-    g.classList.add('volta'); b.classList.add('fora'); g.style.transform = 'none';
-    setTimeout(function () { tira(); b.classList.remove('fora'); }, 260);
-  };
-  var solta = function (ev) {
-    if (ev.pointerId !== id) return;
-    var a = perto; fim();
-    if (!moveu) { arrEscolher(ARR.sel === i ? -1 : i); return; }
-    if (a && arrTentar(i, a)) g.remove(); else voltar();
-  };
-  var cancela = function (ev) { if (ev.pointerId !== id) return; fim(); if (moveu) voltar(); };
-  ARR.largar = function () { fim(); g.remove(); b.classList.remove('fora'); };
-  document.addEventListener('pointermove', mover); document.addEventListener('pointerup', solta); document.addEventListener('pointercancel', cancela);
-}
-/* O espaço debaixo do ponteiro ou, se não houver, aquele que a peça tapa mais. */
-function arrAlvoEm(x, y, r) {
-  var melhor = null, area = 0;
-  $$('[data-alvo]', $('#arr')).forEach(function (a) {
-    if (a.classList.contains('cheio') || a.classList.contains('posto')) return;
-    var q = a.getBoundingClientRect();
-    if (x >= q.left && x <= q.right && y >= q.top && y <= q.bottom) { melhor = a; area = Infinity; return; }
-    var s = Math.max(0, Math.min(r.right, q.right) - Math.max(r.left, q.left)) * Math.max(0, Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top));
-    if (s > area && s > 0.2 * Math.min((q.right - q.left) * (q.bottom - q.top), (r.right - r.left) * (r.bottom - r.top))) { melhor = a; area = s; }
-  });
-  return melhor;
-}
-/* Devolve true se a peça ficou no sítio. */
-function arrTentar(i, a) {
-  var x = ARR.pecas[i]; if (!x || x.feita || a.classList.contains('cheio') || a.classList.contains('posto')) return false;
-  arrEscolher(-1);
-  if (x.p[0] !== a.dataset.alvo) {
-    a.classList.remove('nao'); void a.offsetWidth; a.classList.add('nao'); setTimeout(function () { a.classList.remove('nao'); }, 700);
-    arrMsg('errado', x.p[2]); return false;
-  }
-  arrPor(i, ''); arrMsg('certo', x.p[1] + '.');
-  if (ARR.pecas.every(function (y) { return y.feita; })) arrFim(false);
-  return true;
-}
 function arrPor(i, cls) {
   var x = ARR.pecas[i], a = $('[data-alvo="' + x.p[0] + '"]', $('#arr')), b = $('[data-peca="' + i + '"]', $('#arr'));
-  x.feita = true; b.classList.add('feita'); b.disabled = true;
+  x.feita = true; ARR.motor.acabar(b, a);
   if (a.classList.contains('arr-col')) $('.arr-dentro', a).insertAdjacentHTML('beforeend', '<span class="arr-posta ' + cls + '">' + arrTexto(x.p) + '</span>');
-  else { a.innerHTML = arrTexto(x.p); a.className = 'arr-alvo cheio ' + cls; a.setAttribute('aria-label', x.p[1]); }
+  else { a.innerHTML = arrTexto(x.p); if (cls) a.classList.add(cls); a.setAttribute('aria-label', x.p[1]); }
   arrConta();
 }
 function arrFim(solucao) {
@@ -171,6 +107,5 @@ function arrFim(solucao) {
 document.addEventListener('keydown', function (e) {
   if (!$('#arr') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'f' || e.key === 'F') $('#arrEcra').click();
-  else if (e.key === 'Escape' && ARR.sel >= 0) arrEscolher(-1);
 });
 document.addEventListener('fullscreenchange', function () { if ($('#arrEcra')) $('#arrEcra').textContent = document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro'; });

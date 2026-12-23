@@ -424,6 +424,15 @@ details.mais[open] summary{margin-bottom:8px}
 .l4 .bin-c header{font-size:2.6cqw}.l4 .bin-c .bin-g span{font-size:2.5cqw}.l4 .bin-c .g{font-size:2.3cqw!important}.l4 .bin-c .xl{font-size:2cqw!important}
 .bin-prof{font-size:13.5px;line-height:1.4}.bin-prof ol{margin:0;padding-left:24px}.bin-prof li{margin:0 0 5px}.bin-prof>p{margin:0 0 10px}
 @media print{#cadVoltar{display:none!important}.folha+.folha.bin-folha,.folha+.bin-prof{margin-top:0;break-before:page}.bin-prof{font-size:10.5pt}}
+.falhas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px;padding:12px 14px;border:1px solid var(--linha);border-radius:12px}
+.esp-op{display:grid;gap:4px;padding:0 0 14px}.esp-op label{display:flex;gap:10px;align-items:center;min-height:40px;padding:4px 8px;font-weight:600;line-height:1.3}.esp-op input{width:20px;height:20px;flex:none}.esp-op .btn{justify-self:start}
+.esp-barra{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--bg);border-top:1px solid var(--linha);padding:12px 0;margin-top:18px}.esp-barra span{margin-right:auto;font-weight:600}
+.folha+.esp-folha{margin-top:22px}.esp-folha{container-type:inline-size}.esp-m{flex:1;min-height:0;overflow:hidden}body:has(.esp-barra) #cadVoltar{bottom:84px}.esp-p{margin:0 0 3cqw}.esp-t{font:700 2.5cqw Arial,Helvetica,sans-serif;margin:1.4cqw 0 .8cqw;color:#000}
+.esp-cx{display:flex;flex-wrap:wrap;gap:.6cqw 2.2cqw;justify-content:center;border:1.5px solid #000;border-radius:1cqw;padding:.9cqw 1.4cqw;margin:0 0 1.4cqw;font-size:2.05cqw;font-weight:700}
+.esp-folha .cad-folha{font-size:2.05cqw;line-height:1.75}.esp-folha .cad-folha>*{margin:0 0 .5em}.esp-folha .cad-folha dfn{color:#000}.esp-folha .cad-folha h3{font:700 1em Arial,Helvetica,sans-serif;line-height:1.6;color:#000}.esp-folha .cad-folha table{width:100%;font-size:1em}.esp-folha .cad-folha th,.esp-folha .cad-folha td{border:1px solid #555;padding:.25em .5em;line-height:1.55;hyphens:none}.esp-folha .cad-folha th{background:#eee}.esp-folha .cad-ex{color:#000}.esp-folha .cad-fig svg{width:24em}
+.esp-folha .cad-fig circle[style]{fill:#fff!important}
+.esp-l{display:inline-block;border-bottom:1.2px solid #000;height:1.1em;vertical-align:baseline;max-width:100%}.esp-r{text-decoration:underline;text-underline-offset:.2em}
+@media print{.folha+.esp-folha{margin-top:0;break-before:page}}
 /* Murdoku */
 .fic-temas{display:flex;flex-wrap:wrap;gap:4px 28px}.fic-cartoes{display:flex;flex-wrap:wrap;gap:14px}.fic-cartoes .imp-cartao{width:250px}@media(max-width:600px){.fic-temas section,.fic-cartoes .imp-cartao{width:100%}}
 .fic-mini{padding:6px;height:190px}.fic-d{margin:0;font-size:14px;color:var(--ink2)}.fic-ano{margin-top:28px;font-size:26px}.fic-tema{font-size:17px;margin:16px 0 8px;color:var(--ink2)}.imp-cartao .acoes{flex-wrap:wrap;align-items:center}.fic-word{font-size:14px;font-weight:600;color:var(--ink2);padding:8px 4px}
@@ -495,13 +504,16 @@ details.mais[open] summary{margin-bottom:8px}
 <script src="js/caderno.js"></script>
 <script src="js/caderno-ligacoes.js"></script>
 <script src="js/bingo.js"></script>
+<script src="js/arrastar-motor.js"></script>
 <script src="js/arrastar-figuras.js"></script>
 <script src="js/arrastar-dados.js"></script>
 <script src="js/arrastar.js"></script>
+<script src="js/caderno-espacos.js"></script>
 <script src="js/lugares-dados.js"></script>
 <script src="js/lugares.js"></script>
 <script src="js/banco-mais.js"></script>
 <script src="js/banco-eco.js"></script>
+<script src="js/banco-intruso.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
