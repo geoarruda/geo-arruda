@@ -27,6 +27,7 @@ Prioridade pensada para turmas com muitas dificuldades, com aula projetada e equ
 - [x] O site pede ao Google para não aparecer nas pesquisas (noindex).
 - [x] Mais variedade para o 2.º período: 106 perguntas novas (39 do 8.º e 67 do 7.º), 15 desenhos novos, 9 perguntas com fotografias dos Lugares e 3 quizzes novos. As perguntas entram nos quizzes que já existem.
 - [x] Verdadeiro/falso e resposta rápida com imagem: a imagem fica ao lado das respostas, para caber no projetor.
+- [x] Área do professor → Avaliação: 17 questões-aula e 6 fichas de avaliação do 8.º ano, por conteúdo, em PDF e Word, com versão adaptada e correção. Só abrem com a chave do professor.
 
 ## A seguir (por ordem)
 1. [ ] Mais Lugares: Eixample (Barcelona) com foto nítida, bairro residencial, universidade, rural/urbano, relevo.

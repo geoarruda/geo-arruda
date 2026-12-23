@@ -41,4 +41,5 @@ O site é publicado pelo GitHub Pages a partir do ramo `main` deste repositório
 - `js/questoes.js`: desenho dos 6 tipos de pergunta, gráficos e mapa.
 - `js/sessao.js`: projeção na aula (turma ou equipas) e treino individual.
 - `js/professor.js`: área do professor.
+- `js/avaliacao.js` e `avaliacao/*.bin`: separador «Avaliação» da Área do professor (QA e fichas de avaliação do 8.º ano, por conteúdo, com versão adaptada e correção). Os ficheiros estão cifrados porque o repositório é público: **nunca pôr aqui provas ou correções abertas, nem a chave**. A chave fica em `config/privado` (campo `chaveAvaliacao`). Para mudar ou acrescentar: `Avaliação/LEIA-ME.md`, na pasta do projeto (`gerador/publicar_no_site.py` cifra e escreve a lista).
 - `js/app.js`: navegação e páginas públicas.
