@@ -4,17 +4,31 @@
 var PROF = { ok: false, tab: 'perguntas', f: { u: '', c: '', t: '', d: '', x: '' }, edit: null, quiz: null, rf: '', anosAbertos: {} };
 
 function modoContas() { return Dados.modo === 'firebase' || Dados.modo === 'cache'; }
+/* Cabeçalho e separadores, iguais em toda a área. Também servem a página «Aulas preparadas» (#aulas),
+   que se abre sem conta: aí os outros separadores levam ao ecrã de entrada. */
+var PROF_TABS = [['aulas', 'Aulas preparadas'], ['perguntas', 'Perguntas'], ['quizzes', 'Quizzes'], ['resultados', 'Resultados'], ['avaliacao', 'Avaliação'], ['docs', 'Documentos'], ['escola', 'Escola'], ['definicoes', 'Definições']];
+function profDentro() { return modoContas() ? !!Dados.prof : !!PROF.ok; }
+function profMoldura(app, aberto) {
+  var dentro = profDentro();
+  app.innerHTML = '<div class="wrap sec"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px;margin:0;margin-right:auto">Área do professor</h1>' + (!dentro ? '' : modoContas() ? '<span style="color:var(--ink2);font-size:14px">' + esc(Dados.user && Dados.user.email || '') + '</span><button class="btn o s" id="bLock">Terminar sessão</button>' : '<button class="btn o s" id="bLock">Bloquear</button>') + '</div>' +
+    '<div class="tabs" role="tablist">' + PROF_TABS.map(function (t) { return '<button role="tab" data-t="' + t[0] + '" class="' + (aberto === t[0] ? 'on' : '') + '" aria-selected="' + (aberto === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="pc"></div></div>';
+  $$('.tabs button', app).forEach(function (b) {
+    b.onclick = function () {
+      var t = b.dataset.t, para = t === 'aulas' ? '#aulas' : '#professor';
+      if (t !== 'aulas') { PROF.tab = t; PROF.edit = null; PROF.quiz = null; }
+      if (location.hash === para) render(); else location.hash = para;
+    };
+  });
+  if (dentro) {
+    $('#bLock').onclick = async function () { if (modoContas()) { await sairConta(); toast('Sessão terminada.'); } PROF.ok = false; render(); };
+    var lembrar = ultimaCopiaHa();
+    if (lembrar !== null && lembrar > 30) { var av = document.createElement('div'); av.className = 'aviso'; av.innerHTML = '<b>Cópia de segurança:</b> ' + (lembrar === Infinity ? 'ainda não fizeste nenhuma.' : 'a última foi há ' + lembrar + ' dias.') + ' Vai a <b>Definições → Cópias de segurança → Exportar tudo</b> e guarda o ficheiro no teu OneDrive.'; $('.tabs', app).before(av); }
+  }
+  return $('#pc');
+}
 function renderProfessor(app) {
-  if (modoContas()) { if (!Dados.prof) return ecraLogin(app); }
-  else if (!PROF.ok) return ecraPin(app);
-  var tabs = [['aulas', 'Aulas preparadas'], ['perguntas', 'Perguntas'], ['quizzes', 'Quizzes'], ['resultados', 'Resultados'], ['avaliacao', 'Avaliação'], ['docs', 'Documentos'], ['escola', 'Escola'], ['definicoes', 'Definições']];
-  app.innerHTML = '<div class="wrap sec"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px;margin:0;margin-right:auto">Área do professor</h1>' + (modoContas() ? '<span style="color:var(--ink2);font-size:14px">' + esc(Dados.user && Dados.user.email || '') + '</span><button class="btn o s" id="bLock">Terminar sessão</button>' : '<button class="btn o s" id="bLock">Bloquear</button>') + '</div>' +
-    '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" data-t="' + t[0] + '" class="' + (PROF.tab === t[0] ? 'on' : '') + '" aria-selected="' + (PROF.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="pc"></div></div>';
-  $$('.tabs button', app).forEach(function (b) { b.onclick = function () { if (b.dataset.t === 'aulas') { location.hash = '#aulas'; return; } PROF.tab = b.dataset.t; PROF.edit = null; PROF.quiz = null; render(); }; });
-  $('#bLock').onclick = async function () { if (modoContas()) { await sairConta(); toast('Sessão terminada.'); } PROF.ok = false; render(); };
-  var lembrar = ultimaCopiaHa();
-  if (lembrar !== null && lembrar > 30) { var av = document.createElement('div'); av.className = 'aviso'; av.innerHTML = '<b>Cópia de segurança:</b> ' + (lembrar === Infinity ? 'ainda não fizeste nenhuma.' : 'a última foi há ' + lembrar + ' dias.') + ' Vai a <b>Definições → Cópias de segurança → Exportar tudo</b> e guarda o ficheiro no teu OneDrive.'; $('.tabs', app).before(av); }
-  var pc = $('#pc');
+  if (!profDentro()) return modoContas() ? ecraLogin(app) : ecraPin(app);
+  var pc = profMoldura(app, PROF.tab);
   if (PROF.tab === 'perguntas') PROF.edit ? editorPergunta(pc) : listaPerguntas(pc);
   else if (PROF.tab === 'quizzes') PROF.quiz ? editorQuiz(pc) : listaQuizzes(pc);
   else if (PROF.tab === 'resultados') vistaResultados(pc);

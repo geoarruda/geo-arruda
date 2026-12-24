@@ -61,7 +61,7 @@ function guardarAula(a) {
 function renderAulas(app) {
   if (AULED.aula) { if (podeEscrever()) return renderAulaEditor(app); }
   var l = todasAulas(), pode = podeEscrever();
-  app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Aulas preparadas</h1>' + (pode ? '<button class="btn p" id="auNova">+ Preparar aula</button>' : '') + '</div>' +
+  profMoldura(app, 'aulas').innerHTML = '<div class="mapas-topo"><h2>Aulas preparadas</h2>' + (pode ? '<button class="btn p" id="auNova">+ Preparar aula</button>' : '') + '</div>' +
     '<p class="imp-intro">Escolhe antes os apontamentos, os quizzes, os jogos e os desafios em grupo, e põe-nos por ordem. Na sala, abre a aula e carrega em <b>Passo seguinte</b>.</p>' +
     (pode ? '' : Dados.modo === 'cache' ? '<p class="aviso">Sem ligação, podes abrir as aulas deste computador, mas não podes alterá-las.</p>' :
       '<div class="aula-entrar"><p>Para abrir uma aula não é preciso conta. Para preparar ou alterar, entra com a tua conta Google.</p>' + (Dados.user ? '<a class="btn o" href="#professor">Área do professor</a>' : '<button class="btn t" id="auEntrar">Entrar com Google</button>') + '</div>') +
@@ -69,7 +69,7 @@ function renderAulas(app) {
       var ps = aulaPassos(a);
       return '<article class="cartao">' + (a.turma ? '<span class="unid">' + esc(a.turma) + '</span>' : '') + '<h3>' + esc(a.titulo) + '</h3><ol class="aula-mini">' + ps.map(function (p) { return '<li><b>' + AULA_TIPOS[p.t].um + ':</b> ' + esc(aulaVer(p).t) + '</li>'; }).join('') + '</ol>' +
         '<div class="acoes">' + (ps.length ? '<a class="btn p s" href="#aula/' + a.id + '/1">Abrir</a>' : '') + (pode ? '<button class="btn o s" data-aued="' + a.id + '">Editar</button><button class="btn o s" data-audup="' + a.id + '">Duplicar</button><button class="btn d s" data-audel="' + a.id + '">Apagar</button>' : '') + '</div></article>';
-    }).join('') + '</div>' : '<div class="vazio">Ainda não há aulas preparadas.</div>') + '</div>';
+    }).join('') + '</div>' : '<div class="vazio">Ainda não há aulas preparadas.</div>');
   var editar = function (a) { AULED.aula = a; AULED.antes = JSON.stringify(a); renderAulas(app); window.scrollTo(0, 0); };
   if ($('#auNova')) $('#auNova').onclick = function () { editar({ id: uid('a'), titulo: '', turma: '', passos: [] }); };
   if ($('#auEntrar')) $('#auEntrar').onclick = async function () { await entrarGoogle(); render(); };
@@ -87,11 +87,11 @@ function renderAulas(app) {
 function aulaMudou() { return !!AULED.aula && JSON.stringify(AULED.aula) !== AULED.antes; }
 function renderAulaEditor(app) {
   var a = AULED.aula;
-  app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>' + (getAula(a.id) ? 'Editar aula' : 'Preparar aula') + '</h1></div><div class="aula-ed">' +
+  profMoldura(app, 'aulas').innerHTML = '<div class="mapas-topo"><h2>' + (getAula(a.id) ? 'Editar aula' : 'Preparar aula') + '</h2></div><div class="aula-ed">' +
     '<section class="aula-esq"><label class="campo"><span>Nome da aula</span><input type="text" id="auT" maxlength="80" placeholder="Ex.: Funções da cidade" value="' + esc(a.titulo) + '"><small>Fica à vista no site: não escrevas nomes de alunos.</small></label>' +
     '<label class="campo"><span>Turma</span><select id="auTu"><option value="">Qualquer turma</option>' + cfg().turmas.concat(a.turma && cfg().turmas.indexOf(a.turma) < 0 ? [a.turma] : []).map(function (t) { return '<option' + (t === a.turma ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label>' +
     '<h2>Passos da aula</h2><div id="auPassos"></div><div class="barra-acoes"><button class="btn p" id="auG">Guardar aula</button><button class="btn o" id="auC">Cancelar</button></div></section>' +
-    '<section class="aula-dir"><h2>Acrescentar passos</h2><div class="filtros">' + Object.keys(AULA_TIPOS).map(function (k) { return '<button class="chip" data-aut="' + k + '">' + AULA_TIPOS[k].n + '</button>'; }).join('') + '</div><div id="auOferta"></div></section></div></div>';
+    '<section class="aula-dir"><h2>Acrescentar passos</h2><div class="filtros">' + Object.keys(AULA_TIPOS).map(function (k) { return '<button class="chip" data-aut="' + k + '">' + AULA_TIPOS[k].n + '</button>'; }).join('') + '</div><div id="auOferta"></div></section></div>';
   $('#auT').oninput = function () { a.titulo = this.value; };
   $('#auTu').onchange = function () { a.turma = this.value; };
   $$('[data-aut]', app).forEach(function (b) { b.onclick = function () { AULED.tipo = b.dataset.aut; aulaOferta(); }; });

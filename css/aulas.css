@@ -1,4 +1,5 @@
 /* Aulas preparadas (js/aulas.js) */
+#pc .mapas-topo h2{font-size:26px;margin:0 auto 0 0}
 .aula-entrar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:0 0 18px}.aula-entrar p{margin:0;flex:1 1 300px}
 .aula-mini{margin:0;padding-left:22px;font-size:15px;line-height:1.4}.aula-mini li{margin:0 0 3px}
 .aula-ed{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}
