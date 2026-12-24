@@ -18,10 +18,10 @@ function renderArrastar(app, parte) {
   var p = (parte || '').split('/'), j = arrJogo(p[0]);
   if (p[0] === 'apontamento') return renderApontamento(app, p.slice(1));
   if (j) return arrAbrir(app, j, Math.min(j.niveis.length, Math.max(1, +p[1] || 1)) - 1);
-  var itens = ARRASTAR.map(function (x) { return { j: x, anos: [x.ano], temas: temasLigados('jogo', x.id) }; }), partes = apoItens(), passa = function (x) { return filtroPassa(x.anos, x.temas); };
+  var itens = ARRASTAR.map(function (x) { return { j: x, anos: [x.ano], temas: temasLigados('jogo', x.id) }; }), partes = apoItens(), des = desItens(), tudo = itens.concat(partes, des), passa = function (x) { return filtroPassa(x.anos, x.temas); };
   app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Jogos</h1></div>' +
-    '<p class="imp-intro">Projeta o jogo e chama um aluno de cada vez. Ele arrasta uma peça com o rato ou, no jogo das coordenadas, clica no mapa. Se errar, aparece uma pista e tenta outra vez.</p>' +
-    filtroHtml(itens.concat(partes)) + (itens.concat(partes).some(passa) ? '' : filtroVazio('jogos')) +
+    '<p class="imp-intro">Projeta o jogo e chama um aluno de cada vez. Ele arrasta uma peça com o rato ou, no jogo das coordenadas, clica no mapa. Se errar, aparece uma pista e tenta outra vez. No fim da página estão os desafios, para fazer em grupo.</p>' +
+    filtroHtml(tudo) + (tudo.some(passa) ? '' : filtroVazio('jogos')) +
     (partes.some(passa) ? '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">📝</span> Completa o apontamento</h3><p>O apontamento do Caderno com espaços. Os alunos arrastam as palavras para o sítio certo e no fim passam o texto completo.</p></div><div class="acoes"><a class="btn p s" href="#arrastar/apontamento">Escolher a parte da matéria</a></div></article>' : '') +
     [7, 8].map(function (a) {
       var l = itens.filter(function (x) { return x.j.ano === a && passa(x); }); if (!l.length) return '';
@@ -31,7 +31,7 @@ function renderArrastar(app, parte) {
           return '<a class="btn ' + (i ? 'o' : 'p') + ' s" href="#arrastar/' + x.id + '/' + (i + 1) + '">' + esc(n.n) + '</a>';
         }).join('') + '</div></article>';
       }).join('') + '</div>';
-    }).join('') + '</div>';
+    }).join('') + (des.some(passa) ? desCartoes(des.filter(passa)) : '') + '</div>';
   filtroLigar(app, function () { renderArrastar(app, ''); });
 }
 

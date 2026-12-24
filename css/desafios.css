@@ -47,6 +47,9 @@
 .des-op .ic{font-size:1.5em}.des-op .tx{flex:1}.des-op small{display:block;font-size:.78em;color:var(--ink2);margin-top:3px}.des-op strong{white-space:nowrap;text-align:right}
 button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo);background:color-mix(in srgb,var(--certo) 14%,var(--bg))}
 .curtas .des-op{justify-content:center;text-align:center;padding:9px 4px}
+.des .df-lx{max-height:calc(100vh - 235px)}
+.df-lx text{font-size:30px;font-weight:700;fill:#0B2C40;stroke:#fff;stroke-width:6;stroke-linejoin:round;paint-order:stroke}.df-lx .g{font-size:42px;font-weight:800}
+.df-lx .df-cid{font-size:44px;letter-spacing:14px;fill:#8a8468;stroke:none}.df-lx .df-tejo{font-size:36px;font-style:italic;fill:#1d5f8a;stroke:none}
 /* 3. Decisões */
 .des-gs{display:flex;flex-wrap:wrap;gap:8px}.des-gs .chip{font-size:clamp(15px,1.35vw,20px)}
 .des-per{flex:1;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,4fr);gap:18px;align-items:start}
@@ -55,6 +58,20 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .des-iti{background:var(--sup);border-radius:14px;padding:12px 16px}.des-iti ol{list-style:none;margin:0 0 10px;padding:0}.des-iti li{display:flex;gap:9px;line-height:1.2}.des-iti li small{display:block;color:var(--ink2);font-size:.8em}.des-iti .esp{color:var(--ink2);font-size:.8em;padding-left:2.1em}.des-iti .esp:only-child{padding:0}
 .des-esc{flex:1}.des-esc.com-fig{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
 .des-reg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding-bottom:40px}.des-reg .gr{font-size:76px;line-height:1;color:var(--certo);font-weight:800}.des-reg h2{font-size:clamp(26px,3.2vw,46px)}.des-reg .acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+/* Orientação: o mapa com graus e a rosa dos ventos */
+.des-ori{flex:1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:18px;align-items:start}
+.do{font-family:inherit}.des-dados .do,.des-ori .do{max-height:calc(100vh - 250px)}
+.do .f{fill:#FBF3DF}.do .a{fill:#F3DFAE}.do .g{stroke:#a07c3c;stroke-width:2;fill:none}
+.do text{font-size:26px;font-weight:700;fill:#0B2C40;text-anchor:middle}.do .n{stroke:#fff;stroke-width:6;stroke-linejoin:round;paint-order:stroke}.do .i{font-size:28px;fill:#fff}
+.do .h{fill:#F3DFAE}.do .d,.do-l .d{fill:none;stroke:#b5701c;stroke-width:6;stroke-linecap:round}.do .m,.do-l .m{fill:#7a5a3c}.do .v{fill:#fff}
+.do .p{fill:none;stroke:#D8432A;stroke-width:11;stroke-linejoin:round;stroke-linecap:round}.do .r path{fill:#fff;stroke:#0B2C40;stroke-width:3}.do .r .rn{fill:#0B2C40}
+.des-fig .do-l{width:28px;height:20px;border-radius:0}.do-l{width:28px;height:20px}
+.do-rosa{display:grid;grid-template:repeat(3,auto)/repeat(3,1fr);gap:8px;align-items:center;justify-items:stretch;margin:0 0 14px}.do-rosa .btn{padding:12px 4px;justify-content:center}
+.do-N{grid-area:1/2}.do-O{grid-area:2/1}.do-E{grid-area:2/3}.do-S{grid-area:3/2}.do-rosa span{grid-area:2/2;text-align:center;font-size:2em;line-height:1}
+.des-iti p{margin:0 0 8px}.do-gar{display:flex;align-items:center;gap:12px}.do-gar span{display:flex;gap:6px}.do-gar i{width:18px;height:32px;border:3px solid var(--rio);border-radius:7px 7px 4px 4px}.do-gar i.cheia{background:var(--rio)}
+.do-fim .des-fig{max-width:860px;margin:0 auto}.do-t{max-width:520px}
+/* A lista, no fim da página Jogos */
+.des-lista{margin-top:44px}.des-lista>p{max-width:70ch;margin:0 0 14px}.des-ac{display:flex;align-items:center;gap:8px;margin-top:8px}.des-ac span{min-width:4.6em;font-weight:600;font-size:.9em}
 /* 4. Resultados */
 .des-venc{font-size:clamp(28px,3.6vw,54px);font-weight:800;line-height:1.1;text-align:center;background:#FFE39A;color:#0B2C40;border-radius:14px;padding:12px 16px}
 .des-ano{display:flex;align-items:center;gap:18px;background:var(--sup);border-radius:14px;padding:12px 18px}.des-ano>span{font-size:2.6em;line-height:1}.des-ano h2{font-size:clamp(24px,2.7vw,40px);margin:0 0 2px}
@@ -68,7 +85,7 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 @media(min-width:801px) and (max-width:1120px){.des .pb{gap:6px}.des .pb .btn{padding:6px 9px}}
 @media(max-width:800px){
  .des{overflow:hidden}.des-corpo{padding:10px 12px 0;font-size:17px}.des-pe{margin:auto -12px 0;padding:8px 12px}
- .des-duas,.des-dados.com-fig,.des-dados:has(.dm),.des-per,.des-esc.com-fig{display:flex;flex-direction:column;align-items:stretch}
+ .des-duas,.des-dados.com-fig,.des-dados:has(.dm),.des-per,.des-ori,.des-esc.com-fig{display:flex;flex-direction:column;align-items:stretch}
  .des-hor{columns:1}.dm,.des-per .dm{max-height:46vh}.des-per .des-iti{order:-1}.des-per .des-mapa{order:3}
  .com-fig .des-ops{grid-template-columns:minmax(0,1fr)}.des-hist{gap:12px}.des-prob{justify-content:flex-start}
  .des-dados .des-t,.des-res{font-size:15px}.des-t th,.des-t td{padding:6px 4px}.des-res .dec{min-width:150px}.des-fam{display:none}
@@ -76,7 +93,7 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 }
 /* A folha do grupo */
 .df{font-size:13.5px;line-height:1.35;gap:7px;container-type:inline-size}
-.df p{margin:0}.df ul{margin:0;padding-left:18px}.df h2{margin:0}.df>h2{font:700 1.1em Arial,Helvetica,sans-serif}
+.df p{margin:0}.df ul{margin:0;padding-left:18px}.df h2{margin:0}.df>h2,.do-duas h2{font:700 1.1em Arial,Helvetica,sans-serif}
 .df .df-n1{width:21em}.df .des-fonte{display:none}
 .df-duas{display:grid;grid-template-columns:minmax(0,68fr) minmax(0,32fr);gap:14px;align-items:start}
 .df .des-hor{columns:1}.df .des-hor table{font-size:1em;margin-bottom:5px}.df .des-hor td{padding:1.5px 4px;border-color:#999}.df .des-hor caption{padding:0}.df .des-hor td:first-child{width:27%}.df .des-hor td:nth-child(2){width:41%}
@@ -86,5 +103,7 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .df-fig{width:63%;margin:0 auto}.df-fig .df-leg{font-size:12px}
 .df .des-t{margin:0}.df .des-t th,.df .des-t td{padding:3px 6px;border-color:#999;color:#000}
 .df .des-ops{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}.df .des-op{border:1px solid #777;border-radius:6px;background:#fff;padding:4px 9px;min-height:0}.df .des-op small{color:#222}
+.df-fig:has(.df-lx){width:56%}.df-ori{width:88%;margin:0 auto}.df .do{display:block;width:100%;height:auto}.df .do .f,.df .do .a,.df .do .h{fill:#fff}.df .do .g{stroke:#777}.df .do .d,.df .do-l .d{stroke:#333}.df .do .m,.df .do-l .m{fill:#666}
+.df .do-duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.df-ori .df-leg{font-size:12px}
 .df .folha-rodape{margin-top:auto}
 @media print{.df{font-size:10pt}.df .folha-topo h2{font-size:14pt}.df svg,.df-leg i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.df{gap:1.2mm}.df-linha{height:6.8mm}.df-plano td{height:6mm}}

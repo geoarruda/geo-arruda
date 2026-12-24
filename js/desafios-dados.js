@@ -1,6 +1,6 @@
 /* =====================================================================
    DESAFIOS EM GRUPO: os conteúdos. O molde está em js/desafios.js.
-   Um desafio novo é uma entrada em DESAFIOS. Há dois tipos:
+   Um desafio novo é uma entrada em DESAFIOS. Há três tipos:
 
    tipo 'percurso': os grupos ligam lugares, uma ligação de cada vez.
      de, para      ids de SITIOS; max: dinheiro; meios: quantos meios de transporte diferentes, no mínimo
@@ -10,17 +10,96 @@
    tipo 'escolha': os grupos escolhem opções (um sítio, uma obra, vários projetos).
      partes        [{ id, n: pergunta, min, max: quantas se podem escolher, colunas, ops }]
      ops           { id, n, ic, d: descrição, v: [valores das colunas], c: custo, ef: efeitos }
+     ops com t     minutos que demora: a tabela final mostra o tempo e o dinheiro
      max, un       dinheiro que há para gastar (só se as opções tiverem custo)
      O resultado fica escondido até se carregar em «E depois?»:
        anos        acontecimentos, um a um: { t, ic, d, perde: { opção: n }, protege: { opção: n } }, a partir de inicio
        indicadores [id, nome, valor no início], de 0 a 10, mudados pelo ef de cada opção
 
+   tipo 'orientacao': os grupos andam num mapa com latitudes e longitudes, um passo de cada vez (js/desafios-orientacao.js).
+     lon, lat      [menor, maior], em graus; partida, chegada: [longitude, latitude]
+     garrafas      quantas leva; cada passo gasta 1, uma duna gasta 2, num poço enche tudo
+     pocos         { letra: [longitude, latitude] }: não se veem no mapa, os alunos procuram-nos pelas coordenadas
+     montanhas, dunas  listas de [longitude, latitude]
+
+   nivel: 'Fácil' ou 'Difícil'. par: o id da versão difícil; as duas aparecem no mesmo cartão dos Jogos (nome em grupo).
+   folha: [pergunta, linhas] do espaço para responder na folha, se não servirem as do costume.
    criterios: quem ganha. O primeiro é o que vem escolhido. A turma pode sempre votar ('voto').
    cad: partes do Caderno ligadas (dão o tema e o botão "Recursos").
    Nos textos, {max} é o dinheiro e {total} é o dinheiro mais o que já foi gasto (gasto).
    ===================================================================== */
 var DESAFIOS = [
-  { id: 'viagem-da-maria', ano: 8, ic: '🧳', t: 'A viagem da Maria', d: 'De Braga a Armação de Pêra, sem avião e com pouco dinheiro. Que percurso escolhem?',
+  { id: 'maria-em-lisboa', ano: 8, nivel: 'Fácil', par: 'viagem-da-maria', grupo: 'As viagens da Maria', ic: '🚇', t: 'A Maria em Lisboa', d: 'De Alcântara ao Oceanário: metro, autocarro, Uber ou trotinete? No nível difícil, a Maria vai de Braga ao Algarve.',
+    cad: ['tra-escolha', 'tra-modos', 'tra-redes'], tipo: 'escolha',
+    historia: ['A Maria tem **19 anos**. Está em **Alcântara** e quer ir ao **Oceanário**.', 'Tem **{max} €** para a viagem e para o almoço.'],
+    pede: 'Como é que a Maria deve ir?',
+    regras: ['Escolham **um transporte**.', 'Olhem para o **tempo** e para o **preço**.', 'O porta-voz explica a escolha à turma.'],
+    max: 20, passo: 5, un: '€', fig: 'lisboa', figAlt: 'Mapa simplificado de Lisboa, com o caminho do comboio, do autocarro e do metro entre Alcântara e o Oceanário',
+    partes: [{ id: 'como', n: 'Os transportes', min: 1, max: 1, ops: [
+      { id: 'comboio', ic: '🚆', n: 'Comboio', d: 'Direto, mas só há um por hora.', t: 55, c: 2 },
+      { id: 'autocarro', ic: '🚌', n: 'Autocarro 728', d: 'Direto. Pode apanhar trânsito.', t: 60, c: 2 },
+      { id: 'metro', ic: '🚇', n: 'Elétrico e metro', d: 'Tem de mudar duas vezes.', t: 50, c: 2 },
+      { id: 'uber', ic: '🚗', n: 'Uber', d: 'Vem buscá-la e leva-a à porta.', t: 25, c: 14 },
+      { id: 'trotinete', ic: '🛴', n: 'Trotinete Lime', d: 'Só para maiores de 18 anos.', t: 50, c: 8 },
+      { id: 'pe', ic: '🚶', n: 'A pé', d: 'São 13 km, sempre junto ao rio.', t: 160, c: 0 } ] }],
+    criterios: ['voto', 'rapido', 'barato'],
+    folha: [['Escolhemos', 1], ['Porquê?', 3], ['Que transporte nunca escolhiam? Porquê?', 2]],
+    debate: ['E se estivesse a chover?', 'E se a Maria tivesse 13 anos?', 'E se fossem quatro amigos?', 'Qual polui mais? E menos?', 'Em 2026, Lisboa discutiu se devia acabar com as trotinetes partilhadas. O que acham?'],
+    fonte: 'Tempos e preços aproximados, já com a espera, arredondados para o jogo. Comboio, autocarro, elétrico e metro: CP, Carris, Metropolitano de Lisboa e Rome2Rio (2026). Uber: estimativa a partir do preço dos táxis. Trotinete: estimativa a partir de preços antigos da Lime. A pé: cálculo próprio. Mapa simplificado, elaboração própria.' },
+
+  { id: 'perdido-no-deserto', ano: 7, nivel: 'Fácil', ic: '🧭', t: 'Perdido no deserto', d: 'Com um mapa, uma bússola e pouca água, os grupos procuram os poços pelas coordenadas até chegarem à aldeia.',
+    cad: ['loc-rosa', 'loc-relativa', 'loc-linhas', 'loc-latitude', 'loc-absoluta'], tipo: 'orientacao',
+    historia: ['O Tomás perdeu-se de jipe no **deserto do Sara**.', 'Tem um mapa, uma bússola e só **5 garrafas de água**.'],
+    pede: 'Que caminho o leva à aldeia?',
+    regras: ['Só pode andar para **norte, sul, este ou oeste**.', 'Cada passo gasta **1 garrafa**. Nas dunas gasta **2**.', 'Num poço, enche as **5 garrafas**.', 'Não pode atravessar as montanhas.'],
+    lon: [1, 9], lat: [20, 26], partida: [8, 21], chegada: [2, 25], garrafas: 5,
+    pocos: { A: [5, 21], B: [8, 24], C: [4, 24], D: [6, 25] },
+    montanhas: [[6, 22], [6, 23], [5, 23], [5, 22], [3, 22], [3, 23]], dunas: [[7, 21], [3, 25], [4, 23], [7, 24]],
+    pistas: ['A aldeia fica a **noroeste** do Tomás.', 'Nenhum poço está desenhado no mapa: procurem-nos pelas coordenadas.'],
+    criterios: ['agua', 'voto'],
+    debate: ['Para que lado foram primeiro? Porquê?', 'E se trocassem a latitude com a longitude?', 'Sem bússola, como é que o Tomás descobria o norte?', 'Em que país está o Tomás?'],
+    fonte: 'Mapa, poços e aldeia inventados, elaboração própria. As coordenadas ficam mesmo no deserto do Sara.' },
+
+  { id: 'aldeia-facil', ano: 7, nivel: 'Fácil', par: 'aldeia-nova', grupo: 'Onde construir a aldeia?', ic: '🏘️', t: 'Um sítio para a aldeia', d: 'Cinco sítios no mapa. Os grupos escolhem um e veem o que acontece às famílias. No nível difícil há também uma obra.',
+    cad: ['rel-formas', 'rel-representacao', 'rio-leitos', 'rio-acao', 'lit-gestao', 'lit-avanco'], tipo: 'escolha',
+    historia: ['**100 famílias** vão construir uma aldeia nova.', 'O mapa mostra cinco sítios: **A, B, C, D e E**.'],
+    pede: 'Qual é o melhor sítio?',
+    regras: ['Escolham **um sítio**.', 'Olhem para o rio, para o mar e para a serra.', 'Pensem no que pode correr mal.'],
+    fig: 'aldeia', figAlt: 'Mapa inventado com mar a oeste, um rio a norte, uma serra a este, estradas e cinco sítios, de A a E',
+    partes: [{ id: 'sitio', n: 'O sítio', min: 1, max: 1, colunas: ['Terreno', 'Água doce', 'Estrada'], ops: [
+      { id: 'a', n: 'Sítio A', v: ['Plano, junto ao rio', 'Muito perto', 'Longe'] },
+      { id: 'b', n: 'Sítio B', v: ['Quase plano', 'Perto', 'Perto'] },
+      { id: 'c', n: 'Sítio C', v: ['Encosta inclinada', 'Longe', 'Longe'] },
+      { id: 'd', n: 'Sítio D', v: ['Plano, junto ao mar', 'Longe', 'Perto'] },
+      { id: 'e', n: 'Sítio E', v: ['Plano', 'Muito longe', 'Perto'] } ] }],
+    inicio: 100, conta: 'famílias', anos: [
+      { ic: '🌧️', t: 'Chove durante semanas', d: 'O rio sobe e enche o leito de inundação.', perde: { a: 60 }, protege: {} },
+      { ic: '⛰️', t: 'As terras deslizam', d: 'Na encosta, a chuva arrasta terra e pedras.', perde: { c: 40 }, protege: {} },
+      { ic: '☀️', t: 'Um verão muito seco', d: 'Quem está longe do rio fica com pouca água.', perde: { b: 5, c: 20, d: 25, e: 35 }, protege: {} },
+      { ic: '🌊', t: 'Tempestade no mar', d: 'As ondas batem na arriba e a costa recua.', perde: { d: 50 }, protege: {} } ],
+    criterios: ['familias', 'voto'],
+    folha: [['Escolhemos o sítio', 1], ['Porquê?', 3], ['O que pode correr mal?', 3]],
+    debate: ['Que perigo é que o mapa já mostrava?', 'Porque é bom viver perto de um rio? E porque é perigoso?', 'Mudavam de sítio?'],
+    fonte: 'Mapa e valores inventados, elaboração própria.' },
+
+  { id: 'bairro-facil', ano: 8, nivel: 'Fácil', par: 'melhorar-o-bairro', grupo: 'Se mandasses no bairro', ic: '🏙️', t: 'Três ideias para o bairro', d: 'Há seis projetos e só se podem fazer três. A turma vota na melhor escolha. No nível difícil há preços e contas.',
+    cad: ['fix-problemas', 'fix-solucoes'], tipo: 'escolha',
+    historia: ['O bairro tem **casas caras**, **trânsito**, **poucos jardins** e **idosos sozinhos**.', 'A câmara só pode fazer **três projetos**.'],
+    pede: 'Que três projetos escolhem?',
+    regras: ['Escolham **três projetos**.', 'Pensem em quem ganha com cada um.', 'O porta-voz explica à turma **o que ficou de fora**.'],
+    partes: [{ id: 'proj', n: 'Os projetos', min: 3, max: 3, ops: [
+      { id: 'casas', ic: '🏠', n: 'Casas a preços baixos', d: 'Para 80 famílias.' },
+      { id: 'metro', ic: '🚇', n: 'Estação de metro', d: 'Menos carros na rua.' },
+      { id: 'jardim', ic: '🌳', n: 'Jardim', d: 'Com parque infantil.' },
+      { id: 'centro', ic: '👵', n: 'Centro de dia', d: 'Companhia para os idosos.' },
+      { id: 'campo', ic: '⚽', n: 'Campo de jogos', d: 'Aberto a todos, até à noite.' },
+      { id: 'lixo', ic: '♻️', n: 'Mais ecopontos', d: 'Ruas mais limpas.' } ] }],
+    criterios: ['voto'],
+    folha: [['Os nossos três projetos', 3], ['Porquê?', 5], ['O que ficou de fora? Porquê?', 4]],
+    debate: ['Quem ganha com a vossa escolha? Quem fica de fora?', 'Que projeto apareceu mais vezes?', 'O que faziam primeiro no bairro onde vivem?'],
+    fonte: 'Bairro e projetos inventados, elaboração própria.' },
+
+  { id: 'viagem-da-maria', ano: 8, nivel: 'Difícil', ic: '🧳', t: 'A viagem da Maria', d: 'De Braga a Armação de Pêra, sem avião e com pouco dinheiro. Que percurso escolhem?',
     cad: ['tra-escolha', 'tra-modos', 'tra-redes'], tipo: 'percurso',
     historia: ['A Maria vive em **Braga** e vai de férias para **Armação de Pêra**, no Algarve.', 'Tem **{total} €**. A pousada já custa **140 €**. Sobram **{max} €** para a viagem.'],
     pede: 'Qual é o melhor percurso para a Maria?',
@@ -50,7 +129,7 @@ var DESAFIOS = [
     debate: ['O percurso mais rápido foi o mais barato?', 'E se a Maria tivesse muita pressa? O vencedor mudava?', 'E se levasse duas malas e um irmão pequeno?', 'Que percurso polui menos?'],
     fonte: 'Preços e tempos aproximados, arredondados para o jogo. Comboios: CP (preços de 2026, horário de dezembro de 2026) e Omio. Autocarros: Omio e Busbud (dezembro de 2026). Táxi: cálculo com a tarifa de 2027 (AMT). Esperas inventadas.' },
 
-  { id: 'aldeia-nova', ano: 7, ic: '🏘️', t: 'Onde construir a aldeia?', d: 'Cem famílias procuram um sítio para viver. Leem o mapa, escolhem e veem o que acontece em 10 anos.',
+  { id: 'aldeia-nova', ano: 7, nivel: 'Difícil', ic: '🏘️', t: 'Onde construir a aldeia?', d: 'Cem famílias procuram um sítio para viver. Leem o mapa, escolhem e veem o que acontece em 10 anos.',
     cad: ['rel-formas', 'rel-representacao', 'rio-leitos', 'rio-acao', 'lit-gestao', 'lit-avanco'], tipo: 'escolha',
     historia: ['**100 famílias** vão construir uma aldeia nova.', 'O mapa mostra cinco sítios: **A, B, C, D e E**. Há dinheiro para **uma só obra**.'],
     pede: 'Onde constroem a aldeia? E que obra fazem?',
@@ -78,7 +157,7 @@ var DESAFIOS = [
     debate: ['Que perigo é que o mapa já mostrava?', 'Porque é que há tantas terras antigas perto dos rios, mas não dentro do leito de inundação?', 'Uma obra resolve sempre um mau sítio?'],
     fonte: 'Mapa e valores inventados, elaboração própria.' },
 
-  { id: 'melhorar-o-bairro', ano: 8, ic: '🏙️', t: 'Se mandasses no bairro', d: 'O bairro tem problemas e 10 milhões de euros. Em que é que os grupos os gastam?',
+  { id: 'melhorar-o-bairro', ano: 8, nivel: 'Difícil', ic: '🏙️', t: 'Se mandasses no bairro', d: 'O bairro tem problemas e 10 milhões de euros. Em que é que os grupos os gastam?',
     cad: ['fix-problemas', 'fix-solucoes'], tipo: 'escolha',
     historia: ['O bairro tem **casas caras**, **trânsito**, **poucos jardins** e **idosos sozinhos**.', 'A câmara tem **{max} milhões de euros**. Não chega para tudo.'],
     pede: 'Em que gastam o dinheiro?',
@@ -106,15 +185,40 @@ var DES_CRIT = {
   equilibrio: { n: 'Tempo e dinheiro', f: 'Cada euro vale 1 ponto e cada hora vale 10 pontos. Ganha o grupo com **menos pontos**.' },
   rapido: { n: 'O mais rápido', f: 'Ganha o grupo que chega em **menos tempo**.' },
   barato: { n: 'O mais barato', f: 'Ganha o grupo que gasta **menos dinheiro**.' },
-  familias: { n: 'Mais famílias', f: 'Ganha a aldeia que tiver **mais famílias** ao fim de 10 anos.' },
+  familias: { n: 'Mais famílias', f: 'Ganha a aldeia que tiver **mais famílias** no fim.' },
+  agua: { n: 'Menos água', f: 'Ganha o grupo que chega à aldeia com **menos água gasta**.' },
   pontos: { n: 'Mais pontos', f: 'Ganha o bairro com **mais pontos** no total.' },
   iguais: { n: 'Nenhum problema esquecido', f: 'Olhamos para o **pior resultado** de cada bairro. Ganha quem o tiver mais alto.' },
   voto: { n: 'Votação da turma', f: 'No fim, cada grupo vota **noutro grupo**. Ganha quem tiver mais votos.' }
 };
 var DES_MEIOS = { comboio: { n: 'Comboio', ic: '🚆', cor: '#8b1e3f' }, autocarro: { n: 'Autocarro', ic: '🚌', cor: '#2D5DA8' }, taxi: { n: 'Táxi', ic: '🚕', cor: '#C98A10' } };
 
+/* Lisboa simplificada: margens desenhadas por pontos reais [longitude, latitude], com a mesma escala nos dois sentidos. */
+var DES_LISBOA = {
+  norte: [[-9.23, 38.6955], [-9.216, 38.6918], [-9.2057, 38.694], [-9.193, 38.6957], [-9.1757, 38.6992], [-9.16, 38.7028], [-9.1445, 38.7048], [-9.1363, 38.7066], [-9.1235, 38.7125], [-9.107, 38.724], [-9.0985, 38.733], [-9.0938, 38.752], [-9.092, 38.763], [-9.0905, 38.775], [-9.0915, 38.8]],
+  sul: [[-9.23, 38.677], [-9.207, 38.679], [-9.18, 38.683], [-9.16, 38.6865], [-9.1475, 38.688], [-9.1445, 38.683], [-9.15, 38.66]],
+  comboio: [[-9.1747, 38.7065], [-9.1700, 38.7180], [-9.1690, 38.7340], [-9.1660, 38.7405], [-9.1485, 38.7446], [-9.1360, 38.7458], [-9.1180, 38.7510], [-9.0990, 38.7680]],
+  autocarro: [[-9.1735, 38.7035], [-9.1600, 38.7058], [-9.1450, 38.7068], [-9.1363, 38.7085], [-9.1240, 38.7142], [-9.1090, 38.7252], [-9.1010, 38.7345], [-9.0965, 38.7520], [-9.0950, 38.7630]],
+  metro: [[-9.1450, 38.7061], [-9.1390, 38.7107], [-9.1385, 38.7139], [-9.1355, 38.7222], [-9.1340, 38.7371], [-9.1285, 38.7410], [-9.1150, 38.7480], [-9.1120, 38.7580], [-9.1040, 38.7610], [-9.0990, 38.7680]]
+};
 /* Mapa inventado da aldeia. 100 unidades = 1 km: as distâncias da tabela foram medidas aqui. */
 var DES_FIG = {
+  lisboa: (function () {
+    var K = 88, P = function (p) { return [Math.round((p[0] + 9.205) * 86.87 * K) , Math.round((38.782 - p[1]) * 111.2 * K)]; }, L = DES_LISBOA;
+    var lin = function (l) { return 'M' + l.map(P).join('L'); };
+    var linha = function (id, c) { return '<path d="' + lin(L[id]) + '" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/><path d="' + lin(L[id]) + '" fill="none" stroke="' + c + '" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"' + (id === 'autocarro' ? ' stroke-dasharray="20 13"' : '') + '/>'; };
+    var nome = function (p, t, dx, dy, a, c) { p = P(p); return '<text x="' + (p[0] + dx) + '" y="' + (p[1] + dy) + '" text-anchor="' + (a || 'start') + '"' + (c ? ' class="' + c + '"' : '') + '>' + t + '</text>'; };
+    var ponto = function (p, r, c) { p = P(p); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" fill="' + (c || '#fff') + '" stroke="#0B2C40" stroke-width="4"/>'; };
+    return '<svg viewBox="0 0 1120 930" class="df-lx"><rect width="1120" height="930" fill="#CFE6F3"/>' +
+      '<path d="' + lin(L.norte) + 'L-200,-200Z" fill="#EFEBDD"/><path d="' + lin(L.sul) + 'L-200,1100Z" fill="#EFEBDD"/>' +
+      linha('comboio', '#8b1e3f') + linha('autocarro', '#2D5DA8') + linha('metro', '#1f8a4c') +
+      ponto([-9.1450, 38.7061], 9) + ponto([-9.1340, 38.7371], 9) + ponto([-9.0990, 38.7680], 9) + ponto([-9.1740, 38.7052], 16, '#D8432A') + ponto([-9.0940, 38.7634], 16, '#D8432A') +
+      nome([-9.174, 38.7052], 'Alcântara', -14, -30, 'end', 'g') + nome([-9.094, 38.7634], 'Oceanário', 27, 14, 'start', 'g') + nome([-9.145, 38.7061], 'Cais do Sodré', 0, 52, 'middle') + nome([-9.134, 38.7371], 'Alameda', -18, 12, 'end') + nome([-9.099, 38.768], 'Oriente', -18, -16, 'end') +
+      '<text x="470" y="250" class="df-cid" text-anchor="middle">LISBOA</text><text x="730" y="800" class="df-tejo" text-anchor="middle">Rio Tejo</text>' +
+      '<g transform="translate(60 80)"><path d="M0,-44L13,0H-13Z" fill="#0B2C40"/><path d="M0,44L13,0H-13Z" fill="#fff" stroke="#0B2C40" stroke-width="2"/><text y="-50" text-anchor="middle">N</text></g>' +
+      '<g transform="translate(770 890)"><path d="M0,0V-10M0,0H176M176,0V-10" stroke="#0B2C40" stroke-width="5" fill="none"/><text x="88" y="-14" text-anchor="middle">2 km</text></g></svg>' +
+      '<p class="df-leg"><span><i class="ln" style="background:#8b1e3f"></i>Comboio</span><span><i class="ln" style="background:repeating-linear-gradient(90deg,#2D5DA8 0 6px,transparent 6px 9px)"></i>Autocarro e elétrico</span><span><i class="ln" style="background:#1f8a4c"></i>Metro</span></p>';
+  })(),
   aldeia: (function () {
     var rio = 'M900,268C860,200 790,190 720,215C650,240 600,235 540,212C480,190 430,190 360,205C290,220 220,190 130,185';
     var pino = function (l, x, y) { return '<g class="df-pino" transform="translate(' + x + ' ' + y + ')"><circle r="24"/><text y="11">' + l + '</text></g>'; };
