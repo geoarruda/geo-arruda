@@ -15,6 +15,7 @@ var ICONES = {
   mapas: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.6 4 5.6 4 9s-1 6.4-4 9c-3-2.6-4-5.6-4-9s1-6.4 4-9z"/>',
   portugal: '<path d="M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/>',
   lugares: '<path d="M4 7h4l1.5-2.5h5L16 7h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  videos: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
   fichas: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
   espacos: '<path d="M4 20h16M5 16l1-4L15.5 2.5l3 3L9 15z"/>',
   imprimir: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14"/>'
@@ -48,7 +49,7 @@ function render() {
   if (r.indexOf('aula/') === 0) { parte = r.slice(5); r = 'aula'; }
   if (r === 'praticar' || r === 'atividades') r = 'quizzes';
   if (r === 'murdoku') r = 'fichas';
-  if (['inicio', 'aulas', 'aula', 'quizzes', 'mapas', 'portugal', 'imprimir', 'caderno', 'fichas', 'bingo', 'espacos', 'arrastar', 'desafios', 'lugares', 'links', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
+  if (['inicio', 'aulas', 'aula', 'quizzes', 'mapas', 'portugal', 'imprimir', 'caderno', 'fichas', 'bingo', 'espacos', 'arrastar', 'desafios', 'lugares', 'videos', 'links', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
   menuMarcar(r === 'desafios' ? 'arrastar' : r);
   aulaBarra(r);
   var app = $('#app');
@@ -73,6 +74,7 @@ function render() {
   else if (r === 'desafios') renderDesafios(app, parte);
   else if (r === 'espacos') renderEspacos(app);
   else if (r === 'lugares') renderLugares(app);
+  else if (r === 'videos') renderVideos(app);
   else if (r === 'links') renderLinks(app);
   else if (r === 'professor') renderProfessor(app);
   else renderAjuda(app);
@@ -104,7 +106,8 @@ var ATALHOS = {
     ['#bingo', 'bingo', 'Bingo de conceitos', 'Definições no quadro, cartões na mesa.'],
     ['#mapas', 'mapas', 'Mapas', 'Continentes, natalidade, IDH e outros.'],
     ['#portugal', 'portugal', 'Mapa de Portugal', 'Liga camadas: comboios, rios, castelos.'],
-    ['#lugares', 'lugares', 'Lugares', 'Fotografias de sítios reais.']
+    ['#lugares', 'lugares', 'Lugares', 'Fotografias de sítios reais.'],
+    ['#videos', 'videos', 'Vídeos', 'Curtos, com uma pergunta para a turma.']
   ],
   imprimir: [
     ['#fichas', 'fichas', 'Fichas de aula', 'Com soluções. Inclui os Murdokus.'],
@@ -118,7 +121,7 @@ function inicioLinks() {
   return '<div class="ini-links"><h3>Links</h3><div>' + LINKS.slice(0, 2).map(function (l) { return '<a class="btn" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a>'; }).join('') + '<a class="btn o" href="#links">Ver todos os links</a></div></div>';
 }
 /* No Início só está o essencial; o resto abre-se pelos menus (pedido do Nuno, 24/12/2026). */
-var FORA_DO_INICIO = ['#caderno', '#espacos', '#bingo'];
+var FORA_DO_INICIO = ['#caderno', '#espacos', '#bingo', '#videos'];
 function renderInicio(app) {
   var grupo = function (l, fim) {
     return '<div class="atalhos' + (fim ? '' : ' dois') + '">' + l.filter(function (a) { return FORA_DO_INICIO.indexOf(a[0]) < 0; }).map(function (a) {
