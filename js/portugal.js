@@ -7,10 +7,13 @@
      tipo: area    [nome, desenho, valor]     linha   [nome, desenho, km]
            ponto   [nome, x, y, valor]        mancha  desenho único, sem nomes
            malha   [x, y, valor]              classes [nome, valor, população, desenho]
+           clima   um desenho por limite («a partir de X»), postos uns por cima dos outros
+   As camadas com fundo:1 pintam o país todo: ligar uma desliga as outras.
    ===================================================================== */
 var PT_OSM = '© colaboradores do OpenStreetMap, via Overture Maps (dez. 2026)';
 var PT_GRUPOS = [
   { n: 'Agricultura e floresta', c: ['vinha', 'olival', 'arroz', 'estufas', 'montado', 'eucalipto', 'pinhal'] },
+  { n: 'Clima', c: ['temperatura', 'verao', 'inverno', 'chuva', 'ventoforca', 'solar'] },
   { n: 'Transportes', c: ['comboio', 'autoestradas', 'aeroportos', 'portos'] },
   { n: 'Natureza', c: ['rios', 'serras', 'parques'] },
   { n: 'Energia e água', c: ['barragens', 'vento', 'sol'] },
@@ -18,8 +21,16 @@ var PT_GRUPOS = [
   { n: 'Curiosidades', c: ['castelos', 'unesco', 'farois', 'golfe', 'mcdonalds'] }
 ];
 var PT_COS = 'Direção-Geral do Território, Carta de Uso e Ocupação do Solo 2025 (CC BY 4.0), simplificada';
+var PT_CHELSA = 'CHELSA V2.1, médias de 1981 a 2010, muito simplificado';
+var PT_TEMP = ['#cfe0f5', '#e3eef0', '#fdf0c4', '#fbd59b', '#f4ab84'];
 var PT_CAMADAS = {
-  densidade: { n: 'Densidade populacional', tipo: 'classes', cor: '#c2571a', cortes: [20, 50, 150, 1000], cores: ['#fdebd3', '#fbc98d', '#f29a4a', '#d2601a', '#8a2f08'], fonte: 'cálculo com a população de 2023 (INE, recolhida na Wikipédia) e a área da CAOP 2025 (DGT)', leg: 'habitantes por km²' },
+  temperatura: { n: 'Temperatura média', leg: 'média do ano, em °C', fundo: 1, tipo: 'clima', cor: '#f4ab84', cortes: [12, 14, 15.5, 16.5], cores: PT_TEMP, pal: ['Frio', 'Fresco', 'Ameno', 'Quente', 'Muito quente'], un: '°C', fonte: PT_CHELSA },
+  verao: { n: 'Calor no verão', leg: 'temperatura média de julho, em °C', fundo: 1, tipo: 'clima', cor: '#ef8a62', cortes: [19, 21, 23, 24], cores: PT_TEMP, pal: ['Fresco', 'Ameno', 'Quente', 'Muito quente', 'O mais quente'], un: '°C', fonte: PT_CHELSA },
+  inverno: { n: 'Frio no inverno', leg: 'temperatura média de janeiro, em °C', fundo: 1, tipo: 'clima', cor: '#8fb4e3', cortes: [5, 7, 9, 11], cores: ['#9dbfe8', '#bdd5f0', '#dce9f5', '#f6f0d8', '#fbdcab'], pal: ['Muito frio', 'Frio', 'Fresco', 'Ameno', 'O mais ameno'], un: '°C', fonte: PT_CHELSA },
+  chuva: { n: 'Chuva', leg: 'precipitação num ano, em mm', fundo: 1, tipo: 'clima', cor: '#6fa8dc', cortes: [650, 800, 1200, 1700], cores: ['#fbefcf', '#dcebee', '#b9d9ee', '#8dbde6', '#5b95d2'], pal: ['Pouca', 'Alguma', 'Bastante', 'Muita', 'Muitíssima'], un: 'mm', fonte: PT_CHELSA },
+  ventoforca: { n: 'Vento', leg: 'velocidade média, em metros por segundo', fundo: 1, tipo: 'clima', cor: '#a99ad6', cortes: [2.5, 3, 3.75], cores: ['#f4f1fa', '#dcd4f0', '#b9abe2', '#8f7bcd'], pal: ['Muito fraco', 'Fraco', 'Médio', 'Forte'], un: 'm/s', fonte: PT_CHELSA },
+  solar: { n: 'Sol', leg: 'energia do sol que chega ao chão num dia médio', fundo: 1, tipo: 'clima', cor: '#f5c542', cortes: [3.85, 4, 4.15, 4.3], cores: ['#f3f1e6', '#fdf3c9', '#fce79a', '#f9d566', '#f2b632'], pal: ['O que tem menos', 'Algum', 'Bastante', 'Muito', 'O que tem mais'], soPal: 1, fonte: PT_CHELSA },
+  densidade: { fundo: 1, n: 'Densidade populacional', tipo: 'classes', cor: '#c2571a', cortes: [20, 50, 150, 1000], cores: ['#fdebd3', '#fbc98d', '#f29a4a', '#d2601a', '#8a2f08'], fonte: 'cálculo com a população de 2023 (INE, recolhida na Wikipédia) e a área da CAOP 2025 (DGT)', leg: 'habitantes por km²' },
   eucalipto: { n: 'Eucalipto', tipo: 'mancha', cor: '#4d8a9c', fonte: PT_COS },
   pinhal: { n: 'Pinheiro-bravo', tipo: 'mancha', cor: '#1c5a3a', fonte: PT_COS },
   montado: { n: 'Montado', tipo: 'mancha', cor: '#a8622d', fonte: PT_COS, dica: 'Sobreiros e azinheiras com pasto ou culturas por baixo.' },
@@ -50,6 +61,10 @@ var PT_IDEIAS = [
   { t: 'Olival e barragens', c: ['olival', 'barragens'], p: 'Onde há mais olival? De onde pode vir a água para o regar?' },
   { t: 'Arroz e rios', c: ['arroz', 'rios'], p: 'O arroz precisa de muita água. Ao pé de que rios está?' },
   { t: 'Gente e autoestradas', c: ['densidade', 'autoestradas'], p: 'Onde vive mais gente? E onde há mais autoestradas?' },
+  { t: 'Chuva e serras', c: ['chuva', 'serras'], p: 'Onde chove mais? O que é que as serras têm a ver com isso?' },
+  { t: 'Arroz e chuva', c: ['arroz', 'chuva'], p: 'O arroz precisa de muita água. Está onde chove mais?' },
+  { t: 'Olival e calor', c: ['olival', 'verao'], p: 'O olival está mais nas zonas quentes ou nas zonas frescas?' },
+  { t: 'Eucalipto e chuva', c: ['eucalipto', 'chuva'], p: 'Há mais eucalipto onde chove muito ou onde chove pouco?' },
   { t: 'Vento e serras', c: ['vento', 'serras'], p: 'Onde estão as turbinas eólicas? Porque é que as puseram aí?' },
   { t: 'McDonald’s e população', c: ['densidade', 'mcdonalds'], p: 'Porque é que há concelhos sem nenhum McDonald’s?' },
   { t: 'Golfe e aeroportos', c: ['golfe', 'aeroportos'], p: 'Onde há mais campos de golfe? Quem é que os usa?' },
@@ -91,7 +106,7 @@ function renderPortugal(app) {
   $('#ptEsc').onchange = function () { PTM.esconder = this.checked; $('.nome', el).textContent = ''; ptDesenhar(); };
   $('#ptLimpar').onclick = function () { PTM.on = []; PTM.rios = []; PTM.pergunta = ''; ptDesenhar(); };
   $('#ptEcra').onclick = function () { var p = $('.pt-pag'); try { if (!document.fullscreenElement) p.requestFullscreen().catch(function () { toast('Usa a tecla F11 para ecrã inteiro.'); }); else document.exitFullscreen(); } catch (e) { toast('Usa a tecla F11 para ecrã inteiro.'); } };
-  $$('[data-cam]', app).forEach(function (b) { b.onchange = function () { var k = this.dataset.cam; PTM.on = PTM.on.filter(function (x) { return x !== k; }); if (this.checked) PTM.on.push(k); PTM.pergunta = ''; ptDesenhar(); }; });
+  $$('[data-cam]', app).forEach(function (b) { b.onchange = function () { var k = this.dataset.cam; PTM.on = PTM.on.filter(function (x) { return x !== k; }); if (this.checked) { if (PT_CAMADAS[k].fundo) PTM.on = PTM.on.filter(function (x) { return !PT_CAMADAS[x].fundo; }); PTM.on.push(k); } PTM.pergunta = ''; ptDesenhar(); }; });
   $$('[data-ideia]', app).forEach(function (b) { b.onclick = function () { var i = PT_IDEIAS[+this.dataset.ideia]; PTM.on = i.c.slice(); PTM.rios = []; PTM.pergunta = i.p; ptDesenhar(); }; });
   $('#ptRios').onclick = function (e) {
     var b = e.target.closest('[data-rio]'); if (!b) return;
@@ -108,6 +123,7 @@ function ptRotulo(c) {
   var p = c.split('|');
   if (p.length < 2) return PTM.esconder ? '' : 'Distrito de ' + nomePais(c, 'portugal');
   var L = PT_CAMADAS[p[0]], x = window.PT_DADOS[p[0]][+p[1]];
+  if (L.tipo === 'clima') return L.n + ': ' + L.pal[+p[1]].toLowerCase() + (PTM.esconder || L.soPal ? '' : '\n' + ptIntervalo(L, +p[1], ' ' + L.un));
   if (L.tipo === 'mancha') return L.n;
   if (L.tipo === 'malha') return L.n + (L.un ? ': ' + ptNum(x[2]) + ' ' + L.un[x[2] === 1 ? 0 : 1] : '');
   if (PTM.esconder) return L.n;
@@ -115,10 +131,15 @@ function ptRotulo(c) {
   var v = L.tipo === 'ponto' ? x[3] : x[2];
   return (L.pre || '') + x[0] + (L.un && v ? '\n' + (L.antes ? L.un + ' ' + v : ptNum(v) + ' ' + L.un) : '');
 }
+/* «menos de 12», «12 a 14», «17 ou mais» */
+function ptIntervalo(L, i, un) { var c = L.cortes; un = un || ''; return i === 0 ? 'menos de ' + ptNum(c[0]) + un : i === c.length ? ptNum(c[i - 1]) + un + ' ou mais' : ptNum(c[i - 1]) + ' a ' + ptNum(c[i]) + un; }
 function ptCamadaSvg(k) {
   var L = PT_CAMADAS[k], D = window.PT_DADOS[k], id = function (i) { return ' data-c="' + k + '|' + i + '"'; };
   var pt = function (x, y) { return 'M' + x + ',' + y + 'h0'; };
   if (L.tipo === 'mancha') return '<path' + id(0) + ' d="' + D + '" fill="' + L.cor + '" stroke="' + L.cor + '" fill-rule="evenodd" class="ar"/>';
+  /* O recorte pelos distritos faz o clima acabar certo na costa e na fronteira. */
+  if (L.tipo === 'clima') { var R = window.GEO_PT.portugal.regioes; return '<clipPath id="ptRec">' + R.map(function (r) { return '<path d="' + r.d + '"/>'; }).join('') + '</clipPath><g clip-path="url(#ptRec)"><rect' + id(0) + ' width="470" height="769" fill="' + L.cores[0] + '"/>' +
+    D.map(function (d, i) { return '<path' + id(i + 1) + ' d="' + d + '" fill="' + L.cores[i + 1] + '" fill-rule="evenodd"/>'; }).join('') + '</g>' + R.map(function (r) { return '<path class="dist" d="' + r.d + '"/>'; }).join(''); }
   if (L.tipo === 'classes') return D.map(function (x, i) { return '<path class="cl"' + id(i) + ' d="' + x[3] + '" fill="' + L.cores[classeDe(x[1], L.cortes)] + '"/>'; }).join('');
   if (L.tipo === 'area') return D.map(function (x, i) { return '<path class="ar"' + id(i) + ' d="' + x[1] + '" fill="' + L.cor + '" fill-opacity="' + (L.cheia ? 1 : .5) + '" stroke="' + L.cor + '" fill-rule="evenodd"/>'; }).join('');
   if (L.tipo === 'linha') return D.map(function (x, i) {
@@ -167,7 +188,8 @@ function ptDesenhar() {
   $('#ptPerg').hidden = !$('#ptPerg').textContent;
   $('#ptLeg').innerHTML = on.filter(function (k) { return k !== 'cidades'; }).map(function (k) {
     var L = PT_CAMADAS[k];
-    if (L.tipo === 'classes') return '<span class="li"><b>' + esc(L.n) + '</b> <small>' + L.leg + '</small></span>' + L.cores.map(function (c, i) { return '<span class="li"><i style="background:' + c + '"></i>' + (i === 0 ? 'menos de ' + L.cortes[0] : i === L.cortes.length ? ptNum(L.cortes[i - 1]) + ' ou mais' : L.cortes[i - 1] + ' a ' + ptNum(L.cortes[i])) + '</span>'; }).join('');
+    if (L.tipo === 'clima') return '<span class="li"><b>' + esc(L.n) + '</b> <small>' + L.leg + '</small></span>' + L.cores.map(function (c, i) { return '<span class="li"><i style="background:' + c + '"></i>' + esc(L.pal[i]) + (L.soPal ? '' : ' <small>' + ptIntervalo(L, i) + '</small>') + '</span>'; }).join('');
+    if (L.tipo === 'classes') return '<span class="li"><b>' + esc(L.n) + '</b> <small>' + L.leg + '</small></span>' + L.cores.map(function (c, i) { return '<span class="li"><i style="background:' + c + '"></i>' + ptIntervalo(L, i) + '</span>'; }).join('');
     return '<span class="li"><i style="background:' + L.cor + '"></i><b>' + esc(L.n) + '</b>' + (L.dica ? ' <small>' + esc(L.dica) + '</small>' : '') + '</span>';
   }).join('');
   var f = {}; on.forEach(function (k) { var x = PT_CAMADAS[k]; (f[x.fonte] = f[x.fonte] || []).push(x.n); });
