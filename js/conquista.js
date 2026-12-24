@@ -25,8 +25,8 @@ DUELOS.conquista = {
   ],
   /* Travessias de mar, de costa a costa. */
   mar: 'M150,165Q160,270 196,352M172,128Q300,150 376,246M284,574L298,602M474,462L496,452M638,300L652,326M533,962L540,992M812,984Q880,980 944,948M596,916L668,926',
-  /* Nomes dos países a cinzento: x, y, nome. */
-  fora: [[880, 250, 'Rússia'], [745, 470, 'Bielorrússia'], [850, 575, 'Ucrânia'], [890, 850, 'Turquia']],
+  /* Nomes dos países a cinzento: x, y, nome e, se o país for pequeno, o tamanho da letra. */
+  fora: [[880, 250, 'Rússia'], [752, 462, 'Bielorrússia', 17], [850, 575, 'Ucrânia'], [890, 850, 'Turquia']],
   ids: Object.keys(CONQ_MAPA.p),
   como: function () {
     return [
@@ -82,7 +82,7 @@ DUELOS.conquista = {
       return st ? estrela(c.c[0], c.c[1], 27) : '';
     }).join('');
     return '<div class="cq"><div class="cq-g"><svg viewBox="0 0 ' + M.W + ' ' + M.H + '" role="img" aria-label="Mapa da Europa com os países de cada equipa"><defs><pattern id="cqR" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V13" class="cq-r"/></pattern></defs>' +
-      '<path class="cq-o" d="' + M.outros + '"/>' + T.fora.map(function (x) { return '<text class="cq-f" x="' + x[0] + '" y="' + x[1] + '">' + x[2] + '</text>'; }).join('') + '<g class="cq-t">' + terra + '</g><path class="cq-mar" d="' + T.mar + '"/>' + sinais + '</svg>' + num + '</div>' +
+      '<path class="cq-o" d="' + M.outros + '"/>' + T.fora.map(function (x) { return '<text class="cq-f" x="' + x[0] + '" y="' + x[1] + '"' + (x[3] ? ' style="font-size:' + x[3] + 'px"' : '') + '>' + x[2] + '</text>'; }).join('') + '<g class="cq-t">' + terra + '</g><path class="cq-mar" d="' + T.mar + '"/>' + sinais + '</svg>' + num + '</div>' +
       '<small>Os países a cinzento não entram neste jogo. Fonte: Natural Earth, adaptado.</small></div>';
   },
   painel: function (b, j) {
