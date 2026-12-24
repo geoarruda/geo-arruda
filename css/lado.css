@@ -2,6 +2,10 @@
 .ld-f{display:block;flex:none;width:1em;height:1em;font-family:Archivo,Arial,sans-serif}.ld-f text{font-size:54px;font-weight:800;text-anchor:middle;fill:#fff}
 .ld-f.f2 text{font-size:46px}
 .ld-f.f0{fill:#2D5DA8}.ld-f.f1{fill:#7A3E9D}.ld-f.f2{fill:#0F6B6B}.ld-f.f3{fill:#96600A}
+.cad-ind:has(.ld-como) .imp-intro{margin-bottom:12px}
+.ld-como{list-style:none;counter-reset:p;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ld-como li{counter-increment:p;background:var(--sup);border-radius:12px;padding:12px 14px;line-height:1.35}.ld-como li::before{content:counter(p);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tejo);color:#fff;font-weight:700;margin-bottom:6px}
+.ld-antes{margin:0 0 18px}
+@media(max-width:900px){.ld-como{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:500px){.ld-como{grid-template-columns:minmax(0,1fr);gap:8px}}
 .ld-temas h3{font-size:18px;margin:14px 0 2px;color:var(--ink2)}
 .ld-frase{flex:1 0 auto;display:grid;place-items:center;text-align:center;font-size:clamp(28px,4.6vw,76px);font-weight:800;line-height:1.08;text-wrap:balance;padding:6px 2%}
 .ld-p1 .ld-frase,.ld-p2 .ld-frase{flex:none;font-size:clamp(24px,2.9vw,46px)}.ld-p3 .ld-frase{font-size:clamp(26px,3.6vw,58px);color:var(--ponte)}

@@ -34,7 +34,9 @@ function renderLado(app, resto) {
   if (f) return ladoAbrir(app, f);
   var itens = ladoItens(), l = itens.filter(function (x) { return filtroPassa(x.anos, x.temas); });
   app.innerHTML = '<div class="wrap sec cad-ind"><div class="mapas-topo"><h1>De que lado estás?</h1><a class="btn o" href="#arrastar">← Jogos</a><a class="btn o" href="#arrastar/lado/cartoes">Imprimir os cartões</a></div>' +
-    '<p class="imp-intro">Dá um conjunto de cartões a cada ilha e escolhe uma frase. Não há resposta certa: conta a razão que cada ilha apresenta.</p>' +
+    '<p class="imp-intro">Um debate rápido, com a turma sentada em grupos (as ilhas). Não há resposta certa: conta a razão que cada ilha apresenta.</p>' +
+    '<ol class="ld-como"><li><b>Projetas uma frase.</b> Por exemplo: «É melhor viver na cidade do que no campo.»</li><li><b>Cada ilha conversa</b> uns minutos e escolhe um lado.</li><li><b>Levantam o cartão</b> todas ao mesmo tempo: A é «Concordo», B é «Discordo». Tu marcas no ecrã.</li><li><b>Um aluno de cada ilha explica porquê.</b> No fim, uma pergunta nova mostra quem muda de ideias.</li></ol>' +
+    '<p class="ld-antes"><b>Antes da aula:</b> imprime os cartões, uma só vez. Algumas frases têm três ou quatro lados e usam também o C e o D.</p>' +
     filtroHtml(itens) + (l.length ? '' : filtroVazio('frases')) + '<div class="cad-temas ld-temas">' + [7, 8].map(function (a) {
       var ts = TEMAS.map(function (t) {
         var fs = t.ano === a ? l.filter(function (x) { return x.f.tema === t.id; }) : [];
