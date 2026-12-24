@@ -16,6 +16,8 @@ var ESCOLA = [
   { t: 'Suporte informático', ic: 'suporte', u: 'https://suporte.bmwt.pt/support/tickets/new', d: 'Pedir ajuda para computadores, projetores, rede, impressoras e contas (BMWT).', e: 'Página da empresa de suporte' },
   { t: 'Portal do Agrupamento', ic: 'portal', u: 'https://aefarruda.pt/', d: 'Notícias, exames, documentos orientadores e contactos.', e: 'Aberto a todos, sem conta' }
 ];
+/* Endereço de uma aplicação, para a página Links usar o mesmo sem o repetir. */
+function escolaUrl(ic) { return ESCOLA.filter(function (l) { return l.ic === ic; })[0].u; }
 /* Ícones de linha, com o mesmo traço dos do Início (função icone, em js/app.js). */
 var ESCOLA_ICONES = {
   inovar: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.6c2.1.8 3.5 2.7 3.5 5.4"/>',

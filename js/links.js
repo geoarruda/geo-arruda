@@ -18,7 +18,9 @@ var LINKS = [
   { t: 'Flightradar24', ic: '✈️', u: 'https://www.flightradar24.com/', d: 'Os aviões que estão agora no ar.' },
   { t: 'Cabos submarinos', ic: '🔌', u: 'https://www.submarinecablemap.com/', d: 'Os cabos que levam a internet pelo fundo do mar.' },
   { t: 'Pordata', ic: '📊', u: 'https://www.pordata.pt/', d: 'Números sobre Portugal e a Europa: população, trabalho, ambiente.' },
-  { t: 'Site da escola', ic: '🏫', u: 'http://www.aefarruda.pt/', d: 'Agrupamento de Escolas Francisco de Arruda.' }
+  { t: 'Site da escola', ic: '🏫', u: 'http://www.aefarruda.pt/', d: 'Agrupamento de Escolas Francisco de Arruda.' },
+  { t: 'INOVAR Alunos', ic: '📝', u: escolaUrl('inovar'), d: 'Para professores: sumários, faltas e avaliações. Pede a senha do INOVAR.' },
+  { t: 'GIRA', ic: '⚠️', u: escolaUrl('gira'), d: 'Para professores: participar uma ocorrência. Usa a conta @aefarruda.pt.' }
 ];
 function renderLinks(app) {
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Links</h1></div>' +
