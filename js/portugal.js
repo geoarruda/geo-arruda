@@ -55,7 +55,7 @@ var PT_IDEIAS = [
   { t: 'Golfe e aeroportos', c: ['golfe', 'aeroportos'], p: 'Onde há mais campos de golfe? Quem é que os usa?' },
   { t: 'Castelos', c: ['castelos', 'rios'], p: 'Há muitos castelos perto da fronteira com Espanha. Porquê?' }
 ];
-var PTM = { on: ['cidades'], pergunta: '', esconder: false };
+var PTM = { on: ['cidades'], pergunta: '', esconder: false, rios: [] };   /* rios: nomes escolhidos; vazio = todos */
 
 function ptTem(k) { return !!(window.PT_DADOS && window.PT_DADOS[k]); }
 function ptIdeias() { return PT_IDEIAS.filter(function (i) { return i.c.every(ptTem); }); }
@@ -73,7 +73,7 @@ function renderPortugal(app) {
     '<label class="tg-op"><input type="checkbox" id="ptEsc"' + (PTM.esconder ? ' checked' : '') + '> Esconder nomes</label>' +
     '<button class="btn o s" id="ptLimpar">Limpar</button><button class="btn o s" id="ptEcra">Ecrã inteiro</button></div>' +
     '<div class="pt-grid"><div class="pt-mapa"></div><div class="pt-lado">' +
-    '<p class="pt-perg" id="ptPerg" aria-live="polite"></p><div class="legenda" id="ptLeg"></div>' +
+    '<p class="pt-perg" id="ptPerg" aria-live="polite"></p><div class="legenda" id="ptLeg"></div><div class="pt-rios" id="ptRios" hidden></div>' +
     '<div class="pt-ideias"><b>Para começar</b>' + ptIdeias().map(function (i) { return '<button class="chip" data-ideia="' + PT_IDEIAS.indexOf(i) + '">' + esc(i.t) + '</button>'; }).join('') + '</div>' +
     '<div class="pt-grupos">' + PT_GRUPOS.map(function (g) {
       var l = g.c.filter(ptTem);
@@ -89,10 +89,17 @@ function renderPortugal(app) {
   if (window.ResizeObserver) new ResizeObserver(acerta).observe(svg);
   acerta();
   $('#ptEsc').onchange = function () { PTM.esconder = this.checked; $('.nome', el).textContent = ''; ptDesenhar(); };
-  $('#ptLimpar').onclick = function () { PTM.on = []; PTM.pergunta = ''; ptDesenhar(); };
+  $('#ptLimpar').onclick = function () { PTM.on = []; PTM.rios = []; PTM.pergunta = ''; ptDesenhar(); };
   $('#ptEcra').onclick = function () { var p = $('.pt-pag'); try { if (!document.fullscreenElement) p.requestFullscreen().catch(function () { toast('Usa a tecla F11 para ecrã inteiro.'); }); else document.exitFullscreen(); } catch (e) { toast('Usa a tecla F11 para ecrã inteiro.'); } };
   $$('[data-cam]', app).forEach(function (b) { b.onchange = function () { var k = this.dataset.cam; PTM.on = PTM.on.filter(function (x) { return x !== k; }); if (this.checked) PTM.on.push(k); PTM.pergunta = ''; ptDesenhar(); }; });
-  $$('[data-ideia]', app).forEach(function (b) { b.onclick = function () { var i = PT_IDEIAS[+this.dataset.ideia]; PTM.on = i.c.slice(); PTM.pergunta = i.p; ptDesenhar(); }; });
+  $$('[data-ideia]', app).forEach(function (b) { b.onclick = function () { var i = PT_IDEIAS[+this.dataset.ideia]; PTM.on = i.c.slice(); PTM.rios = []; PTM.pergunta = i.p; ptDesenhar(); }; });
+  $('#ptRios').onclick = function (e) {
+    var b = e.target.closest('[data-rio]'); if (!b) return;
+    var n = b.dataset.rio, i = PTM.rios.indexOf(n);
+    if (!n) PTM.rios = []; else if (i >= 0) PTM.rios.splice(i, 1); else PTM.rios.push(n);
+    ptDesenhar();
+    var f = $$('[data-rio]', this).filter(function (x) { return x.dataset.rio === n; })[0]; if (f) f.focus();
+  };
   ptDesenhar();
 }
 
@@ -115,7 +122,8 @@ function ptCamadaSvg(k) {
   if (L.tipo === 'classes') return D.map(function (x, i) { return '<path class="cl"' + id(i) + ' d="' + x[3] + '" fill="' + L.cores[classeDe(x[1], L.cortes)] + '"/>'; }).join('');
   if (L.tipo === 'area') return D.map(function (x, i) { return '<path class="ar"' + id(i) + ' d="' + x[1] + '" fill="' + L.cor + '" fill-opacity="' + (L.cheia ? 1 : .5) + '" stroke="' + L.cor + '" fill-rule="evenodd"/>'; }).join('');
   if (L.tipo === 'linha') return D.map(function (x, i) {
-    return '<path class="ln" d="' + x[1] + '" stroke="' + L.cor + '" stroke-width="' + L.larg + '"/>' + (L.tracos ? '<path class="ln" d="' + x[1] + '" stroke="#fff" stroke-width="1.2" stroke-dasharray="5 5"/>' : '') +
+    var sel = k === 'rios' && PTM.rios.length ? PTM.rios.indexOf(x[0]) >= 0 : null;
+    return '<path class="ln' + (sel === false ? ' apagado' : '') + '" d="' + x[1] + '" stroke="' + (sel ? '#0b5fb0' : L.cor) + '" stroke-width="' + (sel ? 6 : L.larg) + '"/>' + (L.tracos ? '<path class="ln" d="' + x[1] + '" stroke="#fff" stroke-width="1.2" stroke-dasharray="5 5"/>' : '') +
       '<path class="ln pt-alvo"' + id(i) + ' d="' + x[1] + '" stroke-width="12"/>';
   }).join('');
   if (L.tipo === 'malha') return '<path class="ln" d="' + D.map(function (x) { return pt(x[0], x[1]); }).join('') + '" stroke="#fff" stroke-width="' + (L.larg + 1.5) + '"/>' +
@@ -136,12 +144,25 @@ function ptNomes(k) {
     return '<text class="' + (L.nomes ? '' : 'so-perto') + (L.peq ? ' cid' : '') + '" x="' + x[1] + '" y="' + x[2] + '" text-anchor="' + (esq ? 'end' : 'start') + '" style="--dx:' + (esq ? -1 : 1) + '">' + esc(x[0].replace(/^Serra d[aeo] /, '')) + '</text>';
   }).join('');
 }
+/* Botões para destacar um rio ou vários, com o nome escrito no mapa. */
+function ptRios(ligado) {
+  var el = $('#ptRios'), D = window.PT_DADOS.rios; el.hidden = !ligado; if (!ligado) { el.innerHTML = ''; return; }
+  var bt = function (n, t, on) { return '<button class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-rio="' + esc(n) + '">' + esc(t) + '</button>'; };
+  el.innerHTML = '<b>Que rio?</b>' + bt('', 'Todos', !PTM.rios.length) + D.map(function (x) { return bt(x[0], x[0].replace('Rio ', ''), PTM.rios.indexOf(x[0]) >= 0); }).join('');
+  if (PTM.esconder) return;
+  $('.pt-nomes').insertAdjacentHTML('beforeend', D.map(function (x, i) {
+    if (PTM.rios.indexOf(x[0]) < 0) return '';
+    var l = $('[data-c="rios|' + i + '"]'), p = l.getPointAtLength(l.getTotalLength() / 2);
+    return '<text class="rio" x="' + p.x.toFixed(1) + '" y="' + p.y.toFixed(1) + '" style="--dx:1">' + esc(x[0]) + '</text>';
+  }).join(''));
+}
 function ptDesenhar() {
   var on = Object.keys(PT_CAMADAS).filter(function (k) { return PTM.on.indexOf(k) >= 0 && ptTem(k); });
   $('.pt-cam').innerHTML = on.map(function (k) { return '<g data-k="' + k + '">' + ptCamadaSvg(k) + '</g>'; }).join('') + '<g class="pt-nomes">' + on.map(ptNomes).join('') + '</g>';
   /* Os nomes dos portos ficam no sítio do «Oceano Atlântico». */
   $('.pt-mapa svg').classList.toggle('com-portos', on.indexOf('portos') >= 0);
   $$('[data-cam]').forEach(function (b) { b.checked = on.indexOf(b.dataset.cam) >= 0; });
+  ptRios(on.indexOf('rios') >= 0);
   $('#ptPerg').textContent = PTM.pergunta || (on.length ? '' : 'Escolhe uma camada para a veres no mapa.');
   $('#ptPerg').hidden = !$('#ptPerg').textContent;
   $('#ptLeg').innerHTML = on.filter(function (k) { return k !== 'cidades'; }).map(function (k) {
