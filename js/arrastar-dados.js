@@ -8,6 +8,7 @@
      tipo 'colunas'  colunas: [[id, título, explicação]]; cada coluna recebe várias peças
      tipo 'pares'    pares: [[id, emoji, texto]]; cada um recebe uma peça
      tipo 'grelha'   jogo das coordenadas (js/coordenadas.js), sem peças · guias: mostra as linhas até aos números · ver 'pontos': ao contrário
+     tipo 'metade'   apostar e acender os concelhos no mapa (js/metade.js), sem peças
    Peça:  [id do espaço certo, texto, pista, sigla ou emoji]. A pista aparece quando a peça cai no sítio errado:
           ajuda a pensar, não diz a resposta.
    ===================================================================== */
@@ -77,6 +78,9 @@ var ARRASTAR = (function () {
     { n: 'Formas de areia', tipo: 'figura', fig: 'areia', pede: 'Todas estas formas são de areia. Arrasta cada nome.', tam: [184, 54], f: 2.5,
       alvos: [['duna', 120, 60, 112, 196], ['praia', 120, 440, 150, 240], ['restinga', 400, 470, 450, 292], ['barreira', 690, 480, 695, 296], ['tombolo', 885, 110, 898, 250]],
       pecas: [['praia', 'Praia', 'É a areia junto à água. Na Caparica há uma muito comprida.'], ['duna', 'Duna', 'É um monte de areia feito pelo vento.'], ['restinga', 'Restinga', 'É uma língua de areia, presa à terra só por um lado.'], ['barreira', 'Ilha-barreira', 'É de areia, comprida, e não toca na terra.'], ['tombolo', 'Tômbolo', 'É areia que liga uma ilha à terra.']] }] },
+
+  { id: 'metade', ano: 8, t: 'Metade do país', d: 'As equipas apostam quantos concelhos juntam metade da população. O mapa acende-os um a um.', ic: '💡', cad: ['fix-portugal'], niveis: [
+    { n: 'Projetar', tipo: 'metade' }] },
 
   { id: 'cidade', ano: 8, t: 'A cidade por dentro', d: 'As áreas da cidade e os tipos de planta.', ic: '🏙️', cad: ['fix-funcoes', 'fix-plantas', 'fix-aml'], niveis: [
     { n: 'Áreas da cidade', tipo: 'figura', fig: 'cidade', pede: 'Para que serve cada área da cidade? Arrasta os nomes.', tam: [214, 56], f: 2.05,

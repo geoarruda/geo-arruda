@@ -94,6 +94,7 @@ function arrComecar() {
   var j = ARR.jogo, n = j.niveis[ARR.nivel], el = $('#arr');
   if (n.tipo === 'grelha') return coordComecar(el, n);
   if (n.tipo === 'texto') return apoComecar(el, n);
+  if (n.tipo === 'metade') return metComecar(el, n);
   ARR.pecas = baralhar(n.pecas).map(function (p) { return { p: p, feita: false }; });
   el.innerHTML = arrBarra('Ver solução') +
     '<div class="arr-corpo ' + n.tipo + '"><div class="arr-palco">' + arrTabuleiro(n) + '</div><div class="arr-lista' + (ARR.pecas.length > 11 ? ' muitas' : '') + '" aria-label="Peças">' + ARR.pecas.map(function (x, i) {
