@@ -128,7 +128,7 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .df .dm{max-height:none}.df .dm-mar{fill:#fff}.df .dm-esp path{fill:#eee}.df .dm-terra path{fill:#ddd}.df .dm-terra:not(.semlinha) path{stroke:#fff}.df .dm{border:1px solid #777;border-radius:0}.df .dm-l{stroke:#000}
 .df-plano{width:100%;border-collapse:collapse}.df-plano caption{text-align:left;font-weight:700}.df-plano th,.df-plano td{border:1px solid #555;padding:2px 6px;text-align:left}.df-plano td{height:22px}.df-plano th:nth-child(-n+3){width:25%}.df-plano .df-tt{text-align:right;font-weight:700}
 .df-linha{border-bottom:1px solid #777;height:25px;flex:none}
-.df-fig{width:56%;margin:0 auto}.df-fig:has(.df-aldeia){width:50%}.df-fig .df-leg{font-size:12px}
+.df-fig{width:56%;margin:0 auto}.df-fig:has(.df-aldeia){width:47%}.df-fig .df-leg{font-size:12px}
 .df .des-t{margin:0}.df .des-t th,.df .des-t td{padding:3px 6px;border-color:#999;color:#000}
 .df .des-ops{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}.df .des-op{border:1px solid #777;border-radius:6px;background:#fff;padding:4px 9px;min-height:0}.df .des-op small{color:#000;font-size:.92em;margin-top:1px}
 .df .des-ops.tres{grid-template-columns:repeat(3,minmax(0,1fr))}.df-lado{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:center}.df-lado .df-fig{width:100%}.df-lado li{margin-bottom:5px}.df-raz{display:flex;flex-wrap:wrap;gap:3px 16px}
@@ -136,6 +136,20 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .df .des-ops.curtas.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .df-ori{width:70%;margin:0 auto}.df .do{display:block;width:100%;height:auto}.df .do .f,.df .do .a,.df .do .h{fill:#fff}.df .do .g{stroke:#777}.df .do .d,.df .do-l .d{stroke:#333}.df .do .m,.df .do-l .m{fill:#666}
 .df .do-duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.df-ori .df-leg{font-size:12px}
+.df-cts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;align-items:center}.df-cts th{width:55%!important}.df-cts p{line-height:2}.df-cts td{height:34px}.dc .des-t td,.dc .des-t th{padding:6px 7px}.dc-ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;font-size:1.08em}.des-corpo .dc-ops .des-ops{grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:8px}.dc-ops .des-op{min-height:0;padding:5px 10px}.df-casas text{font-size:36px}.df-lx .df-l{font-size:32px;font-weight:700}
+.des-corpo .dc-ops.uma{grid-template-columns:minmax(0,1fr)}.des-corpo .dc-ops.uma .des-ops{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.des-corpo .des-esc.com-fig .des-ops.tres{grid-template-columns:repeat(2,minmax(0,1fr))}.dc .df-dias{line-height:1.25}.dc .df-dias td,.dc .df-dias th{padding:8px;border-color:var(--linha)}
+.df-fig:has(.df-fab){width:41%!important}.df-lx.df-casas text{font-size:38px}.df .df-casas>rect:first-child{fill:#fff}.df .df-casas>g:first-of-type{fill:#d6d6d6;stroke:#d6d6d6}.df .df-casas{border:1px solid #777}.df-mont text{font-size:29px!important}.df-fab text{font-size:28px}
+/* O mar é de todos */
+.df.mar .des-t{width:60%}.dr-pesca>*,.dr-dados>*{min-width:0}
+.dr-mar{display:flex;flex-wrap:wrap;gap:4px 10px;background:#cfe6f3;border-radius:14px;padding:12px 16px;font-size:clamp(24px,2.7vw,40px);line-height:1.15}.dr-mar .nao{filter:grayscale(1);opacity:.18}
+.dr-dados{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px;align-content:center}.dr-ex{grid-column:1/-1;background:var(--sup);border-radius:14px;padding:14px 20px}.dr-dados h2,.dr-dados p{margin:0 0 10px}
+.dr-ano{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px}.dr-ano h2{margin:0;font-size:clamp(28px,3.4vw,52px)}.dr-conta{font-size:1.2em;margin:0}.dr-ano .des-ano h2{font-size:clamp(24px,2.7vw,40px)}.dr-ano .des-ano>div{flex:1}
+.dr-pesca{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;align-items:center}.dr-pesca h2{margin:0 0 12px;font-size:clamp(28px,3.2vw,46px)}.dr-pesca .dr-conta{margin-top:12px}.des-venc.dr-nao{background:var(--sup2);color:var(--ink)}.dr-tt>*{color:var(--ink2);font-weight:600}
+.dr-corta{border-top:2px dashed #000;padding-top:6px}.dr-papeis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px dashed #000}.dr-papeis div{padding:8px 10px;display:grid;gap:8px}.dr-papeis div+div{border-left:2px dashed #000}.dr-papeis span{display:flex;align-items:center;justify-content:space-between}.dr-papeis i{width:30px;height:30px;border:1.5px solid #000}
+.df-agua th,.df-dias th{width:auto!important}.df-dias td{text-align:center}.df-agua thead th{font-size:.92em}
+.des .df-mont text{paint-order:stroke;stroke:#fff;stroke-width:5}
 .df .folha-rodape{margin-top:auto}
 .df .dp-s th,.df .dp-s td,.df .dp-v th,.df .dp-v td{padding:1px 6px}.df .des-t thead th{color:#000}.df .dp-e{color:#000}.df .dp-plano td{height:23px}.df .dp-plano th{width:auto!important;font-size:.92em}.df-plano .q{border-width:2.5px;border-color:#000}.df-plano .x{text-align:center;color:#555}.df-plano .tt>*{font-weight:700}.df-somas{width:62%}.df-somas th{width:30%!important}
 @media print{.df{font-size:10pt}.df .folha-topo h2{font-size:14pt}.df svg,.df-leg i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.df.folga{font-size:11.5pt}.df{gap:1.2mm}.df-linha{height:6.8mm}.df-plano td{height:6mm}}
+@media print{.df-cts td{height:9mm!important}}
+@media(max-width:800px){.des-corpo .dc-ops.uma .des-ops,.des-corpo .des-esc.com-fig .des-ops.tres,.dr-dados,.dr-pesca,.des-corpo .dc-ops{grid-template-columns:minmax(0,1fr)}.des-corpo .des-esc.com-fig .des-ops.curtas{grid-template-columns:repeat(2,minmax(0,1fr))}.dc .df-dias{font-size:.8em}.dc .df-dias td,.dc .df-dias th{padding:4px 2px}.des-esc h2{margin-top:6px}.des-tab .des-t tbody th{white-space:normal}}
