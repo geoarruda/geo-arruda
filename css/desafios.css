@@ -21,8 +21,8 @@
 /* 2. Dados */
 .des-dados{flex:1;display:grid;gap:18px;align-items:start}
 .des-dados.com-fig{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
-.des-dados:has(.dm){grid-template-columns:minmax(0,34fr) minmax(0,66fr)}
-.dm{display:block;width:100%;height:auto;max-height:calc(100vh - 170px);border-radius:12px;font-family:inherit}
+.des-dados:has(.dm),.des-dados:has(.des-mapa .df-eu){grid-template-columns:minmax(0,34fr) minmax(0,66fr)}
+.des-mapa .df-eu{display:block;width:100%;height:auto;max-height:calc(100vh - 170px);border-radius:12px;font-family:inherit}.dm{display:block;width:100%;height:auto;max-height:calc(100vh - 170px);border-radius:12px;font-family:inherit}
 .dm-mar{fill:#DCECF5}.dm-esp path{fill:#EEF1F2}.dm-terra path{fill:#DDE8CF;stroke:#fff;stroke-width:1}.dm-terra.semlinha path{stroke:none}
 .dm-lupa,.dm-q{fill:none;stroke:#0B2C40;stroke-width:2}
 .dm text{font-size:23px;font-weight:700;fill:#0B1F2C;stroke:#fff;stroke-width:5;stroke-linejoin:round;paint-order:stroke}.dm text.dm-z{font-size:19px}.dm text.dm-p{font-size:15px;font-weight:600}
@@ -31,7 +31,7 @@
 .des-hor{columns:2;column-gap:20px}
 .des-hor table{width:100%;border-collapse:collapse;break-inside:avoid;margin:0 0 14px;font-size:clamp(15px,1.4vw,21px);line-height:1.2}
 .des-hor caption{text-align:left;font-weight:800;font-size:1.15em;padding:0 0 4px}
-.des-hor td{padding:6px 5px;border-top:1px solid var(--linha)}.des-hor td:first-child{font-weight:700;width:29%}.des-hor td:nth-child(n+3){white-space:nowrap;text-align:right;font-weight:700}
+.des-hor td{padding:6px 5px;border-top:1px solid var(--linha)}.des-hor td:first-child{font-weight:700;width:29%}.des-dados:has(.df-eu) .des-hor td:first-child{white-space:nowrap}.des-hor td:nth-child(n+3){white-space:nowrap;text-align:right;font-weight:700}
 .des-fonte{font-size:13px;color:var(--ink2);margin-top:10px!important}
 .des-fig svg{display:block;width:100%;height:auto;border-radius:12px;font-family:inherit}
 .df-aldeia text{font-size:21px;font-weight:700;fill:#0B2C40;text-anchor:middle}
@@ -88,6 +88,7 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .dp-dec{flex:1;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}.dp-dec ul{list-style:none;padding:0}.dp-dec li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:5px 0;border-bottom:1px solid var(--linha)}.dp-dec li>b{flex:1 1 230px}.dp-dec li>span{display:flex;flex-wrap:wrap;gap:6px}
 .des-graf{margin:0;background:var(--sup);border-radius:14px;padding:12px 18px}.des-graf figcaption{font-weight:800}.des-graf svg{display:block;width:100%;max-width:900px;height:auto;margin:0 auto;font-family:inherit}
 .des-graf text{font-size:19px;fill:var(--ink2);font-weight:600}.des-graf .g{stroke:var(--linha);stroke-width:1.5}.des-graf .l{stroke:var(--errado);stroke-width:2.5;stroke-dasharray:9 7}.des-graf circle{fill:#0B2C40;stroke:#fff;stroke-width:2.5}.des-graf g text{fill:#fff;font-weight:800}.des-graf .mau circle{fill:#fff;stroke:#b3261e}.des-graf .mau text{fill:#b3261e}
+.des-lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.des-graf .df-eu text{fill:#0B2C40;font-size:27px;font-weight:700}.des-graf .df-eu .lt{font-size:22px;fill:#2a6f97}.des-graf .df-eu g text{fill:inherit}.des-graf .df-eu .l{stroke:#2a6f97;stroke-width:2}.des-graf .df-eu circle{fill:#fff;stroke:#0B2C40}.des-graf .df-eu .p{fill:#D8432A}.des-perc svg.df-eu{border-radius:10px;max-height:none}.des-graf .df-tr,.df-tr{width:52px;height:10px;margin:0;display:inline-block}
 /* A letra de cada opção e o registo das folhas, tapado */
 .des-let{font-style:normal;font-weight:800;display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#0B2C40;color:#fff;font-size:.86em;flex:none}.des-hor .des-let{margin-right:7px;font-size:.8em}.c4 .des-op{gap:7px}.c4 .des-op .tx{flex:none}
 .des-folhas{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}.des-folhas h2{font-size:clamp(26px,3.2vw,46px)}
@@ -108,13 +109,15 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 @media(min-width:801px) and (max-width:1120px){.des .pb{gap:6px}.des .pb .btn{padding:6px 9px}}
 @media(max-width:800px){
  .des{overflow:hidden}.des-corpo{padding:10px 12px 0;font-size:17px}.des-pe{margin:auto -12px 0;padding:8px 12px}
- .dp-cima,.dp-dec,.des-duas,.des-dados.com-fig,.des-dados:has(.dm),.des-per,.des-ori,.des-esc.com-fig{display:flex;flex-direction:column;align-items:stretch}
+ .des-lado,.dp-cima,.dp-dec,.des-duas,.des-dados.com-fig,.des-dados:has(.dm),.des-per,.des-ori,.des-esc.com-fig{display:flex;flex-direction:column;align-items:stretch}
  .des-hor{columns:1}.dm,.des-per .dm{max-height:46vh}.des-per .des-iti{order:-1}.des-per .des-mapa{order:3}
  .com-fig .des-ops,.des-corpo .des-ops.tres{grid-template-columns:minmax(0,1fr)}.des-raz .des-ops,.des-ops.curtas.c4,.com-fig .des-ops.curtas.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.des-hist{gap:12px}.des-prob{justify-content:flex-start}
  .des-dados .des-t,.des-res{font-size:15px}.des-t th,.des-t td{padding:6px 4px}.des-res .dec{min-width:150px}.des-fam{display:none}
  .des-min{flex-wrap:wrap}.des-pe>p{flex-basis:100%}
 }
 /* A folha do grupo */
+.folha+.verso{margin-top:22px}.verso{gap:10px}.verso .des-mapa{width:100%;margin:0 auto}.verso .df-eu{max-height:none!important;border:1px solid #777;border-radius:0!important}.df.percurso:has(+.verso) .des-hor{columns:2}.df.percurso:has(+.verso) .des-hor td:first-child{width:36%;white-space:nowrap}.df.percurso:has(+.verso) .des-hor td{padding:3px 4px;white-space:nowrap}.df.percurso:has(+.verso) .des-hor td:nth-child(2){width:40%;font-size:.92em}.df.percurso:has(+.verso) .df-plano td{height:26px}.df-trocos th{width:18%!important}.df-trocos th:first-child{width:9%!important}.df-trocos th:nth-child(4){width:25%!important}
+@media print{.folha+.verso{margin-top:0;break-before:page}.df:has(+.verso),.verso{font-size:11.5pt!important}}
 .df{font-size:13.5px;line-height:1.35;gap:7px;container-type:inline-size}
 .df p{margin:0}.df ul{margin:0;padding-left:18px}.df h2{margin:0}.df>h2,.do-duas h2{font:700 1.1em Arial,Helvetica,sans-serif}
 .df .df-nomes{display:flex;flex:1 1 100%;gap:5px}.df .df-nomes i{flex:1}.df-pede{font-weight:700;font-size:1.15em}

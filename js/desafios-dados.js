@@ -6,7 +6,9 @@
      de, para      ids de SITIOS; max: dinheiro; meios: quantos meios de transporte diferentes, no mínimo
      espera        minutos de espera em cada mudança
      sitios        { id: { n: nome, g: [longitude, latitude], r: [x, y, alinhamento do nome], zoom: 1 se fica no quadro ampliado } }
-     ligacoes      [id, de, para, meio, nome, minutos, euros]
+     ligacoes      [id, de, para, meio, nome, minutos, euros, regra que quebra (se quebrar alguma)]
+     limite        minutos que há; mapa: { o, n, s, w } se for na Europa (sem isto, usa o mapa de Portugal).
+                   Com mapa, a folha tem frente e verso: no verso os alunos desenham o percurso; paises: os que atravessam
    tipo 'escolha': os grupos escolhem opções (um sítio, uma obra, vários projetos).
      partes        [{ id, n: pergunta, min, max: quantas se podem escolher, colunas, ops }]
      ops           { id, n, ic, d: descrição, v: [valores das colunas], c: custo, ef: efeitos }
@@ -127,6 +129,41 @@ var DESAFIOS = [
     folha: [['Como sabiam a resposta de cada missão?', 4]],
     debate: ['Que missão foi a mais difícil?', 'Em que países da viagem se paga em euros?', 'Se o Rui fizesse a viagem em janeiro, onde teria mais frio?'],
     fonte: 'Mapa: Natural Earth. Distâncias em linha reta, cálculo próprio.' },
+
+  { id: 'joao-em-bruxelas', ano: 8, nivel: 'Médio', ic: '🧳', t: 'O João vai a Bruxelas', d: 'De Lisboa a Bruxelas sem avião nem boleias, com 220 € e 36 horas. Comboio, autocarro ou carro alugado?',
+    cad: ['tra-escolha', 'tra-modos', 'tra-redes', 'tra-impactes'], tipo: 'percurso', mapa: { o: -15.5, n: 53.5, w: 860, s: 36 },
+    historia: ['O João está em **Lisboa**. O irmão faz anos em **Bruxelas** e o jantar é na **terça-feira às 20 horas**.', 'Sai na **segunda-feira às 8 horas**, com **{max} €**.'],
+    pede: 'Que caminho faz o João?',
+    regras: ['Tem **36 horas** e **{max} €**. Se chegar cedo, vê a cidade.', 'Tem **medo de andar de avião** e **não anda de boleia** com estranhos.', 'Pode alugar carro, mas **o carro não pode sair de Espanha**.', 'Usa pelo menos **2 transportes diferentes** e, em cada mudança, espera **1 hora**.'],
+    de: 'lisboa', para: 'bruxelas', max: 220, passo: 10, un: '€', meios: 2, espera: 60, limite: 2160,
+    /* no: o nome no mapa, quando dois lugares estão colados ('' é o que fica sem nome). */
+    sitios: { lisboa: { n: 'Lisboa', g: [-9.14, 38.72] }, elvas: { n: 'Elvas', g: [-7.16, 38.88], no: 'Elvas e Badajoz' }, badajoz: { n: 'Badajoz', g: [-6.97, 38.88], no: '' }, madrid: { n: 'Madrid', g: [-3.7, 40.42] }, barcelona: { n: 'Barcelona', g: [2.17, 41.39] },
+      irun: { n: 'Irún', g: [-1.79, 43.34], no: 'Irún e Hendaye' }, hendaye: { n: 'Hendaye', g: [-1.77, 43.36], no: '' }, paris: { n: 'Paris', g: [2.35, 48.86] }, bruxelas: { n: 'Bruxelas', g: [4.35, 50.85] } },
+    /* O último valor é a regra que a ligação quebra: estão lá de propósito, para os alunos darem por elas. */
+    ligacoes: [
+      ['lm', 'lisboa', 'madrid', 'autocarro', 'FlixBus', 480, 30],
+      ['le', 'lisboa', 'elvas', 'autocarro', 'Rede Expressos', 180, 20],
+      ['lb', 'lisboa', 'bruxelas', 'aviao', 'Avião', 180, 90, 'O João tem medo de andar de avião.'],
+      ['eb', 'elvas', 'badajoz', 'taxi', 'Táxi', 30, 20],
+      ['bm', 'badajoz', 'madrid', 'comboio', 'Comboio', 300, 30],
+      ['bi', 'badajoz', 'irun', 'carro', 'Carro alugado', 420, 80],
+      ['mb1', 'madrid', 'barcelona', 'comboio', 'Comboio AVE', 180, 50],
+      ['mb2', 'madrid', 'barcelona', 'autocarro', 'Autocarro', 480, 30],
+      ['mi1', 'madrid', 'irun', 'comboio', 'Comboio', 420, 50],
+      ['mi2', 'madrid', 'irun', 'carro', 'Carro alugado', 300, 70],
+      ['bp1', 'barcelona', 'paris', 'comboio', 'Comboio TGV', 420, 90],
+      ['bp2', 'barcelona', 'paris', 'autocarro', 'FlixBus', 840, 50],
+      ['bp3', 'barcelona', 'paris', 'carro', 'Carro alugado', 600, 130, 'O carro alugado não pode sair de Espanha.'],
+      ['ih', 'irun', 'hendaye', 'comboio', 'Comboio local', 30, 5],
+      ['hp', 'hendaye', 'paris', 'comboio', 'Comboio TGV', 300, 60],
+      ['pb1', 'paris', 'bruxelas', 'comboio', 'Eurostar', 90, 60],
+      ['pb2', 'paris', 'bruxelas', 'autocarro', 'FlixBus', 240, 20],
+      ['pb3', 'paris', 'bruxelas', 'boleia', 'Boleia', 180, 15, 'O João não anda de boleia com estranhos.']
+    ],
+    criterios: ['voto', 'rapido', 'barato'],
+    folha: [['Gastámos ______ € e demorámos ______ horas. Valeu a pena, porque', 4], ['Que ligações não podiam usar? Porquê?', 3]], paises: 'Portugal, Espanha, França e Bélgica',
+    debate: ['Quanto custou cada hora que ganharam?', 'O caminho mais barato cumpria as regras todas?', 'Quantas fronteiras atravessou? Alguém lhe pediu o passaporte?', 'Que caminho poluiu menos? E se fosse de avião?'],
+    fonte: 'Tempos e preços aproximados e arredondados para o jogo, a partir de Rome2Rio, Omio, SNCF, Eurostar, CheckMyBus e guias de viagem (2026). Os preços mudam todos os dias. Carro e boleia: estimativas. Mapa: Natural Earth.' },
 
   { id: 'aldeia-facil', ano: 7, nivel: 'Fácil', par: ['aldeia-nova'], grupo: 'Onde construir a aldeia?', ic: '🏘️', t: 'Um sítio para a aldeia', d: 'Cinco sítios no mapa. Os grupos escolhem um e veem o que acontece às famílias. No nível difícil há também uma obra.',
     cad: ['rel-formas', 'rel-representacao', 'rio-leitos', 'rio-acao', 'lit-gestao', 'lit-avanco'], tipo: 'escolha',
@@ -265,7 +302,7 @@ var DES_CRIT = {
   iguais: { n: 'Nenhum problema esquecido', f: 'Olhamos para o **pior resultado** de cada bairro. Ganha quem o tiver mais alto.' },
   voto: { n: 'Votação da turma', f: 'No fim, cada grupo vota na **defesa mais convincente** de outro grupo. Ganha quem tiver mais votos.' }
 };
-var DES_MEIOS = { comboio: { n: 'Comboio', ic: '🚆', cor: '#8b1e3f' }, autocarro: { n: 'Autocarro', ic: '🚌', cor: '#2D5DA8' }, taxi: { n: 'Táxi', ic: '🚕', cor: '#C98A10' } };
+var DES_MEIOS = { comboio: { n: 'Comboio', ic: '🚆', cor: '#8b1e3f' }, autocarro: { n: 'Autocarro', ic: '🚌', cor: '#2D5DA8' }, taxi: { n: 'Táxi', ic: '🚕', cor: '#C98A10' }, carro: { n: 'Carro', ic: '🚗', cor: '#C98A10' }, aviao: { n: 'Avião', ic: '✈️', cor: '#5b6b75' }, boleia: { n: 'Boleia', ic: '👍', cor: '#5b6b75' } };
 
 /* Lisboa simplificada: margens desenhadas por pontos reais [longitude, latitude], com a mesma escala nos dois sentidos. */
 var DES_LISBOA = {
@@ -287,15 +324,18 @@ function desLisboa(linhas, nomes, legenda, o) {
     '<p class="df-leg">' + legenda.map(function (l) { return '<span><i class="ln" style="background:' + (l[2] === 'dp' ? 'linear-gradient(' + l[0] + ' 35%,#fff 35% 65%,' + l[0] + ' 65%)' : l[2] ? 'repeating-linear-gradient(90deg,' + l[0] + ' 0 6px,transparent 6px 9px)' : l[0]) + '"></i>' + l[1] + '</span>'; }).join('') + '</p>';
 }
 /* A Europa, com o percurso que o grupo já escolheu. As linhas de latitude são horizontais nesta projeção (Natural Earth). */
-var DES_EUR = { atenas: [0, 34, 'middle'], dublin: [0, -18, 'middle'], roma: [-16, 9, 'end'], varsovia: [16, 9], berna: [-16, 14, 'end'], bruxelas: [18, 12], londres: [-16, 4, 'end'], praga: [16, -6], amesterdao: [14, -12], copenhaga: [18, 9], liubliana: [16, 24], viena: [18, 9], estocolmo: [-16, 4, 'end'], helsinquia: [0, -18, 'middle'], madrid: [0, 32, 'middle'], paris: [-16, 14, 'end'] };
-function desEuropa(d, dec) {
-  var K = 7.5, O = window.geoProj(-13, 63.5), P = function (g) { var p = window.geoProj(g[0], g[1]); return [Math.round((p[0] - O[0]) * K), Math.round((p[1] - O[1]) * K)]; };
-  var W = 1180, H = Math.round((window.geoProj(0, 35)[1] - O[1]) * K), ops = desOps(d), via = ops.filter(function (o) { return dec.indexOf(o.id) >= 0; }), lx = P(d.partida);
+var DES_EUR = { atenas: [0, 34, 'middle'], dublin: [0, -18, 'middle'], roma: [-16, 9, 'end'], varsovia: [16, 9], berna: [-16, 14, 'end'], bruxelas: [18, 12], londres: [-16, 4, 'end'], praga: [16, -6], amesterdao: [14, -12], copenhaga: [18, 9], liubliana: [16, 24], viena: [18, 9], estocolmo: [-16, 4, 'end'], helsinquia: [0, -18, 'middle'], madrid: [0, 32, 'middle'], barcelona: [14, 24], irun: [-14, -12, 'end'], elvas: [6, 32], paris: [-16, 14, 'end'] };
+/* Serve a escolha de cidades e os percursos (d.mapa: o, n, s em graus e w, a largura do desenho). extra: linhas a pôr por baixo dos nomes. */
+function desEuropa(d, dec, extra) {
+  var per = d.tipo === 'percurso', m = d.mapa || { o: -13, n: 63.5, s: 35, w: 1180 }, K = per ? 11 : 7.5, O = window.geoProj(m.o, m.n), P = function (g) { var p = window.geoProj(g[0], g[1]); return [Math.round((p[0] - O[0]) * K), Math.round((p[1] - O[1]) * K)]; };
+  var sit = function (id) { return { id: id, n: d.sitios[id].no == null ? d.sitios[id].n : d.sitios[id].no, g: d.sitios[id].g }; };
+  var W = m.w, H = Math.round((window.geoProj(0, m.s)[1] - O[1]) * K), ops = per ? Object.keys(d.sitios).filter(function (s) { return s !== d.de; }).map(sit) : desOps(d);
+  var via = per ? desConta(d, dec).lig.map(function (x) { return ops.filter(function (o) { return o.id === x[2]; })[0]; }) : ops.filter(function (o) { return dec.indexOf(o.id) >= 0; }), lx = P(per ? d.sitios[d.de].g : d.partida);
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="df-eu"><rect width="' + W + '" height="' + H + '" class="m"/><g class="t" transform="scale(' + K + ') translate(' + -O[0] + ' ' + -O[1] + ')">' + window.GEO_MAPA.countries.map(function (c) { return '<path d="' + c.d + '"/>'; }).join('') + '</g>' +
     [40, 45, 50, 55, 60].map(function (l) { var y = P([0, l])[1]; return '<path class="l" d="M0,' + y + 'H' + W + '"/><text class="lt" x="8" y="' + (y - 7) + '">' + l + '° N</text>'; }).join('') +
-    (via.length ? '<path class="v" d="M' + [lx].concat(via.map(function (o) { return P(o.g); })).join('L') + '"/>' : '') +
-    '<circle class="p" cx="' + lx[0] + '" cy="' + lx[1] + '" r="13"/><text class="g" x="' + (lx[0] + 8) + '" y="' + (lx[1] + 40) + '">Lisboa</text>' +
-    ops.map(function (o) { var p = P(o.g), r = DES_EUR[o.id]; return '<circle class="' + (via.indexOf(o) >= 0 ? 'on' : '') + '" cx="' + p[0] + '" cy="' + p[1] + '" r="9"/><text x="' + (p[0] + r[0]) + '" y="' + (p[1] + r[1]) + '"' + (r[2] ? ' text-anchor="' + r[2] + '"' : '') + '>' + o.n + '</text>'; }).join('') + '</svg>';
+    (extra || '') + (via.length ? '<path class="v" d="M' + [lx].concat(via.map(function (o) { return P(o.g); })).join('L') + '"/>' : '') +
+    '<circle class="p" cx="' + lx[0] + '" cy="' + lx[1] + '" r="13"/><text class="g" x="' + (lx[0] + (per ? -20 : 8)) + '" y="' + (lx[1] + (per ? 11 : 40)) + '"' + (per ? ' text-anchor="end"' : '') + '>Lisboa</text>' +
+    ops.filter(function (o) { return o.n; }).map(function (o) { var p = P(o.g), r = DES_EUR[o.id]; return '<circle class="' + (via.indexOf(o) >= 0 ? 'on' : '') + '" cx="' + p[0] + '" cy="' + p[1] + '" r="9"/><text x="' + (p[0] + r[0]) + '" y="' + (p[1] + r[1]) + '"' + (r[2] ? ' text-anchor="' + r[2] + '"' : '') + '>' + o.n + '</text>'; }).join('') + '</svg>';
 }
 /* Mapa inventado da aldeia. 100 unidades = 1 km: as distâncias da tabela foram medidas aqui. */
 var DES_FIG = {
