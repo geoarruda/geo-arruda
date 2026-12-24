@@ -1,0 +1,40 @@
+/* Conquista do mapa (js/conquista.js). O resto do jogo usa css/duelo.css */
+.cq-p{display:block;fill:var(--e0)}.cq-p.p1{fill:var(--e1)}
+.du-eq em{margin-left:auto;font-style:normal;font-weight:800;font-size:1.35em;font-variant-numeric:tabular-nums}
+.cq{container-type:size;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cq-g{position:relative;width:min(100cqw,calc((100cqh - 22px)*1000/1025));aspect-ratio:1000/1025;flex:none;border-radius:12px;overflow:hidden;background:light-dark(#DCEBF2,#0d2533)}
+.cq-g svg{display:block;width:100%;height:100%}
+.cq small{font-size:12px;line-height:1.2;color:var(--ink2);text-align:center}
+.cq-o{fill:light-dark(#C9CDCF,#33414a);stroke:light-dark(#E6E9EA,#1f2b33);stroke-width:1.5}
+.cq-t path{fill:light-dark(#FBF7EA,#54636b);stroke:light-dark(#6B7A83,#0d1a22);stroke-width:1.6;stroke-linejoin:round}
+.cq-t .e0{fill:color-mix(in srgb,var(--e0) 62%,var(--bg))}.cq-t .e1{fill:color-mix(in srgb,var(--e1) 72%,var(--bg))}
+.cq-t .risca{fill:url(#cqR);pointer-events:none}.cq-r{stroke:var(--bg);stroke-width:5;opacity:.6}
+.cq-t .liv{fill:color-mix(in srgb,var(--v) 20%,light-dark(#FFFDF4,#2b3a43));stroke:var(--v);stroke-width:3;cursor:pointer}
+.cq-t .liv:hover{fill:color-mix(in srgb,var(--v) 42%,var(--bg))}.cq-t .q{fill:var(--ocre)}
+.cq-mar{fill:none;stroke:light-dark(#3E6E88,#8FBBD0);stroke-width:3.5;stroke-dasharray:8 7}
+.cq-m{fill:var(--ink);stroke:var(--bg);stroke-width:9;paint-order:stroke;pointer-events:none}
+.cq-s{fill:#F5B81F;stroke:#5B3E00;stroke-width:2.5;stroke-linejoin:round;pointer-events:none}
+.cq-l{stroke:var(--ink);stroke-width:2.5}.cq-pt{fill:var(--ink)}
+.cq-g button{position:absolute;width:5.3%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2.5px solid var(--v);background:var(--bg);color:var(--ink);padding:0;display:grid;place-items:center;font-size:clamp(13px,3cqmin,26px);font-weight:800;line-height:1;cursor:pointer}
+.cq-g button.st{background:#F5B81F;color:#2b1d00;border-color:#5B3E00}.cq-g button:hover,.cq-g button.q{background:var(--v);color:var(--bg)}
+/* O rodapé passa para a coluna da esquerda, para o mapa ter a altura toda */
+.j-conquista .du-esq .arr-pe{margin-top:auto;padding:0;border:0;min-height:0;background:none;position:static}.j-conquista .du-esq .arr-pe p{font-size:clamp(16px,1.4vw,22px)}
+/* Enquanto escolhem, e no fim, o mapa é o que interessa */
+.j-conquista.f-casa .du-corpo,.j-conquista.f-fim .du-corpo{grid-template-columns:minmax(300px,.8fr) minmax(0,1.2fr)}
+.cq-caixa{border:4px solid var(--v);border-radius:18px;padding:clamp(14px,2.4vh,28px);display:grid;gap:clamp(8px,1.6vh,18px);font-size:clamp(19px,2vw,30px)}
+.cq-caixa p,.cq-dica,.cq-era{margin:0}.cq-caixa h2{margin:0;font-size:clamp(32px,4.2vw,64px);line-height:1.05;overflow-wrap:anywhere}
+.cq-caixa div{display:flex;flex-wrap:wrap;gap:12px}.cq-caixa .btn{font-size:clamp(18px,1.7vw,26px);padding:12px 22px}
+.cq-dica{font-size:clamp(19px,2vw,30px)}.cq-era{font-size:clamp(18px,1.8vw,27px);border-radius:12px;padding:10px 14px;background:var(--sup)}
+.cq-nomes{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}.cq-nomes li{border-radius:10px;background:var(--sup);padding:6px 12px;font-size:clamp(17px,1.6vw,25px);font-weight:600}
+.cq-aj{align-self:flex-start;font-size:clamp(16px,1.3vw,20px)}
+.cq-fim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;text-align:left}
+.cq-fim div{border:3px solid var(--e0);border-radius:14px;padding:8px 12px}.cq-fim .e1{border-color:var(--e1)}
+.cq-fim h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:clamp(18px,1.6vw,25px)}.cq-fim h3 svg{width:1.2em;flex:none}
+.du-fim .cq-fim p{font-size:clamp(15px,1.25vw,20px);line-height:1.35}
+.j-conquista .du-fim{gap:8px}.j-conquista .du-fim>h2{font-size:clamp(28px,3.2vw,50px)}.j-conquista .du-fim>svg{width:clamp(50px,8vh,80px)}
+.j-conquista .du-outra{margin-top:4px;padding-top:10px;gap:10px}
+@media(max-width:800px){
+ .cq{container-type:inline-size;height:auto;width:min(100%,300px);margin:auto}.f-casa .cq,.f-fim .cq{width:100%}.cq-g{width:100%}
+ .j-conquista.f-casa .du-corpo,.j-conquista.f-fim .du-corpo{grid-template-columns:minmax(0,1fr)}
+ .cq-fim{grid-template-columns:minmax(0,1fr)}.cq-g button{width:5.6%}
+}
