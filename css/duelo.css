@@ -1,4 +1,4 @@
-/* Jogos de equipa contra equipa (js/duelo.js) e o tabuleiro do jogo do galo (js/galo.js) */
+/* Jogos de equipa contra equipa (js/duelo.js) e os tabuleiros do jogo do galo (js/galo.js) e do 4 em linha (js/linha4.js) */
 .du,.du-prep{--e0:light-dark(#C63A22,#FF8A73);--e1:light-dark(#1F55A5,#8DB8FF)}
 /* Preparação */
 .du-turmas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}.du-turmas .chip{font-size:20px;font-weight:700;padding:10px 24px;min-height:52px}
@@ -19,6 +19,8 @@
 .du-prontos .du-entra{padding-top:8px}.du-apaga{border-color:transparent;color:var(--ink2)}
 /* Peças */
 .ga-p{display:block;fill:none;stroke-width:17;stroke-linecap:round;stroke:var(--e0)}.ga-p.p1{stroke:var(--e1)}
+/* Peças do 4 em linha: cheia com uma cruz ou em anel, para se distinguirem também a preto e branco */
+.l4-p{display:block;fill:none;stroke:var(--e1);stroke-width:23}.l4-p.p0{fill:var(--e0);stroke:none}.l4-p.p0 path{stroke:var(--bg);stroke-width:13;stroke-linecap:round}
 /* Partida */
 .vez0{--v:var(--e0)}.vez1{--v:var(--e1)}
 .du-corpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,33vw,540px);gap:18px;padding:12px 16px}
@@ -58,6 +60,21 @@
 .joga .ga-g button:not(.cheia){cursor:pointer;background:color-mix(in srgb,var(--v) 16%,var(--bg));color:var(--ink)}
 .joga .ga-g button:not(.cheia) span{opacity:1;font-size:clamp(28px,3.4vw,52px)}
 .joga .ga-g button:not(.cheia):hover{background:color-mix(in srgb,var(--v) 38%,var(--bg))}
+.du-ronda{color:var(--ink2);font-weight:600;font-size:.8em}
+/* 4 em linha: cada coluna é um botão, com o número em cima */
+.l4-g{width:min(100cqw,108cqh);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 6px 6px;border-radius:12px;background:linear-gradient(var(--sup2),var(--sup2)) 0 100%/100% calc(100% - var(--h)) no-repeat;--h:clamp(34px,4vw,60px)}
+.l4-g button{border:0;padding:0;background:none;display:grid;grid-template-rows:var(--h);cursor:default;color:var(--ink2);border-radius:12px}
+.l4-g b{display:grid;place-items:center;font-size:clamp(20px,2.2vw,34px)}
+.l4-g i{aspect-ratio:1;margin:7%;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.l4-g svg{width:100%;height:100%;border-radius:50%}
+.l4-g .linha{outline:clamp(4px,.45vw,7px) solid var(--ocre);outline-offset:1px}
+.l4-g .ult svg{animation:l4cai .45s cubic-bezier(.5,0,.8,.6)}
+@keyframes l4cai{from{transform:translateY(calc(var(--n)*-114%))}}
+.joga .l4-g button:not(.cheia){cursor:pointer;color:var(--ink);background:color-mix(in srgb,var(--v) 20%,transparent)}
+.joga .l4-g button:not(.cheia) b{font-size:clamp(28px,3.2vw,50px)}
+.joga .l4-g button:not(.cheia):hover{background:color-mix(in srgb,var(--v) 45%,transparent)}
+.joga .l4-g .cai{outline:4px dashed var(--v);outline-offset:-4px}
+.joga .l4-g .cheia b{opacity:.3}
 /* Fim */
 .du-fim{margin:auto;display:grid;justify-items:center;gap:12px;text-align:center}.du-fim>svg{width:clamp(80px,13vh,130px)}
 .du-fim h2{margin:0;font-size:clamp(30px,4vw,62px)}.du-fim.e0 h2{color:var(--e0)}.du-fim.e1 h2{color:var(--e1)}.du-fim p{margin:0;font-size:clamp(18px,1.8vw,28px)}
@@ -67,13 +84,13 @@
 .du-como{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:14px 16px}.du-como h2{margin:0;text-align:center;font-size:clamp(28px,3.6vw,54px)}
 .du-como ol{flex:1;margin:0 auto;padding:0;list-style:none;display:grid;align-content:center;gap:16px;width:min(100%,1000px)}
 .du-como li{display:flex;align-items:center;gap:22px;padding:16px 24px;border-radius:18px;background:var(--sup);font-size:clamp(18px,1.9vw,29px);line-height:1.25}
-.du-como li>span{font-size:clamp(34px,4vw,60px);line-height:1}.du-como li b{display:block;font-size:1.3em}
+.du-como li>span{flex:none;font-size:clamp(34px,4vw,60px);line-height:1}.du-como li b{display:block;font-size:1.3em}
 .du-como .du-eqs{justify-content:center;padding-top:10px}
 .du-e0{color:var(--e0)}.du-e1{color:var(--e1)}
 @media(max-width:800px){
  .du-tema{grid-template-columns:minmax(0,1fr)}
  .du-corpo{grid-template-columns:minmax(0,1fr);flex:none;padding:10px;gap:12px}.du-esq{overflow:visible}.du-dir{order:-1}
- .du-tab{container-type:normal;flex:none}.ga-g{width:min(100%,210px);gap:5px}.f-casa .ga-g{width:min(100%,320px)}
+ .du-tab{container-type:normal;flex:none}.ga-g{width:min(100%,210px);gap:5px}.f-casa .ga-g{width:min(100%,320px)}.l4-g{width:min(100%,240px)}.f-casa .l4-g{width:min(100%,360px)}
  .du-gq,.du .opcs{grid-template-columns:minmax(0,1fr)}.du .op{min-height:52px}
  .du .img-q svg,.du .img-q img,.du .graf svg{max-height:240px}
  .du .arr-pe{flex:none;flex-wrap:wrap;min-height:0}.du .arr-pe p{flex:1 1 100%}.du .arr-pe .btn{max-width:none;flex:1}
