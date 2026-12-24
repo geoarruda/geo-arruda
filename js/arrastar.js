@@ -9,7 +9,7 @@
    O jogo da imagem mistério (sem peças: a turma responde sentada) está em js/misterio.js.
    O jogo «Mais ou menos?» (a turma toda aposta) também, e está em js/mais.js.
    O debate «De que lado estás?» também, e está em js/lado.js.
-   Os jogos de equipa contra equipa (jogo do galo) também: js/duelo.js e js/galo.js.
+   Os jogos de equipa contra equipa (jogo do galo e 4 em linha) também: js/duelo.js, js/galo.js e js/linha4.js.
    O motor está em js/arrastar-motor.js, os conteúdos em js/arrastar-dados.js e os desenhos em js/arrastar-figuras.js.
    ===================================================================== */
 var ARR = { jogo: null, nivel: 0, pecas: [], motor: null };
