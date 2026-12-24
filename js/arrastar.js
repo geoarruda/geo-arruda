@@ -45,7 +45,7 @@ function arrAbrir(app, j, nivel) {
 function arrFechar() {
   if (ARR.motor) { ARR.motor.desligar(); ARR.motor = null; }
   var el = $('#arr'); if (!el) return;
-  if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+  if (document.fullscreenElement && !emAula()) document.exitFullscreen().catch(function () {});
   el.remove(); document.body.classList.remove('arr-aberto'); ARR.jogo = null;
 }
 /* Muda de nível sem sair do ecrã inteiro. */
@@ -78,14 +78,15 @@ function arrBarra(solucao) {
   var j = ARR.jogo;
   return '<div class="pb"><span class="tt">' + esc(j.t) + '</span>' +
     (j.niveis.length > 1 ? '<span class="arr-niveis">' + j.niveis.map(function (x, i) { return '<button class="btn s' + (i === ARR.nivel ? ' on' : '') + '" data-nivel="' + i + '"' + (i === ARR.nivel ? ' aria-current="true"' : '') + '>' + esc(x.n) + '</button>'; }).join('') + '</span>' : '') +
-    '<button class="btn s" id="arrRe">Recomeçar</button><button class="btn s" id="arrSol">' + solucao + '</button><button class="btn s" id="arrEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button><button class="btn s p" id="arrSair">' + (CAD.voltar ? 'Voltar ao caderno' : 'Sair') + '</button></div>';
+    '<button class="btn s" id="arrRe">Recomeçar</button><button class="btn s" id="arrSol">' + solucao + '</button><button class="btn s" id="arrEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button>' + (emAula() && !CAD.voltar ? '' : '<button class="btn s p" id="arrSair">' + (CAD.voltar ? 'Voltar ao caderno' : 'Sair') + '</button>') + '</div>';
 }
 function arrBarraLigar(el, solucao) {
   $$('[data-nivel]', el).forEach(function (b) { b.onclick = function () { arrNivel(+b.dataset.nivel); }; });
   $('#arrRe').onclick = arrComecar;
   $('#arrSol').onclick = solucao;
-  $('#arrEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
-  $('#arrSair').onclick = function () { location.hash = CAD.voltar ? '#caderno/' + CAD.voltar : ARR.jogo.lista || '#arrastar'; };
+  $('#arrEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) aulaEcra(el).requestFullscreen().catch(function () {}); };
+  /* Durante uma aula sai-se pela barra de baixo. */
+  if ($('#arrSair')) $('#arrSair').onclick = function () { location.hash = CAD.voltar ? '#caderno/' + CAD.voltar : ARR.jogo.lista || '#arrastar'; };
 }
 
 function arrComecar() {

@@ -6,6 +6,7 @@ var TREINO = { u: '', c: '', d: '', n: 10, tempo: false };
 
 /* Ícones de linha do Início e dos menus (24×24, todos com o mesmo traço). */
 var ICONES = {
+  aulas: '<path d="M9 6h11M9 12h11M9 18h11M4 5l1-.6V8M3.6 11.2c.3-.9 1.9-.9 1.9.2 0 .8-1.9 1.6-1.9 2.4h2M3.8 16.6c.6-.6 1.8-.4 1.8.4 0 .6-.5.8-1 .8.6 0 1.1.3 1.1.9 0 .9-1.4 1.1-2 .4"/>',
   caderno: '<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h4M12 12h4M4 7h3M4 12h3M4 17h3"/>',
   quizzes: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
   jogos: '<path d="M12 3v18M3 12h18M12 3L9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/>',
@@ -41,10 +42,12 @@ function render() {
   var r = (location.hash || '#inicio').slice(1) || 'inicio', parte = '';
   if (r.indexOf('caderno/') === 0) { parte = r.slice(8); r = 'caderno'; }
   if (r.indexOf('arrastar/') === 0) { parte = r.slice(9); r = 'arrastar'; }
+  if (r.indexOf('aula/') === 0) { parte = r.slice(5); r = 'aula'; }
   if (r === 'praticar' || r === 'atividades') r = 'quizzes';
   if (r === 'murdoku') r = 'fichas';
-  if (['inicio', 'quizzes', 'mapas', 'imprimir', 'caderno', 'fichas', 'bingo', 'espacos', 'arrastar', 'lugares', 'links', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
+  if (['inicio', 'aulas', 'aula', 'quizzes', 'mapas', 'imprimir', 'caderno', 'fichas', 'bingo', 'espacos', 'arrastar', 'lugares', 'links', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
   menuMarcar(r);
+  aulaBarra(r);
   var app = $('#app');
   if (r !== 'imprimir') IMP.sel = '';
   if (r !== 'fichas') MUR.sel = '';
@@ -53,6 +56,8 @@ function render() {
   cadChip(r);
   if (r !== 'arrastar') arrFechar();
   if (r === 'inicio') renderInicio(app);
+  else if (r === 'aulas') renderAulas(app);
+  else if (r === 'aula') renderAula(app, parte);
   else if (r === 'quizzes') renderQuizzes(app);
   else if (r === 'mapas') renderMapas(app);
   else if (r === 'imprimir') renderImprimir(app);
@@ -86,6 +91,7 @@ function ligarCartoes(el) {
    Daqui saem os dois menus e o Início. [endereço, ícone, nome, descrição] */
 var ATALHOS = {
   projetar: [
+    ['#aulas', 'aulas', 'Aulas preparadas', 'Tudo escolhido antes e por ordem.'],
     ['#caderno', 'caderno', 'Caderno', 'A matéria para passar do quadro.'],
     ['#quizzes', 'quizzes', 'Quizzes', 'Com equipas ou com a turma toda.'],
     ['#arrastar', 'jogos', 'Jogos', 'Um aluno de cada vez, no computador.'],
@@ -181,6 +187,7 @@ function renderAjuda(app) {
       '<p>Se um aluno disser a resposta, podes clicar nela antes de a revelar: fica marcada e o site sugere logo se a turma acertou.</p>' +
       '<table class="t"><tbody><tr><td><kbd>→</kbd> ou <kbd>Espaço</kbd></td><td>Mostra a resposta; se já estiver à vista, passa à seguinte</td></tr><tr><td><kbd>←</kbd></td><td>Volta à pergunta anterior</td></tr><tr><td><kbd>R</kbd></td><td>Mostra a resposta (nos turnos, se a equipa ainda não respondeu, conta como ninguém acertou)</td></tr><tr><td><kbd>L</kbd></td><td>Lê a pergunta em voz alta (outra vez para parar). Também há o botão 🔊 Ouvir</td></tr><tr><td><kbd>T</kbd></td><td>Inicia ou pausa o cronómetro</td></tr><tr><td><kbd>F</kbd></td><td>Ecrã inteiro</td></tr><tr><td><kbd>Esc</kbd></td><td>Sair da atividade</td></tr></tbody></table>' +
       '<p>Funciona bem com um comando de apresentações sem fios (as setas avançam e recuam).</p>') +
+    sec('Preparar uma aula', '<ol><li>Em <b>Projetar</b> → <b>Aulas preparadas</b>, carrega em <b>Preparar aula</b>. Só aqui é preciso entrares com a tua conta Google.</li><li>Dá um nome à aula e junta os passos: apontamentos do Caderno, quizzes e jogos. Com as setas ↑ e ↓ mudas a ordem.</li><li>Carrega em <b>Guardar aula</b>.</li><li>Na sala, abre a mesma página e carrega em <b>Abrir</b>. Não precisas de entrar na conta. Em baixo fica uma barra com os passos: carrega em <b>Passo seguinte</b>, ou no número de um passo para saltares para ele.</li></ol><p>Para repetires a aula noutra turma com alguma diferença, usa <b>Duplicar</b>. As fichas em papel não entram na aula: imprime-as antes.</p>') +
     sec('Tipos de atividade', '<ul><li><b>Escolha múltipla</b> e <b>Verdadeiro ou falso</b>.</li><li><b>Resposta rápida</b>: a pergunta aparece, os alunos respondem no caderno ou no quadro branco, tu mostras a resposta e marcas quem acertou.</li><li><b>Mapa</b>: clicar num país ou no sítio de uma cidade, no mapa-mundo, no mapa de Portugal (distritos) ou no mapa da Área Metropolitana de Lisboa (concelhos). Usa + e − para aproximar.</li><li><b>Imagens</b>: as perguntas de escolha múltipla, verdadeiro ou falso, resposta rápida e caça ao erro podem ter uma ilustração do site ou uma fotografia tua.</li><li><b>Gráfico ou tabela</b>: ler barras, linhas, pirâmides etárias ou tabelas e responder.</li><li><b>Caça ao erro</b>: encontrar a palavra errada na frase e escolher a correção.</li><li><b>Qual é o intruso?</b>: quatro palavras, e uma não pertence ao grupo. A equipa diz qual é e explica porquê. Estão nos quizzes, por tema.</li><li><b>Desafio relâmpago</b>: qualquer quiz com 10 ou 20 segundos e resposta automática no fim do tempo.</li></ul>') +
     sec('Encontrar o que queres', '<p>O menu tem dois grupos: <b>Projetar</b>, com o que se usa na aula, e <b>Imprimir</b>, com as folhas A4. Em <b>Links</b> estão os sítios de fora: Google Maps, Google Earth, IPMA e outros. No Início está tudo à vista.</p><p>Em <b>Quizzes</b>, <b>Jogos</b> e <b>Fichas de aula</b>, carrega num tema para veres só o que há sobre ele. O que junta várias matérias aparece em todas elas. O tema fica escolhido quando mudas de página. Para voltares a ver tudo, carrega em <b>Tudo</b>.</p>') +
     sec('Mapas, Lugares, mapas para imprimir e fichas', '<ul><li><b>Mapas</b>: o mapa-mundo por cores (continentes, natalidade, IDH…). Passa a seta por um país (ou toca nele) para ver o valor e a capital. Podes comparar dois mapas e esconder os nomes.</li><li><b>Lugares</b>: fotos de sítios reais. Clica na foto para a projetar em ecrã inteiro e usa as setas para passar à seguinte. “Ver no mapa” abre o Google Maps em satélite. Em “Lisboa que mudou” cada sítio diz o que era antes e o que é hoje. Em “Paisagens do mundo”, “Esconder nomes” baralha as fotos e esconde o nome e o mapa: os alunos adivinham e tu carregas em “Mostrar resposta”.</li><li><b>Mapas para imprimir</b> (em Imprimir): escolhe o mapa, “Mudo” ou “Com nomes”, e carrega em Imprimir.</li><li><b>Fichas de aula</b>: folhas A4 por ano e tema. “Ficha” abre a folha dos alunos, “Soluções” a do professor e “Word” descarrega a ficha para editares. Os Murdokus também estão aqui: projeta primeiro “Como se joga” e depois imprime um caso.</li></ul>') +
@@ -201,6 +208,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$
 (async function () {
   var t = setTimeout(function () { $('#app').innerHTML = '<div class="wrap sec"><p>A carregar os teus dados…</p></div>'; }, 400);
   await iniciarDados();
+  aulaRetomar();
   clearTimeout(t);
   render();
 })();

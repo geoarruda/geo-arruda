@@ -126,7 +126,7 @@ function cadPainel(id) {
 }
 function cadAbrirRecurso(tipo, v) {
   /* A janela "Projetar" fica fora do Caderno: em ecrã inteiro não se via. */
-  var sai = document.fullscreenElement ? document.exitFullscreen().catch(function () {}) : Promise.resolve();
+  var sai = document.fullscreenElement && !emAula() ? document.exitFullscreen().catch(function () {}) : Promise.resolve();
   sai.then(function () {
     if (tipo === 'quiz') { cadMostrarRecursos(false); prepararSessao(v); return; }
     if (tipo === 'mapa') { MAPAS.a = v; MAPAS.comparar = false; }

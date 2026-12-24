@@ -410,7 +410,8 @@ async function sairSessao() {
 function fecharPalco() {
   pararTempo(); calar(); document.removeEventListener('keydown', teclasPalco);
   $('#palco').hidden = true; $('#palco').innerHTML = ''; document.body.style.overflow = '';
-  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  try { if (document.fullscreenElement && !emAula()) document.exitFullscreen(); } catch (e) {}
+  if (S.modo === 'projetar' && S.fim) aulaQuizFeito(S.quiz.id);
   S = null; render();
 }
 function teclasPalco(e) {

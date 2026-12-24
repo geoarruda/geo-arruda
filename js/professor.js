@@ -445,7 +445,12 @@ function pacoteDados(semResultados) {
 function importarPacote(j) {
   if (!j || j.app !== 'geo-arruda') throw new Error('Este ficheiro não parece ser uma cópia do Geo Farruda.');
   var n = 0;
-  COLS.forEach(function (c) { (j[c] || []).forEach(function (x) { if (x && x.id) { guardar(c, x); n++; } }); });
+  COLS.forEach(function (c) { (j[c] || []).forEach(function (x) {
+    if (!x || !x.id) return;
+    /* Uma cópia antiga não apaga as aulas preparadas depois dela. */
+    if (c === 'config' && x.id === 'geral') x = Object.assign({}, x, { aulas: Object.assign({}, aulasMapa(), x.aulas) });
+    guardar(c, x); n++;
+  }); });
   return n;
 }
 function blocoCopias(pc) {
