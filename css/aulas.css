@@ -28,5 +28,3 @@
 @media(max-width:900px){.aula-ed{grid-template-columns:minmax(0,1fr);gap:20px}.aula-esq{position:static;max-height:none}}
 @media(max-width:600px){#aulaBarra{gap:6px;padding:0 8px}#aulaBarra li:not(:has(.on)){display:none}#aulaBarra .onde{font-size:13px}#aulaBarra .btn{padding:6px 9px;font-size:13px}.aula-item{flex-wrap:wrap}.aula-item .tx{flex:1 1 180px}.aula-item .bs{max-width:none}.em-aula .esp-topo{bottom:56px}}
 @media print{.em-aula main{padding:0!important}}
-/* Início com quatro colunas: a aula preparada ocupa duas e os links ficam numa linha só, sem buracos. */
-@media(min-width:1090px){.inicio .atalho[href="#aulas"]{grid-column:span 2}.inicio .atalhos .ini-links{grid-column:1/-1}}
