@@ -493,7 +493,7 @@ function vistaDocumentos(pc) {
     '<div class="barra-acoes"><button class="btn r" id="dG">Guardar</button>' + (ok ? '<button class="btn d" id="dA">Remover ligação</button>' : '') + '</div></div>' +
     '<div class="prev"><h3 style="margin-top:0">Como preparar a pasta (uma vez)</h3><ol style="padding-left:20px;margin:0 0 12px">' +
     '<li>Entra no <b>OneDrive</b> com a tua conta da escola (ou no Google Drive).</li><li>Cria uma pasta, por exemplo <i>Geografia 26-27</i>, e dentro as subpastas que quiseres.</li>' +
-    '<li>Clica na pasta com o botão direito → <b>Partilhar</b>. Escolhe <b>Pessoas específicas</b>, escreve o e-mail da coordenadora e dá-lhe permissão para editar (ou só ver).</li>' +
+    '<li>Clica na pasta com o botão direito → <b>Partilhar</b>. Escolhe <b>Pessoas específicas</b>, escreve os e-mails dos professores que vão usar a pasta e escolhe se podem editar ou só ver.</li>' +
     '<li>Copia o endereço da pasta (barra de endereço do navegador) e cola-o aqui ao lado.</li></ol>' +
     '<p style="margin:0;color:var(--ink2);font-size:15px">Os ficheiros ficam como os carregaste (PowerPoint, Word, Excel, PDF, imagens). Abrem no navegador sem instalar nada, descarregam-se, renomeiam-se e movem-se entre pastas. Ficheiros apagados vão para a reciclagem e cada ficheiro guarda versões anteriores.</p></div></div>';
   $('#dG').onclick = function () {
