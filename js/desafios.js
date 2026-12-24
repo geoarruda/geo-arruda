@@ -431,7 +431,11 @@ function desGrafico(d, fs) {
   for (i = 0; i <= me; i += passo) g += '<path class="g" d="M' + x0 + ',' + Y(i) + 'H' + (W - 30) + '"/><text x="' + (x0 - 12) + '" y="' + (Y(i) + 6) + '" text-anchor="end">' + i + ' €</text>';
   if (lim) g += '<path class="l" d="M' + X(lim) + ',24V' + y0 + '"/>';
   g += '<path class="l" d="M' + x0 + ',' + Y(max) + 'H' + (W - 30) + '"/>';
-  fs.forEach(function (n, k) { var p = X(cs[k].min) + ',' + Y(cs[k].eur); (iguais[p] = iguais[p] || []).push(n); });
+  /* Grupos quase no mesmo ponto ficam lado a lado, para se lerem todos os números. */
+  fs.forEach(function (n, k) {
+    var x = X(cs[k].min), y = Y(cs[k].eur), p = Object.keys(iguais).filter(function (q) { q = q.split(','); return Math.abs(q[0] - x) < 26 && Math.abs(q[1] - y) < 26; })[0] || x + ',' + y;
+    (iguais[p] = iguais[p] || []).push(n);
+  });
   return '<figure class="des-graf"><figcaption>' + (d.sobra ? 'Tempo em viagem' : 'Tempo') + ' e dinheiro de cada grupo</figcaption><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfico com o tempo e o dinheiro de cada grupo. Os valores estão na tabela.">' + g + Object.keys(iguais).map(function (p) {
     return iguais[p].map(function (n, k) { return '<g transform="translate(' + p + ') translate(' + (k * 30 - (iguais[p].length - 1) * 15) + ' 0)" class="' + (desFalhou(n) ? 'mau' : '') + '"><circle r="17"/><text y="7" text-anchor="middle">' + (n + 1) + '</text></g>'; }).join('');
   }).join('') + '<text x="' + (W - 30) + '" y="' + (H - 8) + '" text-anchor="end">Mais tempo →</text><text x="' + x0 + '" y="' + (H - 8) + '">↑ Mais dinheiro. A tracejado: os limites.</text></svg></figure>';
