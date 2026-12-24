@@ -1,6 +1,6 @@
 /* =====================================================================
    DESAFIOS EM GRUPO: os conteúdos. O molde está em js/desafios.js.
-   Um desafio novo é uma entrada em DESAFIOS. Há três tipos:
+   Um desafio novo é uma entrada em DESAFIOS. Há quatro tipos:
 
    tipo 'percurso': os grupos ligam lugares, uma ligação de cada vez.
      de, para      ids de SITIOS; max: dinheiro; meios: quantos meios de transporte diferentes, no mínimo
@@ -15,10 +15,17 @@
      missoes       1 se cada parte é uma missão com respostas certas (certo: 1). Convém haver duas certas em cada uma, para os
                    grupos acertarem com percursos diferentes. As opções têm g: [longitude, latitude], partida é a cidade de onde
                    saem e cada parte tem porque, a explicação que aparece no fim
+     ordem         1 se o código da folha segue a ordem das partes (ida, prenda, volta). Uma parte com repete: 1 tem as
+                   mesmas opções de outra: não se escreve outra vez nos dados. A folha tem um quadro para somar
+     sobra         { total, min, n }: minutos que há, os que têm de sobrar das viagens e o nome desse tempo
      max, un       dinheiro que há para gastar (só se as opções tiverem custo)
      O resultado fica escondido até se carregar em «E depois?»:
        anos        acontecimentos, um a um: { t, ic, d, perde: { opção: n }, protege: { opção: n } }, a partir de inicio
        indicadores [id, nome, valor no início], de 0 a 10, mudados pelo ef de cada opção
+
+   tipo 'passeio': os grupos escolhem sítios, a ordem e o transporte de cada viagem, e somam (js/desafios-passeio.js).
+     zonas, partida, sitios { n, ic, z: zona, t: minutos, c: euros, e: estrelas }, limite: minutos, min: quantos sítios
+     viagens       [zona, zona, e [minutos, euros] de cada um dos modos, ou null se não serve]; perto: dentro da zona
 
    tipo 'orientacao': os grupos andam num mapa com latitudes e longitudes, um passo de cada vez (js/desafios-orientacao.js).
      lon, lat      [menor, maior], em graus; partida, chegada: [longitude, latitude]
@@ -41,44 +48,52 @@
    Nos textos, {max} é o dinheiro e {total} é o dinheiro mais o que já foi gasto (gasto).
    ===================================================================== */
 var DESAFIOS = [
-  { id: 'maria-em-lisboa', ano: 8, nivel: 'Fácil', par: ['maria-em-alvalade', 'viagem-da-maria'], grupo: 'As viagens da Maria', ic: '🚇', t: 'A Maria em Lisboa', d: 'De Alcântara ao Oceanário: metro, autocarro, Uber ou trotinete? No médio vai a Alvalade, com condições. No difícil, de Braga ao Algarve.',
-    cad: ['tra-escolha', 'tra-modos', 'tra-redes'], tipo: 'escolha',
-    historia: ['A Maria tem **19 anos**. Está em **Alcântara** e quer ir ao **Oceanário**.', 'Tem **{max} €** para a viagem e para o almoço.'],
-    pede: 'Como é que a Maria vai?',
-    regras: ['Decidam **o que é mais importante** para vocês.', 'Escolham **um transporte**.', 'No fim, o porta-voz defende a escolha à frente da turma.'],
-    max: 20, passo: 5, un: '€', fig: 'lisboa', figAlt: 'Mapa simplificado de Lisboa, com o caminho do comboio, do autocarro e do metro entre Alcântara e o Oceanário',
+  { id: 'maria-em-alvalade', ano: 8, nivel: 'Fácil', par: ['maria-em-lisboa', 'viagem-da-maria'], grupo: 'As viagens da Maria', ic: '🚋', t: 'A Maria vai a Alvalade', d: 'Uma tarde com a avó: ida, prenda e volta com 20 €. No médio, um dia inteiro a visitar Lisboa. No difícil, de Braga ao Algarve.',
+    cad: ['tra-escolha', 'tra-modos', 'tra-redes', 'tra-rede'], tipo: 'escolha', ordem: 1,
+    historia: ['São **14 horas**. A Maria sai de **Alcântara** para passar a tarde com a avó, em **Alvalade**.', 'Tem **{max} €** para a ida, uma prenda e a volta. Às **18 horas** tem de estar em casa.'],
+    pede: 'Como vai, o que leva e como volta?',
+    regras: ['Não pode gastar mais de **{max} €**.', 'Tem de estar com a avó pelo menos **2 horas**.', 'Decidam **o que é mais importante** e só depois escolham.', 'No fim, o porta-voz diz quanto gastaram, quanto tempo ficaram e **se valeu a pena**.'],
+    max: 20, passo: 1, un: '€', sobra: { total: 240, min: 120, n: 'Com a avó' }, fig: 'alvalade', figAlt: 'Mapa simplificado de Lisboa, com o caminho do elétrico e do metro entre Alcântara e Alvalade',
     partes: [{ id: 'razao', n: 'O mais importante é…', caixa: 'O mais importante', razao: 1, min: 1, max: 1, ops: [
-      { id: 'r-tempo', ic: '⏱️', n: 'Chegar depressa' }, { id: 'r-preco', ic: '💶', n: 'Gastar pouco' }, { id: 'r-conforto', ic: '😌', n: 'Ir com conforto' }, { id: 'r-ambiente', ic: '🌱', n: 'Poluir pouco' } ] },
-      { id: 'como', n: 'Os transportes', caixa: 'O transporte', min: 1, max: 1, ops: [
-      { id: 'comboio', ic: '🚆', n: 'Comboio', sim: 'Direto e sentada.', nao: 'Só há um por hora.', t: 55, c: 2 },
-      { id: 'autocarro', ic: '🚌', n: 'Autocarro 728', sim: 'Direto e com vista.', nao: 'Para muitas vezes.', t: 60, c: 2 },
-      { id: 'metro', ic: '🚇', n: 'Elétrico e metro', sim: 'Passa muitas vezes.', nao: 'Muda duas vezes.', t: 50, c: 2 },
-      { id: 'uber', ic: '🚗', n: 'Uber', sim: 'De porta a porta.', nao: 'Caro, e polui mais.', t: 25, c: 14 },
-      { id: 'trotinete', ic: '🛴', n: 'Trotinete Lime', sim: 'Sai logo, sem esperar.', nao: 'Cansa, e se chover?', t: 45, c: 8 } ] }],
+      { id: 'r-avo', ic: '👵', n: 'Tempo com a avó' }, { id: 'r-prenda', ic: '🎁', n: 'Uma boa prenda' }, { id: 'r-poupar', ic: '💶', n: 'Poupar dinheiro' }, { id: 'r-ambiente', ic: '🌱', n: 'Poluir pouco' } ] },
+      { id: 'ida', n: 'Os transportes, para ir e para voltar', caixa: 'Ida', min: 1, max: 1, ops: [
+      { id: 'i-metro', ic: '🚋', n: 'Elétrico e metro', sim: 'Passam muitas vezes.', nao: 'Muda uma vez, vai cheio.', t: 50, c: 2 },
+      { id: 'i-gira', ic: '🚲', n: 'Bicicleta Gira', sim: 'Não polui nem espera.', nao: 'Subidas. E se chover?', t: 40, c: 2 },
+      { id: 'i-uber', ic: '🚗', n: 'Uber', sim: 'De porta a porta.', nao: 'Caro, e polui mais.', t: 20, c: 10 },
+      { id: 'i-pe', ic: '🚶', n: 'A pé', sim: 'Grátis e não polui.', nao: 'São 8 km.', t: 100, c: 0 } ] },
+      { id: 'prenda', n: 'A prenda', caixa: 'Prenda', tres: 1, min: 1, max: 1, ops: [
+      { id: 'flores', ic: '💐', n: 'Flores', d: 'Duram poucos dias.', c: 4 },
+      { id: 'bolo', ic: '🎂', n: 'Bolo', d: 'Lancham as duas.', c: 8 },
+      { id: 'livro', ic: '📖', n: 'Livro', d: 'A avó adora ler.', c: 14 } ] },
+      { id: 'volta', n: 'A volta', caixa: 'Volta', repete: 1, min: 1, max: 1, ops: [
+      { id: 'v-metro', ic: '🚋', n: 'Metro e elétrico', t: 50, c: 2 }, { id: 'v-gira', ic: '🚲', n: 'Bicicleta Gira', t: 40, c: 2 }, { id: 'v-uber', ic: '🚗', n: 'Uber', t: 20, c: 10 }, { id: 'v-pe', ic: '🚶', n: 'A pé', t: 100, c: 0 } ] }],
     criterios: ['voto'],
-    folha: [['Porque escolheram este transporte?', 4], ['O que é que esta escolha tem de mau?', 2]],
-    debate: ['Que escolha poluía menos? E mais?', 'E se estivesse a chover?', 'E se a Maria tivesse 13 anos?', 'E se fossem quatro amigos?', 'Em 2026, Lisboa discutiu se devia acabar com as trotinetes partilhadas. O que acham?'],
-    fonte: 'Tempos e preços aproximados, já com a espera, arredondados para o jogo. Comboio, autocarro, elétrico e metro: CP, Carris, Metropolitano de Lisboa e Rome2Rio (2026). Uber: estimativa a partir do preço dos táxis. Trotinete: estimativa a partir de preços antigos da Lime. Mapa simplificado, elaboração própria.' },
+    folha: [['Gastámos ______ € e ficámos ______ minutos com a avó. Valeu a pena, porque', 3]],
+    debate: ['Quem pagou para ganhar tempo? Quanto custou cada 10 minutos?', 'Pode-se ir de uma maneira e voltar de outra?', 'E se estivesse a chover?', 'E se a avó voltasse com ela?'],
+    fonte: 'Tempos e preços aproximados, já com a espera, arredondados para o jogo: cálculo próprio a partir de Carris, Metropolitano de Lisboa, Gira e Rome2Rio (2026). Uber: estimativa a partir do preço dos táxis. Prendas: preços inventados. Mapa simplificado, elaboração própria.' },
 
-  { id: 'maria-em-alvalade', ano: 8, nivel: 'Médio', ic: '🚇', t: 'A Maria vai a Alvalade', d: 'De Alcântara a Alvalade, com pouco dinheiro e hora para chegar.',
-    cad: ['tra-escolha', 'tra-modos', 'tra-redes', 'tra-rede'], tipo: 'escolha',
-    historia: ['São **14 horas**. A Maria tem 16 anos, está em **Alcântara** e vai ter com a avó a **Alvalade**.', 'Tem **{max} €** e a avó espera por ela às **15 horas**.'],
-    pede: 'Que caminho faz a Maria?',
-    regras: ['Tem de chegar em **menos de 1 hora**.', 'Não pode gastar mais de **{max} €**.', 'Decidam **o que é mais importante** e só depois escolham.', 'No fim, o porta-voz defende a escolha à frente da turma.'],
-    max: 5, passo: 1, un: '€', limite: 60, fig: 'alvalade', figAlt: 'Mapa simplificado de Lisboa, com os caminhos do comboio, do elétrico, do autocarro e do metro entre Alcântara e Alvalade',
-    partes: [{ id: 'razao', n: 'O mais importante é…', caixa: 'O mais importante', razao: 1, min: 1, max: 1, ops: [
-      { id: 'r-tempo', ic: '⏱️', n: 'Chegar depressa' }, { id: 'r-pe', ic: '🦶', n: 'Andar pouco a pé' }, { id: 'r-mudar', ic: '🔁', n: 'Não mudar de transporte' }, { id: 'r-ambiente', ic: '🌱', n: 'Poluir pouco' } ] },
-      { id: 'como', n: 'Os caminhos', caixa: 'O caminho', min: 1, max: 1, ops: [
-      { id: 'eletrico', ic: '🚋', n: 'Elétrico e metro', sim: 'Passam muitas vezes.', nao: 'Muda uma vez, vai cheio.', t: 45, c: 2 },
-      { id: 'autocarro', ic: '🚌', n: 'Autocarro e metro', sim: 'Vai sentada, para perto.', nao: 'Muda uma vez, há trânsito.', t: 55, c: 2 },
-      { id: 'comboio', ic: '🚆', n: 'Comboio e a pé', sim: 'Não muda de transporte.', nao: 'No fim, 20 min a pé.', t: 50, c: 2 },
-      { id: 'gira', ic: '🚲', n: 'Bicicleta Gira', sim: 'Não polui nem espera.', nao: 'Subidas. E se chover?', t: 40, c: 2 },
-      { id: 'uber', ic: '🚗', n: 'Uber', sim: 'De porta a porta.', nao: 'Polui mais.', t: 20, c: 10 },
-      { id: 'pe', ic: '🚶', n: 'A pé', sim: 'Grátis e não polui.', nao: 'São 8 km.', t: 100, c: 0 } ] }],
-    criterios: ['voto'],
-    folha: [['Que caminhos não cumprem as regras? Porquê?', 2], ['Porque escolheram este caminho?', 3]],
-    debate: ['Que caminhos não cumpriam as condições?', 'E se a Maria tivesse 20 €?', 'E se fosse às 8 da manhã, com muito trânsito?', 'E se a avó fosse com ela?'],
-    fonte: 'Tempos e preços aproximados, já com a espera, arredondados para o jogo: cálculo próprio a partir de CP, Carris, Metropolitano de Lisboa, Gira e Rome2Rio (2026). Uber: estimativa a partir do preço dos táxis. Mapa simplificado, elaboração própria.' },
+  { id: 'maria-em-lisboa', ano: 8, nivel: 'Médio', ic: '🗺️', t: 'Um dia em Lisboa', d: 'Seis sítios para visitar, 50 € e seis horas. Que dia preparam?',
+    cad: ['tra-escolha', 'tra-modos', 'tra-redes', 'tra-rede'], tipo: 'passeio',
+    historia: ['A Maria tem **19 anos** e um dia livre. Sai de **Alcântara** às **10 horas** e tem de voltar até às **16 horas**.', 'Tem **{max} €** para viagens e entradas. O almoço vai na mochila.'],
+    pede: 'Que dia preparam para a Maria?',
+    regras: ['Têm **6 horas (360 minutos)** e **{max} €**.', 'Visitam **pelo menos 3 sítios** e voltam a Alcântara.', 'Na mesma zona vai-se a pé: **10 minutos, 0 €**.', 'As estrelas dizem quanto a Maria gosta de cada sítio.', 'No fim, o porta-voz diz quanto gastaram, quanto demoraram e **se valeu a pena**.'],
+    max: 50, passo: 5, un: '€', limite: 360, min: 3, partida: 'alc', fig: 'lisboa', figAlt: 'Mapa simplificado de Lisboa com quatro zonas: Belém, Alcântara, Centro e Parque das Nações',
+    zonas: { alc: 'Alcântara', bel: 'Belém', cen: 'Centro', par: 'Parque das Nações' },
+    modos: [['🚶', 'A pé'], ['🚌', 'Transportes'], ['🚗', 'Uber']], perto: [10, 0],
+    sitios: [
+      { n: 'Mosteiro dos Jerónimos', ic: '⛪', z: 'bel', t: 60, c: 9, e: 2 },
+      { n: 'Pastel de Belém no jardim', ic: '🥧', z: 'bel', t: 30, c: 2, e: 1 },
+      { n: 'Castelo de São Jorge', ic: '🏰', z: 'cen', t: 90, c: 9, e: 2 },
+      { n: 'Miradouro e Baixa', ic: '🌇', z: 'cen', t: 30, c: 0, e: 1 },
+      { n: 'Oceanário', ic: '🐠', z: 'par', t: 120, c: 25, e: 4 },
+      { n: 'Teleférico', ic: '🚡', z: 'par', t: 30, c: 8, e: 1 } ],
+    viagens: [
+      ['alc', 'bel', [50, 0], [30, 2], [10, 6]], ['alc', 'cen', [60, 0], [30, 2], [20, 8]], ['bel', 'cen', null, [40, 2], [20, 10]],
+      ['cen', 'par', null, [40, 2], [20, 10]], ['alc', 'par', null, [60, 2], [30, 14]], ['bel', 'par', null, [70, 2], [30, 16]] ],
+    criterios: ['voto', 'estrelas'],
+    folha: [['Gastámos ______ €, demorámos ______ minutos e juntámos ______ estrelas.', 0], ['Valeu a pena? Onde pagaram para poupar tempo, ou gastaram tempo para poupar dinheiro?', 3]],
+    debate: ['Quem gastou mais teve um dia melhor?', 'Onde é que valeu a pena pagar para ganhar tempo?', 'O que mudavam se tivessem só 30 €? E se tivessem mais uma hora?', 'Que dia poluiu menos?'],
+    fonte: 'Entradas para jovens de 19 anos, arredondadas: Museus e Monumentos de Portugal, Castelo de São Jorge e Oceanário (2026). Teleférico e pastel: aproximados. Tempos e transportes: cálculo próprio a partir de Carris, Metropolitano de Lisboa e Rome2Rio (2026). Uber: estimativa a partir do preço dos táxis. Mapa simplificado, elaboração própria.' },
 
   { id: 'perdido-no-deserto', ano: 7, nivel: 'Fácil', ic: '🧭', t: 'Perdido no deserto', d: 'Com um mapa, uma bússola e pouca água, os grupos procuram os poços pelas coordenadas até chegarem à aldeia.',
     cad: ['loc-rosa', 'loc-relativa', 'loc-linhas', 'loc-latitude', 'loc-absoluta'], tipo: 'orientacao',
@@ -243,6 +258,7 @@ var DES_CRIT = {
   rapido: { n: 'O mais rápido', f: 'Ganha o grupo que chega em **menos tempo**.' },
   barato: { n: 'O mais barato', f: 'Ganha o grupo que gasta **menos dinheiro**.' },
   familias: { n: 'Mais famílias', f: 'Ganha a aldeia que tiver **mais famílias** no fim.' },
+  estrelas: { n: 'Mais estrelas', f: 'Ganha o dia com **mais estrelas**. Se houver empate, ganha quem **gastou menos**.' },
   missoes: { n: 'Mais missões', f: 'Ganha quem acertar em **mais missões**. Se houver empate, ganha a **viagem mais curta**.' },
   agua: { n: 'Menos água', f: 'Ganha o grupo que chega à aldeia com **menos água gasta**.' },
   pontos: { n: 'Mais pontos', f: 'Ganha o bairro com **mais pontos** no total.' },
@@ -255,22 +271,16 @@ var DES_MEIOS = { comboio: { n: 'Comboio', ic: '🚆', cor: '#8b1e3f' }, autocar
 var DES_LISBOA = {
   norte: [[-9.23, 38.6955], [-9.216, 38.6918], [-9.2057, 38.694], [-9.193, 38.6957], [-9.1757, 38.6992], [-9.16, 38.7028], [-9.1445, 38.7048], [-9.1363, 38.7066], [-9.1235, 38.7125], [-9.107, 38.724], [-9.0985, 38.733], [-9.0938, 38.752], [-9.092, 38.763], [-9.0905, 38.775], [-9.0915, 38.8]],
   sul: [[-9.23, 38.677], [-9.207, 38.679], [-9.18, 38.683], [-9.16, 38.6865], [-9.1475, 38.688], [-9.1445, 38.683], [-9.15, 38.66]],
-  comboio: [[-9.1747, 38.7065], [-9.1700, 38.7180], [-9.1690, 38.7340], [-9.1660, 38.7405], [-9.1485, 38.7446], [-9.1360, 38.7458], [-9.1180, 38.7510], [-9.0990, 38.7680]],
-  autocarro: [[-9.1735, 38.7035], [-9.1600, 38.7058], [-9.1450, 38.7068], [-9.1363, 38.7085], [-9.1240, 38.7142], [-9.1090, 38.7252], [-9.1010, 38.7345], [-9.0965, 38.7520], [-9.0950, 38.7630]],
-  metro: [[-9.1450, 38.7061], [-9.1390, 38.7107], [-9.1385, 38.7139], [-9.1355, 38.7222], [-9.1340, 38.7371], [-9.1285, 38.7410], [-9.1150, 38.7480], [-9.1120, 38.7580], [-9.1040, 38.7610], [-9.0990, 38.7680]]
+  autocarro: [[-9.1735, 38.7035], [-9.1600, 38.7058], [-9.1450, 38.7068], [-9.1363, 38.7085], [-9.1240, 38.7142], [-9.1090, 38.7252], [-9.1010, 38.7345], [-9.0965, 38.7520], [-9.0950, 38.7630]]
 };
-/* Alvalade: o autocarro (Av. de Ceuta e Campo Pequeno) é só uma ideia do caminho. */
 DES_LISBOA.verde = [[-9.1450, 38.7061], [-9.1390, 38.7107], [-9.1385, 38.7139], [-9.1355, 38.7222], [-9.1340, 38.7371], [-9.1335, 38.7426], [-9.1415, 38.7486], [-9.1439, 38.7530]];
-DES_LISBOA.cintura = DES_LISBOA.comboio.slice(0, 6);
 DES_LISBOA.marginal = DES_LISBOA.autocarro.slice(0, 3);
-DES_LISBOA.ceuta = [[-9.1750, 38.7070], [-9.1740, 38.7190], [-9.1715, 38.7320], [-9.1600, 38.7372], [-9.1480, 38.7410], [-9.1335, 38.7426]];
-DES_LISBOA.pe = [[-9.1360, 38.7458], [-9.1395, 38.7520], [-9.1439, 38.7530]];
-/* linhas: [id, cor, tipo]; nomes: [lugar, texto, dx, dy, alinhamento, 1 se é partida ou chegada]; legenda: [cor, texto, tipo]. tipo: tr (traços), pt (pontos) ou dp (linha dupla), para se distinguirem a preto e branco; o = { vb, cid, tejo, norte, esc } */
+/* linhas: [id, cor, tipo]; nomes: [lugar, texto, dx, dy, alinhamento, 1 se é partida ou chegada, 2 se é outro nome grande]; legenda: [cor, texto, tipo]. tipo: tr (traços), pt (pontos) ou dp (linha dupla), para se distinguirem a preto e branco; o = { vb, cid, tejo, norte, esc } */
 function desLisboa(linhas, nomes, legenda, o) {
   var K = 88, L = DES_LISBOA, P = function (p) { return [Math.round((p[0] + 9.205) * 86.87 * K), Math.round((38.782 - p[1]) * 111.2 * K)]; }, lin = function (l) { return 'M' + l.map(P).join('L'); }, tr = { tr: '20 13', pt: '2 14' };
-  return '<svg viewBox="' + o.vb + '" class="df-lx"><rect y="-100" width="1200" height="1200" fill="#CFE6F3"/><path d="' + lin(L.norte) + 'L-200,-200Z" fill="#EFEBDD"/><path d="' + lin(L.sul) + 'L-200,1100Z" fill="#EFEBDD"/>' +
+  return '<svg viewBox="' + o.vb + '" class="df-lx"><rect x="-200" y="-100" width="1400" height="1200" fill="#CFE6F3"/><path d="' + lin(L.norte) + 'L-200,-200Z" fill="#EFEBDD"/><path d="' + lin(L.sul) + 'L-200,1100Z" fill="#EFEBDD"/>' +
     linhas.map(function (l) { var d = lin(L[l[0]]); return '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="' + l[1] + '" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"' + (tr[l[2]] ? ' stroke-dasharray="' + tr[l[2]] + '"' : '') + '/>' + (l[2] === 'dp' ? '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>' : ''); }).join('') +
-    nomes.map(function (n) { var p = P(n[0]); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (n[5] ? 16 : 9) + '" fill="' + (n[5] ? '#D8432A' : '#fff') + '" stroke="#0B2C40" stroke-width="4"/><text x="' + (p[0] + n[2]) + '" y="' + (p[1] + n[3]) + '" text-anchor="' + n[4] + '"' + (n[5] ? ' class="g"' : '') + '>' + n[1] + '</text>'; }).join('') +
+    nomes.map(function (n) { var p = P(n[0]); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (n[5] === 1 ? 16 : n[5] ? 12 : 9) + '" fill="' + (n[5] === 1 ? '#D8432A' : '#fff') + '" stroke="#0B2C40" stroke-width="4"/><text x="' + (p[0] + n[2]) + '" y="' + (p[1] + n[3]) + '" text-anchor="' + n[4] + '"' + (n[5] ? ' class="g"' : '') + '>' + n[1] + '</text>'; }).join('') +
     '<text x="' + o.cid[0] + '" y="' + o.cid[1] + '" class="df-cid" text-anchor="middle">LISBOA</text><text x="' + o.tejo[0] + '" y="' + o.tejo[1] + '" class="df-tejo" text-anchor="middle">Rio Tejo</text>' +
     '<g transform="translate(' + o.norte + ')"><path d="M0,-44L13,0H-13Z" fill="#0B2C40"/><path d="M0,44L13,0H-13Z" fill="#fff" stroke="#0B2C40" stroke-width="2"/><text y="-50" text-anchor="middle">N</text></g>' +
     '<g transform="translate(' + o.esc + ')"><path d="M0,0V-10M0,0H176M176,0V-10" stroke="#0B2C40" stroke-width="5" fill="none"/><text x="88" y="-14" text-anchor="middle">2 km</text></g></svg>' +
@@ -290,12 +300,12 @@ function desEuropa(d, dec) {
 /* Mapa inventado da aldeia. 100 unidades = 1 km: as distâncias da tabela foram medidas aqui. */
 var DES_FIG = {
   europa: desEuropa,
-  lisboa: desLisboa([['comboio', '#8b1e3f'], ['autocarro', '#2D5DA8', 'tr'], ['metro', '#1f8a4c', 'dp']],
-    [[[-9.145, 38.7061], 'Cais do Sodré', 0, 52, 'middle'], [[-9.134, 38.7371], 'Alameda', -18, 12, 'end'], [[-9.099, 38.768], 'Oriente', -18, -16, 'end'], [[-9.174, 38.7052], 'Alcântara', -14, -30, 'end', 1], [[-9.094, 38.7634], 'Oceanário', 27, 14, 'start', 1]],
-    [['#8b1e3f', 'Comboio'], ['#2D5DA8', 'Autocarro e elétrico', 1], ['#1f8a4c', 'Metro', 'dp']], { vb: '0 0 1120 930', cid: [470, 250], tejo: [730, 800], norte: '60 80', esc: '770 890' }),
-  alvalade: desLisboa([['cintura', '#8b1e3f'], ['pe', '#8b1e3f', 'pt'], ['ceuta', '#2D5DA8', 'tr'], ['marginal', '#C98A10'], ['verde', '#1f8a4c', 'dp']],
-    [[[-9.145, 38.7061], 'Cais do Sodré', 0, 52, 'middle'], [[-9.1335, 38.7426], 'Areeiro', 20, 20, 'start'], [[-9.174, 38.7052], 'Alcântara', -14, 48, 'middle', 1], [[-9.1439, 38.753], 'Alvalade', -10, -30, 'middle', 1]],
-    [['#8b1e3f', 'Comboio (e a pé)'], ['#2D5DA8', 'Autocarro', 1], ['#C98A10', 'Elétrico'], ['#1f8a4c', 'Metro', 'dp']], { vb: '0 170 880 760', cid: [400, 610], tejo: [690, 850], norte: '60 270', esc: '650 905' }),
+  lisboa: desLisboa([],
+    [[[-9.174, 38.7052], 'Alcântara', 10, 56, 'middle', 1], [[-9.204, 38.6985], 'Belém (A, B)', -22, -30, 'middle', 2], [[-9.1355, 38.7115], 'Centro (C, D)', -30, -30, 'middle', 2], [[-9.0965, 38.7655], 'Parque das Nações (E, F)', 30, -34, 'end', 2]],
+    [], { vb: '-170 50 1140 850', cid: [440, 380], tejo: [700, 780], norte: '-110 130', esc: '720 860' }),
+  alvalade: desLisboa([['marginal', '#C98A10'], ['verde', '#1f8a4c', 'dp']],
+    [[[-9.145, 38.7061], 'Cais do Sodré', 0, 52, 'middle'], [[-9.174, 38.7052], 'Alcântara', -14, -30, 'middle', 1], [[-9.1439, 38.753], 'Alvalade', -10, -30, 'middle', 1]],
+    [['#C98A10', 'Elétrico'], ['#1f8a4c', 'Metro', 'dp']], { vb: '0 170 880 760', cid: [330, 560], tejo: [690, 850], norte: '60 270', esc: '650 905' }),
   aldeia: (function () {
     var rio = 'M900,268C860,200 790,190 720,215C650,240 600,235 540,212C480,190 430,190 360,205C290,220 220,190 130,185';
     var pino = function (l, x, y) { return '<g class="df-pino" transform="translate(' + x + ' ' + y + ')"><circle r="24"/><text y="11">' + l + '</text></g>'; };

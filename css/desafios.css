@@ -82,6 +82,12 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .do-fim .des-fig{max-width:860px;margin:0 auto}.do-t{max-width:520px}
 /* A lista, no fim da página Jogos */
 .des-lista{margin-top:44px}.des-lista>p{max-width:70ch;margin:0 0 14px}.des-ac{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}.des-ac .btn{padding:6px 8px;font-size:.84em}.des-ac span{min-width:4.1em;font-weight:600;font-size:.9em}
+/* Um dia fora: sítios, viagens e o gráfico do tempo e do dinheiro */
+.des-corpo .des-ops.tres{grid-template-columns:repeat(3,minmax(0,1fr))}.dp-dados{flex:1;font-size:.82em}.dp-cima{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:18px;align-items:center}.dp-cima .df-lx{max-height:none}
+.des-t .n{text-align:right;white-space:nowrap}.dp-s th,.dp-s td,.dp-v th,.dp-v td{padding:5px 8px}.dp-e{color:#a86400;letter-spacing:.05em;white-space:nowrap}.dp-dados .des-t{margin-bottom:10px}.dp-s tbody th{white-space:normal!important}
+.dp-dec{flex:1;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}.dp-dec ul{list-style:none;padding:0}.dp-dec li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:5px 0;border-bottom:1px solid var(--linha)}.dp-dec li>b{flex:1 1 230px}.dp-dec li>span{display:flex;flex-wrap:wrap;gap:6px}
+.des-graf{margin:0;background:var(--sup);border-radius:14px;padding:12px 18px}.des-graf figcaption{font-weight:800}.des-graf svg{display:block;width:100%;max-width:900px;height:auto;margin:0 auto;font-family:inherit}
+.des-graf text{font-size:19px;fill:var(--ink2);font-weight:600}.des-graf .g{stroke:var(--linha);stroke-width:1.5}.des-graf .l{stroke:var(--errado);stroke-width:2.5;stroke-dasharray:9 7}.des-graf circle{fill:#0B2C40;stroke:#fff;stroke-width:2.5}.des-graf g text{fill:#fff;font-weight:800}.des-graf .mau circle{fill:#fff;stroke:#b3261e}.des-graf .mau text{fill:#b3261e}
 /* A letra de cada opção e o registo das folhas, tapado */
 .des-let{font-style:normal;font-weight:800;display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#0B2C40;color:#fff;font-size:.86em;flex:none}.des-hor .des-let{margin-right:7px;font-size:.8em}.c4 .des-op{gap:7px}.c4 .des-op .tx{flex:none}
 .des-folhas{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}.des-folhas h2{font-size:clamp(26px,3.2vw,46px)}
@@ -102,9 +108,9 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 @media(min-width:801px) and (max-width:1120px){.des .pb{gap:6px}.des .pb .btn{padding:6px 9px}}
 @media(max-width:800px){
  .des{overflow:hidden}.des-corpo{padding:10px 12px 0;font-size:17px}.des-pe{margin:auto -12px 0;padding:8px 12px}
- .des-duas,.des-dados.com-fig,.des-dados:has(.dm),.des-per,.des-ori,.des-esc.com-fig{display:flex;flex-direction:column;align-items:stretch}
+ .dp-cima,.dp-dec,.des-duas,.des-dados.com-fig,.des-dados:has(.dm),.des-per,.des-ori,.des-esc.com-fig{display:flex;flex-direction:column;align-items:stretch}
  .des-hor{columns:1}.dm,.des-per .dm{max-height:46vh}.des-per .des-iti{order:-1}.des-per .des-mapa{order:3}
- .com-fig .des-ops{grid-template-columns:minmax(0,1fr)}.des-raz .des-ops,.des-ops.curtas.c4,.com-fig .des-ops.curtas.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.des-hist{gap:12px}.des-prob{justify-content:flex-start}
+ .com-fig .des-ops,.des-corpo .des-ops.tres{grid-template-columns:minmax(0,1fr)}.des-raz .des-ops,.des-ops.curtas.c4,.com-fig .des-ops.curtas.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.des-hist{gap:12px}.des-prob{justify-content:flex-start}
  .des-dados .des-t,.des-res{font-size:15px}.des-t th,.des-t td{padding:6px 4px}.des-res .dec{min-width:150px}.des-fam{display:none}
  .des-min{flex-wrap:wrap}.des-pe>p{flex-basis:100%}
 }
@@ -122,10 +128,11 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .df-fig{width:56%;margin:0 auto}.df-fig:has(.df-aldeia){width:50%}.df-fig .df-leg{font-size:12px}
 .df .des-t{margin:0}.df .des-t th,.df .des-t td{padding:3px 6px;border-color:#999;color:#000}
 .df .des-ops{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}.df .des-op{border:1px solid #777;border-radius:6px;background:#fff;padding:4px 9px;min-height:0}.df .des-op small{color:#000;font-size:.92em;margin-top:1px}
-.df-lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}.df-lado .df-fig{width:100%}.df-lado li{margin-bottom:5px}.df-raz{display:flex;flex-wrap:wrap;gap:3px 16px}
+.df .des-ops.tres{grid-template-columns:repeat(3,minmax(0,1fr))}.df-lado{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:center}.df-lado .df-fig{width:100%}.df-lado li{margin-bottom:5px}.df-raz{display:flex;flex-wrap:wrap;gap:3px 16px}
 .df-fig:has(.df-eu){width:74%}.df .df-eu .m{fill:#fff}.df .df-eu .t path{fill:#e6e6e6}.df .c4 .des-op{padding:3px}
 .df .des-ops.curtas.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .df-ori{width:70%;margin:0 auto}.df .do{display:block;width:100%;height:auto}.df .do .f,.df .do .a,.df .do .h{fill:#fff}.df .do .g{stroke:#777}.df .do .d,.df .do-l .d{stroke:#333}.df .do .m,.df .do-l .m{fill:#666}
 .df .do-duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.df-ori .df-leg{font-size:12px}
 .df .folha-rodape{margin-top:auto}
+.df .dp-s th,.df .dp-s td,.df .dp-v th,.df .dp-v td{padding:1px 6px}.df .des-t thead th{color:#000}.df .dp-e{color:#000}.df .dp-plano td{height:23px}.df .dp-plano th{width:auto!important;font-size:.92em}.df-plano .q{border-width:2.5px;border-color:#000}.df-plano .x{text-align:center;color:#555}.df-plano .tt>*{font-weight:700}.df-somas{width:62%}.df-somas th{width:30%!important}
 @media print{.df{font-size:10pt}.df .folha-topo h2{font-size:14pt}.df svg,.df-leg i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.df.folga{font-size:11.5pt}.df{gap:1.2mm}.df-linha{height:6.8mm}.df-plano td{height:6mm}}
