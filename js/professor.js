@@ -7,10 +7,10 @@ function modoContas() { return Dados.modo === 'firebase' || Dados.modo === 'cach
 function renderProfessor(app) {
   if (modoContas()) { if (!Dados.prof) return ecraLogin(app); }
   else if (!PROF.ok) return ecraPin(app);
-  var tabs = [['perguntas', 'Perguntas'], ['quizzes', 'Quizzes'], ['resultados', 'Resultados'], ['avaliacao', 'Avaliação'], ['docs', 'Documentos'], ['escola', 'Escola'], ['definicoes', 'Definições']];
+  var tabs = [['aulas', 'Aulas preparadas'], ['perguntas', 'Perguntas'], ['quizzes', 'Quizzes'], ['resultados', 'Resultados'], ['avaliacao', 'Avaliação'], ['docs', 'Documentos'], ['escola', 'Escola'], ['definicoes', 'Definições']];
   app.innerHTML = '<div class="wrap sec"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px;margin:0;margin-right:auto">Área do professor</h1>' + (modoContas() ? '<span style="color:var(--ink2);font-size:14px">' + esc(Dados.user && Dados.user.email || '') + '</span><button class="btn o s" id="bLock">Terminar sessão</button>' : '<button class="btn o s" id="bLock">Bloquear</button>') + '</div>' +
     '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" data-t="' + t[0] + '" class="' + (PROF.tab === t[0] ? 'on' : '') + '" aria-selected="' + (PROF.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="pc"></div></div>';
-  $$('.tabs button', app).forEach(function (b) { b.onclick = function () { PROF.tab = b.dataset.t; PROF.edit = null; PROF.quiz = null; render(); }; });
+  $$('.tabs button', app).forEach(function (b) { b.onclick = function () { if (b.dataset.t === 'aulas') { location.hash = '#aulas'; return; } PROF.tab = b.dataset.t; PROF.edit = null; PROF.quiz = null; render(); }; });
   $('#bLock').onclick = async function () { if (modoContas()) { await sairConta(); toast('Sessão terminada.'); } PROF.ok = false; render(); };
   var lembrar = ultimaCopiaHa();
   if (lembrar !== null && lembrar > 30) { var av = document.createElement('div'); av.className = 'aviso'; av.innerHTML = '<b>Cópia de segurança:</b> ' + (lembrar === Infinity ? 'ainda não fizeste nenhuma.' : 'a última foi há ' + lembrar + ' dias.') + ' Vai a <b>Definições → Cópias de segurança → Exportar tudo</b> e guarda o ficheiro no teu OneDrive.'; $('.tabs', app).before(av); }
@@ -29,12 +29,14 @@ function ultimaCopiaHa() {
   var u = cfgPriv().ultimaCopia; if (!u) return Infinity;
   var d = new Date(u.slice(0, 10) + 'T12:00'); return Math.floor((Date.now() - d.getTime()) / 86400000);
 }
+/* Abrir uma aula já preparada não pede conta nem código: por isso está também à porta da Área do professor. */
+function profAulas() { return '<div class="aula-entrar" style="margin-top:28px"><p><b>Aulas preparadas.</b> Para abrir uma aula não é preciso entrar.</p><a class="btn t" href="#aulas">Ver as aulas</a></div>'; }
 function ecraLogin(app) {
   var h = '<div class="wrap sec" style="max-width:560px"><h1 style="font-size:34px">Área do professor</h1>';
   if (Dados.modo === 'cache') h += '<div class="aviso">Não há ligação à base de dados neste momento. Podes projetar e treinar com a última cópia guardada neste computador, mas não podes alterar nada. Verifica a internet e recarrega a página.</div>';
   else if (Dados.user && !Dados.prof) h += '<div class="aviso">A conta <b>' + esc(Dados.user.email) + '</b> não tem acesso à Área do professor. Pede ao professor responsável para a autorizar, ou entra com outra conta.</div><div class="barra-acoes"><button class="btn o" id="bOutra">Entrar com outra conta</button></div>';
   else h += '<p style="color:var(--ink2)">Entra com a tua conta Google para criar perguntas, organizar quizzes e ver resultados. Só as contas autorizadas têm acesso.</p><div class="barra-acoes"><button class="btn p" id="bGoogle">Entrar com Google</button></div><p class="teclas">No computador da sala, termina a sessão no fim da aula (botão no topo da Área do professor).</p>';
-  app.innerHTML = h + '</div>';
+  app.innerHTML = h + profAulas() + '</div>';
   var g = $('#bGoogle'); if (g) g.onclick = async function () { g.disabled = true; g.textContent = 'A entrar…'; await entrarGoogle(); render(); };
   var o = $('#bOutra'); if (o) o.onclick = async function () { await sairConta(); await entrarGoogle(); render(); };
 }
@@ -44,7 +46,7 @@ function ecraPin(app) {
     '<p style="color:var(--ink2)">' + (temPin ? 'Escreve o teu código para entrar.' : 'Primeira vez aqui. Cria um código (4 a 8 algarismos) para que os alunos não entrem nesta área quando o computador estiver projetado.') + '</p>' +
     '<form id="fPin"><label class="campo"><span>' + (temPin ? 'Código' : 'Novo código') + '</span><input type="password" id="pin" inputmode="numeric" autocomplete="off" maxlength="8" required></label>' +
     (temPin ? '' : '<label class="campo"><span>Repete o código</span><input type="password" id="pin2" inputmode="numeric" autocomplete="off" maxlength="8" required></label>') +
-    '<div class="barra-acoes"><button class="btn p">' + (temPin ? 'Entrar' : 'Criar código e entrar') + '</button>' + (temPin ? '<button type="button" class="btn o s" id="esq">Esqueci-me do código</button>' : '') + '</div><p id="pinMsg" class="feed e" style="font-size:16px"></p></form></div>';
+    '<div class="barra-acoes"><button class="btn p">' + (temPin ? 'Entrar' : 'Criar código e entrar') + '</button>' + (temPin ? '<button type="button" class="btn o s" id="esq">Esqueci-me do código</button>' : '') + '</div><p id="pinMsg" class="feed e" style="font-size:16px"></p></form>' + profAulas() + '</div>';
   $('#fPin').onsubmit = async function (e) {
     e.preventDefault(); var p = $('#pin').value.trim();
     if (!/^\d{4,8}$/.test(p)) { $('#pinMsg').textContent = 'Usa só algarismos (4 a 8).'; return; }

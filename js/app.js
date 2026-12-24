@@ -99,15 +99,14 @@ function ligarCartoes(el) {
    Daqui saem os dois menus e o Início. [endereço, ícone, nome, descrição] */
 var ATALHOS = {
   projetar: [
-    ['#aulas', 'aulas', 'Aulas preparadas', 'Tudo escolhido antes e por ordem.'],
-    ['#caderno', 'caderno', 'Caderno', 'A matéria para passar do quadro.'],
-    ['#quizzes', 'quizzes', 'Quizzes', 'Com equipas ou com a turma toda.'],
-    ['#arrastar', 'jogos', 'Jogos', 'Jogos rápidos e desafios em grupo.'],
-    ['#bingo', 'bingo', 'Bingo de conceitos', 'Definições no quadro, cartões na mesa.'],
     ['#mapas', 'mapas', 'Mapas', 'Continentes, natalidade, IDH e outros.'],
     ['#portugal', 'portugal', 'Mapa de Portugal', 'Liga camadas: comboios, rios, castelos.'],
     ['#lugares', 'lugares', 'Lugares', 'Fotografias de sítios reais.'],
-    ['#videos', 'videos', 'Vídeos', 'Curtos, com uma pergunta para a turma.']
+    ['#quizzes', 'quizzes', 'Quizzes', 'Com equipas ou com a turma toda.'],
+    ['#arrastar', 'jogos', 'Jogos', 'Jogos rápidos e desafios em grupo.'],
+    ['#bingo', 'bingo', 'Bingo de conceitos', 'Definições no quadro, cartões na mesa.'],
+    ['#videos', 'videos', 'Vídeos', 'Curtos, com uma pergunta para a turma.'],
+    ['#caderno', 'caderno', 'Caderno', 'A matéria para passar do quadro.']
   ],
   imprimir: [
     ['#fichas', 'fichas', 'Fichas de aula', 'Com soluções. Inclui os Murdokus.'],
@@ -122,6 +121,10 @@ function inicioLinks() {
 }
 /* No Início só está o essencial; o resto abre-se pelos menus (pedido do Nuno, 24/12/2026). */
 var FORA_DO_INICIO = ['#caderno', '#espacos', '#bingo', '#videos'];
+/* As Aulas preparadas pertencem à secção Professor (pedido do Nuno, 24/12/2026), mas têm atalho no Início. */
+var ATALHO_AULAS = ['#aulas', 'aulas', 'Aulas preparadas', 'Tudo escolhido antes e por ordem.'];
+/* A seguir vêm estes, por esta ordem; os outros seguem a ordem do menu. */
+var PRIMEIRO_NO_INICIO = ['#quizzes', '#arrastar'];
 function renderInicio(app) {
   var grupo = function (l, fim) {
     return '<div class="atalhos' + (fim ? '' : ' dois') + '">' + l.filter(function (a) { return FORA_DO_INICIO.indexOf(a[0]) < 0; }).map(function (a) {
@@ -130,7 +133,7 @@ function renderInicio(app) {
   };
   app.innerHTML =
     '<section class="hero"><img class="hero-f" src="img/inicio/topo.jpg" srcset="img/inicio/topo-p.jpg 900w, img/inicio/topo.jpg 1920w" sizes="100vw" alt="' + esc(FOTO_TOPO.alt) + '" fetchpriority="high"><div class="wrap"><img class="hero-s" src="img/simbolo-escola.png" width="96" height="94" alt="Símbolo do Agrupamento de Escolas Francisco de Arruda"><div><h1>Geografia</h1><p>3.º ciclo · Agrupamento de Escolas Francisco de Arruda</p></div></div><small class="hero-c">' + creditoFoto(FOTO_TOPO.foto) + '</small></section>' +
-    '<section class="sec inicio"><div class="wrap"><h2>Projetar na aula</h2>' + grupo(ATALHOS.projetar, inicioLinks()) + '<h2>Imprimir antes da aula</h2>' + grupo(ATALHOS.imprimir) + '</div></section>' + inicioAlcantara();
+    '<section class="sec inicio"><div class="wrap"><h2>Projetar na aula</h2>' + grupo([ATALHO_AULAS].concat(PRIMEIRO_NO_INICIO.map(function (h) { return ATALHOS.projetar.filter(function (a) { return a[0] === h; })[0]; }).concat(ATALHOS.projetar.filter(function (a) { return PRIMEIRO_NO_INICIO.indexOf(a[0]) < 0; }))), inicioLinks()) + '<h2>Imprimir antes da aula</h2>' + grupo(ATALHOS.imprimir) + '</div></section>' + inicioAlcantara();
 }
 
 /* ---------------- Menus Projetar e Imprimir ---------------- */
@@ -138,7 +141,7 @@ function menuFechar() { $$('[data-menu]').forEach(function (b) { b.setAttribute(
 function menuMarcar(r) {
   menuFechar();
   var on = function (a, sim) { a.classList.toggle('on', sim); if (sim) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
-  $$('.top nav a').forEach(function (a) { on(a, a.getAttribute('href') === '#' + r); });
+  $$('.top nav a').forEach(function (a) { on(a, a.getAttribute('href') === '#' + (r === 'aulas' ? 'professor' : r)); });
   /* O bingo está nos dois menus: conta como "Projetar". */
   var dono = Object.keys(ATALHOS).filter(function (k) { return ATALHOS[k].some(function (a) { return a[0] === '#' + r; }); })[0];
   $$('[data-menu]').forEach(function (b) { b.classList.toggle('on', b.dataset.menu === dono); });
@@ -199,7 +202,7 @@ function renderAjuda(app) {
       '<p>Se um aluno disser a resposta, podes clicar nela antes de a revelar: fica marcada e o site sugere logo se a turma acertou.</p>' +
       '<table class="t"><tbody><tr><td><kbd>→</kbd> ou <kbd>Espaço</kbd></td><td>Mostra a resposta; se já estiver à vista, passa à seguinte</td></tr><tr><td><kbd>←</kbd></td><td>Volta à pergunta anterior</td></tr><tr><td><kbd>R</kbd></td><td>Mostra a resposta (nos turnos, se a equipa ainda não respondeu, conta como ninguém acertou)</td></tr><tr><td><kbd>L</kbd></td><td>Lê a pergunta em voz alta (outra vez para parar). Também há o botão 🔊 Ouvir</td></tr><tr><td><kbd>T</kbd></td><td>Inicia ou pausa o cronómetro</td></tr><tr><td><kbd>F</kbd></td><td>Ecrã inteiro</td></tr><tr><td><kbd>Esc</kbd></td><td>Sair da atividade</td></tr></tbody></table>' +
       '<p>Funciona bem com um comando de apresentações sem fios (as setas avançam e recuam).</p>') +
-    sec('Preparar uma aula', '<ol><li>Em <b>Projetar</b> → <b>Aulas preparadas</b>, carrega em <b>Preparar aula</b>. Só aqui é preciso entrares com a tua conta Google.</li><li>Dá um nome à aula e junta os passos: apontamentos do Caderno, quizzes, jogos, debates e desafios em grupo. Com as setas ↑ e ↓ mudas a ordem.</li><li>Carrega em <b>Guardar aula</b>.</li><li>Na sala, abre a mesma página e carrega em <b>Abrir</b>. Não precisas de entrar na conta. Em baixo fica uma barra com os passos: carrega em <b>Passo seguinte</b>, ou no número de um passo para saltares para ele.</li></ol><p>Para repetires a aula noutra turma com alguma diferença, usa <b>Duplicar</b>. As fichas em papel não entram na aula: imprime-as antes.</p>') +
+    sec('Preparar uma aula', '<ol><li>Em <b>Professor</b> → <b>Aulas preparadas</b> (ou no Início), carrega em <b>Preparar aula</b>. Só aqui é preciso entrares com a tua conta Google.</li><li>Dá um nome à aula e junta os passos: apontamentos do Caderno, quizzes, jogos, debates e desafios em grupo. Com as setas ↑ e ↓ mudas a ordem.</li><li>Carrega em <b>Guardar aula</b>.</li><li>Na sala, abre a mesma página e carrega em <b>Abrir</b>. Não precisas de entrar na conta. Em baixo fica uma barra com os passos: carrega em <b>Passo seguinte</b>, ou no número de um passo para saltares para ele.</li></ol><p>Para repetires a aula noutra turma com alguma diferença, usa <b>Duplicar</b>. As fichas em papel não entram na aula: imprime-as antes.</p>') +
     sec('Tipos de atividade', '<ul><li><b>Escolha múltipla</b> e <b>Verdadeiro ou falso</b>.</li><li><b>Resposta rápida</b>: a pergunta aparece, os alunos respondem no caderno ou no quadro branco, tu mostras a resposta e marcas quem acertou.</li><li><b>Mapa</b>: clicar num país ou no sítio de uma cidade, no mapa-mundo, no mapa de Portugal (distritos) ou no mapa da Área Metropolitana de Lisboa (concelhos). Usa + e − para aproximar.</li><li><b>Imagens</b>: as perguntas de escolha múltipla, verdadeiro ou falso, resposta rápida e caça ao erro podem ter uma ilustração do site ou uma fotografia tua.</li><li><b>Gráfico ou tabela</b>: ler barras, linhas, pirâmides etárias ou tabelas e responder.</li><li><b>Caça ao erro</b>: encontrar a palavra errada na frase e escolher a correção.</li><li><b>Qual é o intruso?</b>: quatro palavras, e uma não pertence ao grupo. A equipa diz qual é e explica porquê. Estão nos quizzes, por tema.</li><li><b>Desafio relâmpago</b>: qualquer quiz com 10 ou 20 segundos e resposta automática no fim do tempo.</li></ul>') +
     sec('De que lado estás?', '<ol><li>Em <b>Projetar</b> → <b>Jogos</b> → <b>De que lado estás?</b>, imprime os cartões uma vez. Cada ilha (grupo de mesas) recebe os cartões A, B, C e D e um cartão do porta-voz.</li><li>Escolhe uma frase. Em <b>Debater</b>, diz quantas ilhas há e põe o relógio a contar. Se uma ilha estiver parada, carrega em <b>Dar uma ideia para cada lado</b>.</li><li>Em <b>Cartões</b>, as ilhas levantam o cartão ao mesmo tempo e tu marcas a letra de cada uma.</li><li>Em <b>Defender</b>, dá a palavra a uma ilha de cada vez. Só fala o porta-voz.</li><li>Em <b>E se…?</b> aparece uma pergunta nova. As ilhas voltam a levantar o cartão e vê-se quem mudou de ideias.</li></ol><p>Não há resposta certa: todos os lados se podem defender. As posições não ficam guardadas.</p>') +
     sec('Desafios em grupo', '<ol><li>Em <b>Projetar</b> → <b>Jogos</b>, os desafios estão no fim da página. Alguns têm mais do que um nível. Ao lado de <b>Folha</b>, abre a folha do nível que queres e imprime uma por grupo.</li><li>Ao lado de <b>Projetar</b>, carrega no mesmo nível. No ecrã <b>Problema</b>, escolhe quantos grupos há, o dinheiro e quem ganha.</li><li>Em <b>Dados</b>, os grupos debatem e escrevem a decisão na folha. Podes pôr o relógio a contar 5, 10 ou 15 minutos.</li><li>Em <b>Folhas</b>, copia o que está nos quadrados «A nossa decisão» de cada folha e carrega em Enter. No ecrã só aparecem pontos.</li><li>Em <b>Resultados</b>, carrega em <b>Mostrar as soluções</b>: aparecem todas ao mesmo tempo. Cada porta-voz defende a do seu grupo. Podes mudar a regra para ganhar e ver se o vencedor muda, ou pôr a turma a votar.</li></ol><p>Uma solução que não cumpra as regras também aparece, com a razão, mas não ganha. No desafio <b>O mar é de todos</b>, os grupos entregam-te um papel por ano, cortado do fim da folha, e só no fim se vê quem pescou o quê. As decisões ficam guardadas só no computador onde foram registadas.</p>') +
