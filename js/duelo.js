@@ -37,6 +37,8 @@ function dueTurma() {
   t.c = t.c || []; t.n = t.n || ['Tejo', 'Ponte']; t.regra = t.regra || 3; if (t.rel == null) t.rel = 60; t.usadas = t.usadas || []; t.j = t.j || {};
   return t;
 }
+/* Cada leitura vem do navegador: a turma escolhida tem de ser logo guardada, senão perde-se. */
+function dueEscolhe(turma) { dueTudo().turma = turma; lsSet(DUE_CHAVE, DUE.mem); }
 /* Muda o que está guardado desta turma. */
 function dueMuda(f) { var t = dueTurma(); f(t); lsSet(DUE_CHAVE, DUE.mem); return t; }
 
@@ -132,7 +134,7 @@ function renderDuelo(app, id, resto) {
     '<div class="du-ops" role="radiogroup" aria-label="Tempo para conversar">' + radio('rel', 60, '1 minuto para pensar') + radio('rel', 30, '30 segundos') + radio('rel', 0, 'Sem relógio') + '</div>' +
     '<div class="barra-acoes"><button class="btn p" id="duVai">Começar' + (j && j.fase !== 'fim' ? ' uma partida nova' : ' a partida') + '</button></div></div>';
   var outra = function () { var y = window.scrollY; renderDuelo(app, id, []); window.scrollTo(0, y); };
-  $$('[data-dt]', app).forEach(function (b) { b.onclick = function () { dueTudo().turma = b.dataset.dt; dueMuda(function () {}); outra(); }; });
+  $$('[data-dt]', app).forEach(function (b) { b.onclick = function () { dueEscolhe(b.dataset.dt); outra(); }; });
   $$('[data-dc]', app).forEach(function (b) {
     b.onclick = function () {
       var cs = JSON.parse(b.dataset.dc), on = b.getAttribute('aria-pressed') === 'true';
