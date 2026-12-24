@@ -22,7 +22,7 @@ function oriConta(d, dec) {
   r.em = p; r.poco = dec.length ? oriPoco(d, p) : ''; r.chegou = p[0] === d.chegada[0] && p[1] === d.chegada[1];
   return r;
 }
-function oriFalta(d, c) { return c.chegou ? '' : 'Ainda não chegaram à aldeia (' + oriCoord(d.chegada) + ').'; }
+function oriFalta(d, c) { return c.chegou ? '' : 'Não chegaram à aldeia' + (c.agua ? '.' : ': acabou a água.'); }
 /* Junta um passo à decisão, ou devolve a razão para não o poder dar. */
 function oriPasso(d, dec, k) {
   var c = oriConta(d, dec), p = [c.em[0] + ORI_RUMO[k][0], c.em[1] + ORI_RUMO[k][1]];
@@ -73,6 +73,6 @@ function oriResultado(d, dec, n) { return '<div class="do-fim"><h2>' + esc(n) + 
 
 /* ---------- A folha: o mapa para riscar e a lista de passos ---------- */
 function oriFolha(d) {
-  return '<div class="df-ori">' + oriMapa(d, []) + '</div><div class="df-duas do-duas"><div>' + oriPistas(d) + '</div><div><table class="df-plano"><caption>O nosso caminho</caption><thead><tr><th>Direção</th><th>Quantos passos?</th><th>Garrafas que sobram</th></tr></thead><tbody>' + new Array(8).join('<tr><td></td><td></td><td></td></tr>') + '</tbody></table></div></div>' +
+  return '<div class="df-ori">' + oriMapa(d, []) + '</div><div class="df-duas do-duas"><div>' + oriPistas(d) + '</div><div><table class="df-plano"><caption>O nosso caminho</caption><thead><tr><th>Direção (N, S, E ou O)</th><th>Quantos passos?</th><th>Garrafas que sobram</th></tr></thead><tbody>' + new Array(8).join('<tr><td></td><td></td><td></td></tr>') + '</tbody></table></div></div>' +
     '<p><b>1.</b> Marquem no mapa os poços e a aldeia. <b>2.</b> Desenhem o caminho a lápis. <b>3.</b> Contem a água.</p><p><b>Porque escolheram este caminho?</b></p>' + new Array(4).join('<div class="df-linha"></div>');
 }

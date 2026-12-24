@@ -82,6 +82,13 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .do-fim .des-fig{max-width:860px;margin:0 auto}.do-t{max-width:520px}
 /* A lista, no fim da página Jogos */
 .des-lista{margin-top:44px}.des-lista>p{max-width:70ch;margin:0 0 14px}.des-ac{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}.des-ac .btn{padding:6px 8px;font-size:.84em}.des-ac span{min-width:4.1em;font-weight:600;font-size:.9em}
+/* A letra de cada opção e o registo das folhas, tapado */
+.des-let{font-style:normal;font-weight:800;display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#0B2C40;color:#fff;font-size:.86em;flex:none}.des-hor .des-let{margin-right:7px;font-size:.8em}.c4 .des-op{gap:7px}.c4 .des-op .tx{flex:none}
+.des-folhas{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}.des-folhas h2{font-size:clamp(26px,3.2vw,46px)}
+.des-folhas ol{list-style:none;margin:0;padding:0;width:min(100%,900px);display:grid;gap:8px}.des-folhas li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;padding:8px 16px;background:var(--sup);border-radius:12px;min-height:58px}
+.des-folhas li>b{min-width:5em}.des-folhas em{font-style:normal;font-weight:700;color:var(--errado);font-size:.85em}.des-folhas em:empty{display:none}.des-ok{color:var(--certo);font-weight:700;flex:1}
+.des-cod{font:inherit;font-weight:800;letter-spacing:.18em;flex:1 1 130px;min-width:0;padding:5px 12px;border:2px solid var(--linha);border-radius:10px;background:var(--bg);color:inherit;-webkit-text-security:disc}
+.des-pe>p.des-dica{font-weight:500;font-size:.78em;flex-basis:420px}.des-gs>b{align-self:center}.des-falha{display:block;color:var(--errado);font-weight:700}
 /* 4. Resultados */
 .des-venc{font-size:clamp(28px,3.6vw,54px);font-weight:800;line-height:1.1;text-align:center;background:#FFE39A;color:#0B2C40;border-radius:14px;padding:12px 16px}
 .des-ano{display:flex;align-items:center;gap:18px;background:var(--sup);border-radius:14px;padding:12px 18px}.des-ano>span{font-size:2.6em;line-height:1}.des-ano h2{font-size:clamp(24px,2.7vw,40px);margin:0 0 2px}
@@ -104,19 +111,21 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 /* A folha do grupo */
 .df{font-size:13.5px;line-height:1.35;gap:7px;container-type:inline-size}
 .df p{margin:0}.df ul{margin:0;padding-left:18px}.df h2{margin:0}.df>h2,.do-duas h2{font:700 1.1em Arial,Helvetica,sans-serif}
-.df .df-n1{width:21em}.df .des-fonte{display:none}
+.df .df-nomes{display:flex;flex:1 1 100%;gap:5px}.df .df-nomes i{flex:1}.df-pede{font-weight:700;font-size:1.15em}
+.df-dec{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px;border:2px solid #000;border-radius:6px;padding:6px 10px}.df-dec>b{font-size:1.1em}.df-dec span{display:flex;align-items:center;gap:5px}.df-dec i{width:27px;height:27px;border:1.5px solid #000;background:#fff}
+.df .des-let{background:#fff;color:#000;border:1px solid #000;font-size:.9em}.df-raz span{display:flex;align-items:center;gap:4px}.df .des-fonte{display:none}
 .df-duas{display:grid;grid-template-columns:minmax(0,68fr) minmax(0,32fr);gap:14px;align-items:start}
-.df .des-hor{columns:1}.df .des-hor table{font-size:1em;margin-bottom:5px}.df .des-hor td{padding:1.5px 4px;border-color:#999}.df .des-hor caption{padding:0}.df .des-hor td:first-child{width:27%}.df .des-hor td:nth-child(2){width:41%}
+.df .des-hor{columns:1}.df .des-hor table{font-size:1em;margin-bottom:5px}.df .des-hor td{padding:1.5px 4px;border-color:#999}.df .des-hor caption{padding:0}.df .des-hor td:first-child{width:37%}.df .des-hor td:nth-child(2){width:35%}
 .df .dm{max-height:none}.df .dm-mar{fill:#fff}.df .dm-esp path{fill:#eee}.df .dm-terra path{fill:#ddd}.df .dm-terra:not(.semlinha) path{stroke:#fff}.df .dm{border:1px solid #777;border-radius:0}.df .dm-l{stroke:#000}
 .df-plano{width:100%;border-collapse:collapse}.df-plano caption{text-align:left;font-weight:700}.df-plano th,.df-plano td{border:1px solid #555;padding:2px 6px;text-align:left}.df-plano td{height:22px}.df-plano th:nth-child(-n+3){width:25%}.df-plano .df-tt{text-align:right;font-weight:700}
 .df-linha{border-bottom:1px solid #777;height:25px;flex:none}
-.df-fig{width:63%;margin:0 auto}.df-fig .df-leg{font-size:12px}
+.df-fig{width:56%;margin:0 auto}.df-fig:has(.df-aldeia){width:50%}.df-fig .df-leg{font-size:12px}
 .df .des-t{margin:0}.df .des-t th,.df .des-t td{padding:3px 6px;border-color:#999;color:#000}
-.df .des-ops{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}.df .des-op{border:1px solid #777;border-radius:6px;background:#fff;padding:4px 9px;min-height:0}.df .des-op small{color:#222}
-.df-fig:has(.df-lx){width:48%}.df-raz{display:flex;flex-wrap:wrap;gap:3px 16px}
-.df-fig:has(.df-eu){width:78%}.df .df-eu .m{fill:#fff}.df .df-eu .t path{fill:#e6e6e6}.df .c4 .des-op{padding:3px}
+.df .des-ops{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}.df .des-op{border:1px solid #777;border-radius:6px;background:#fff;padding:4px 9px;min-height:0}.df .des-op small{color:#000;font-size:.92em;margin-top:1px}
+.df-lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}.df-lado .df-fig{width:100%}.df-lado li{margin-bottom:5px}.df-raz{display:flex;flex-wrap:wrap;gap:3px 16px}
+.df-fig:has(.df-eu){width:74%}.df .df-eu .m{fill:#fff}.df .df-eu .t path{fill:#e6e6e6}.df .c4 .des-op{padding:3px}
 .df .des-ops.curtas.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.df-ori{width:88%;margin:0 auto}.df .do{display:block;width:100%;height:auto}.df .do .f,.df .do .a,.df .do .h{fill:#fff}.df .do .g{stroke:#777}.df .do .d,.df .do-l .d{stroke:#333}.df .do .m,.df .do-l .m{fill:#666}
+.df-ori{width:70%;margin:0 auto}.df .do{display:block;width:100%;height:auto}.df .do .f,.df .do .a,.df .do .h{fill:#fff}.df .do .g{stroke:#777}.df .do .d,.df .do-l .d{stroke:#333}.df .do .m,.df .do-l .m{fill:#666}
 .df .do-duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.df-ori .df-leg{font-size:12px}
 .df .folha-rodape{margin-top:auto}
-@media print{.df{font-size:10pt}.df .folha-topo h2{font-size:14pt}.df svg,.df-leg i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.df{gap:1.2mm}.df-linha{height:6.8mm}.df-plano td{height:6mm}}
+@media print{.df{font-size:10pt}.df .folha-topo h2{font-size:14pt}.df svg,.df-leg i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.df.folga{font-size:11.5pt}.df{gap:1.2mm}.df-linha{height:6.8mm}.df-plano td{height:6mm}}
