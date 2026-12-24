@@ -27,6 +27,9 @@ var AULA_TIPOS = {
   jogo: { n: 'Jogos', um: 'Jogo', ic: 'jogos', ver: function (p) {
     var m = /^apontamento\/(.+)$/.exec(p.v), x = m && aulaParte(m[1]), j = m ? x && apoJogo(x) : arrJogo(p.v);
     if (DUELOS[p.v]) return { t: DUELOS[p.v].t, h: '#arrastar/' + p.v };
+    /* 'galo:<id>': um jogo de equipas já preparado (js/duelo.js) */
+    var pr = duePrep(p.v.split(':')[1]);
+    if (pr) return { t: DUELOS[pr.jogo].t + ' (' + pr.turma + ')', h: '#arrastar/' + pr.jogo + '/pronto/' + pr.id };
     if (!j) return null;
     var nv = j.niveis[p.n - 1] || j.niveis[0];
     return { t: (m ? 'Completa: ' : '') + j.t + (j.niveis.length > 1 ? ' (' + nv.n + ')' : ''), h: '#arrastar/' + p.v + '/' + (p.n || 1) };
@@ -133,7 +136,7 @@ function aulaItens(tipo) {
   var niveis = function (id, j) { return j.niveis.map(function (n, i) { return [{ t: 'jogo', v: id, n: i + 1 }, j.niveis.length > 1 ? n.n : 'Juntar']; }); };
   return ARRASTAR.map(function (j) { return { anos: [j.ano], temas: temasLigados('jogo', j.id), g: j.ano + '.º ano', t: j.t, d: j.d, b: niveis(j.id, j) }; }).sort(function (a, b) { return a.anos[0] - b.anos[0]; })
     .concat(apoItens().map(function (i) { return { anos: i.anos, temas: i.temas, g: 'Completa o apontamento · ' + i.x.t.ano + '.º ano', t: i.x.p.t, b: niveis('apontamento/' + i.x.p.id, apoJogo(i.x)) }; }))
-    .concat(dueItens().map(function (x) { return { anos: x.anos, temas: x.temas, g: 'Equipa contra equipa', t: DUELOS[x.id].t, d: DUELOS[x.id].d, b: [[{ t: 'jogo', v: x.id }, 'Juntar']] }; }));
+    .concat(dueItens().map(function (x) { return { anos: x.anos, temas: x.temas, g: 'Equipa contra equipa', t: DUELOS[x.id].t, d: DUELOS[x.id].d, b: [[{ t: 'jogo', v: x.id }, 'Escolher na aula']].concat(duePreps(x.id).map(function (p) { return [{ t: 'jogo', v: x.id + ':' + p.id }, 'Pronto: ' + p.turma]; })) }; }));
 }
 function aulaOferta() {
   var el = $('#auOferta'), itens = aulaItens(AULED.tipo), l = itens.filter(function (x) { return filtroPassa(x.anos, x.temas); }), g = '', passos = [];
