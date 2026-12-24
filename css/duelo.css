@@ -1,0 +1,77 @@
+/* Jogos de equipa contra equipa (js/duelo.js) e o tabuleiro do jogo do galo (js/galo.js) */
+.du,.du-prep{--e0:light-dark(#C63A22,#FF8A73);--e1:light-dark(#1F55A5,#8DB8FF)}
+/* Preparação */
+.du-prep .filtro-l{margin:10px 0}
+.du-meio{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--sup);border-left:6px solid var(--ponte);border-radius:12px;padding:12px 16px;margin:14px 0}.du-meio p{margin:0;flex:1 1 220px;font-size:18px}.du-meio small{display:block;color:var(--ink2);font-size:14px}
+.du-ano{border:1px solid var(--linha);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.du-tema{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 14px;align-items:start;padding:8px 0 0;margin-top:8px;border-top:1px solid var(--linha)}
+.du-tema>div{display:flex;flex-wrap:wrap;gap:8px}.du-tema>b{font-size:14px;padding:9px 0}.du-tema>.chip{justify-self:start;text-align:left}
+#duConta p{font-size:17px;border-radius:12px;padding:12px 14px;margin:0}.du-ok{background:color-mix(in srgb,var(--certo) 14%,var(--bg))}
+.du-eqs{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.du-nome{display:flex;align-items:center;gap:8px;border:3px solid var(--e0);border-radius:14px;padding:4px 10px 4px 6px}.du-nome.e1{border-color:var(--e1)}
+.du-nome svg{width:38px;height:38px;flex:none}
+.du-nome input{width:9.5em;border:0;background:transparent;font-size:20px;font-weight:700;padding:8px 2px}
+.du-ops{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.du-ops label{display:flex;align-items:center;gap:10px;border:2px solid var(--linha);border-radius:12px;padding:9px 14px;cursor:pointer}.du-ops label:has(:checked){border-color:var(--ink)}
+.du-ops input{width:20px;height:20px;flex:none}.du-ops small{display:block;color:var(--ink2);font-size:14px}
+/* Peças */
+.ga-p{display:block;fill:none;stroke-width:17;stroke-linecap:round;stroke:var(--e0)}.ga-p.p1{stroke:var(--e1)}
+/* Partida */
+.vez0{--v:var(--e0)}.vez1{--v:var(--e1)}
+.du-corpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,33vw,540px);gap:18px;padding:12px 16px}
+.du-esq{min-height:0;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,18px);overflow:auto;padding:4px}
+.du-vez{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:clamp(19px,2vw,30px);line-height:1.15}.du-vez>b{color:var(--v)}
+.du-pts{display:flex;gap:6px}.du-pts i{font-style:normal;font-weight:800;font-size:.75em;width:1.8em;height:1.8em;display:grid;place-items:center;border-radius:50%;border:3px solid var(--linha);color:var(--ink2)}
+.du-pts .a{border-color:var(--v);color:var(--ink)}.du-pts .s{background:var(--certo);border-color:var(--certo);color:#fff}.du-pts .n{background:var(--errado);border-color:var(--errado);color:#fff}
+#duRel{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink2)}#duRel.pouco{color:var(--ponte)}
+.du .enun{font-size:clamp(23px,3.1vw,50px)}
+.du-frase{margin:0;font-size:clamp(22px,2.4vw,38px);font-weight:600;line-height:1.35}.du-frase u{text-decoration:underline 4px var(--ponte);text-underline-offset:5px}
+.du .op{min-height:clamp(58px,12vh,120px);padding:10px 16px;font-size:clamp(18px,2.2vw,35px);line-height:1.15}
+.du .op[disabled]{cursor:default}.du .op[disabled]:hover{transform:none}
+.du .opcs{gap:12px;grid-auto-rows:1fr}
+/* Sem imagem há mais espaço: respostas maiores */
+@media(min-width:801px){.du-esq>.opcs .op{min-height:clamp(64px,16vh,170px);font-size:clamp(20px,2.5vw,40px)}}
+.du-gq{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start;min-height:0}
+.du-gq .opcs{grid-template-columns:minmax(0,1fr)}
+.du-gq .op{min-height:clamp(52px,9.5vh,100px);font-size:clamp(17px,1.95vw,30px);padding:8px 12px;gap:10px}
+.du-gq .op:nth-last-child(n+4),.du-gq .op:nth-last-child(n+4)~.op{min-height:50px;padding:6px 12px;font-size:clamp(16px,1.5vw,25px)}
+.du .img-q,.du .graf{padding:8px}
+.du .img-q svg,.du .img-q img,.du .graf svg{max-height:max(200px,calc(100vh - 420px))}
+.du-aberta{display:grid;justify-items:start;gap:14px}.du-aberta .btn{font-size:clamp(18px,1.8vw,27px);padding:12px 24px}.du-aberta #duSN:not([hidden]){display:flex;flex-wrap:wrap;gap:12px}
+.du-aberta .resp{font-size:clamp(24px,2.7vw,42px)}
+.du .arr-pe{min-height:98px}.du .arr-pe p span{font-weight:500}.du .arr-pe .btn{font-size:clamp(17px,1.6vw,24px);flex:none;max-width:40%}
+/* Tabuleiro: sempre no mesmo sítio e do mesmo tamanho */
+.du-dir{min-height:0;display:flex;flex-direction:column;gap:12px}
+.du-placar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.du-eq{--c:var(--e0);display:flex;align-items:center;gap:6px;border:4px solid transparent;border-radius:14px;background:var(--sup);padding:6px 8px;font-size:clamp(17px,1.7vw,27px);line-height:1.05;opacity:.75}.du-eq.e1{--c:var(--e1)}
+.du-eq.on{border-color:var(--c);opacity:1}.du-eq svg{width:1.7em;height:1.7em;flex:none}.du-eq b{overflow-wrap:anywhere}
+.du-tab{flex:1;min-height:0;container-type:size;display:grid;justify-items:center;align-items:start}
+.ga-g{width:min(100cqw,100cqh);aspect-ratio:1;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:8px;background:var(--ink);border-radius:4px}
+.ga-g button{border:0;padding:0;background:var(--bg);display:grid;place-items:center;cursor:default;color:var(--ink2)}
+.ga-g button span{font-size:clamp(20px,2.2vw,34px);font-weight:700;opacity:.55}
+.ga-g svg{width:88%;height:88%}
+.ga-g .ult svg{animation:salta .35s}
+.ga-g .linha{background:color-mix(in srgb,var(--ocre) 45%,var(--bg))}
+.joga .ga-g button:not(.cheia){cursor:pointer;background:color-mix(in srgb,var(--v) 16%,var(--bg));color:var(--ink)}
+.joga .ga-g button:not(.cheia) span{opacity:1;font-size:clamp(28px,3.4vw,52px)}
+.joga .ga-g button:not(.cheia):hover{background:color-mix(in srgb,var(--v) 38%,var(--bg))}
+/* Fim */
+.du-fim{margin:auto;display:grid;justify-items:center;gap:12px;text-align:center}.du-fim>svg{width:clamp(80px,13vh,130px)}
+.du-fim h2{margin:0;font-size:clamp(30px,4vw,62px)}.du-fim.e0 h2{color:var(--e0)}.du-fim.e1 h2{color:var(--e1)}.du-fim p{margin:0;font-size:clamp(18px,1.8vw,28px)}
+.du-fim .btn{font-size:clamp(18px,1.8vw,26px);padding:12px 26px}
+.du-outra{display:grid;justify-items:center;gap:14px;margin-top:14px;padding-top:18px;border-top:1px solid var(--linha)}.du-outra .du-eqs{justify-content:center}
+/* Como se joga */
+.du-como{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:14px 16px}.du-como h2{margin:0;text-align:center;font-size:clamp(28px,3.6vw,54px)}
+.du-como ol{flex:1;margin:0 auto;padding:0;list-style:none;display:grid;align-content:center;gap:16px;width:min(100%,1000px)}
+.du-como li{display:flex;align-items:center;gap:22px;padding:16px 24px;border-radius:18px;background:var(--sup);font-size:clamp(18px,1.9vw,29px);line-height:1.25}
+.du-como li>span{font-size:clamp(34px,4vw,60px);line-height:1}.du-como li b{display:block;font-size:1.3em}
+.du-e0{color:var(--e0)}.du-e1{color:var(--e1)}
+@media(max-width:800px){
+ .du-tema{grid-template-columns:minmax(0,1fr)}
+ .du-corpo{grid-template-columns:minmax(0,1fr);flex:none;padding:10px;gap:12px}.du-esq{overflow:visible}.du-dir{order:-1}
+ .du-tab{container-type:normal;flex:none}.ga-g{width:min(100%,210px);gap:5px}.f-casa .ga-g{width:min(100%,320px)}
+ .du-gq,.du .opcs{grid-template-columns:minmax(0,1fr)}.du .op{min-height:52px}
+ .du .img-q svg,.du .img-q img,.du .graf svg{max-height:240px}
+ .du .arr-pe{flex:none;flex-wrap:wrap;min-height:0}.du .arr-pe p{flex:1 1 100%}.du .arr-pe .btn{max-width:none;flex:1}
+ .du-como{flex:1 0 auto}.du-como li{padding:12px 14px;gap:14px}
+}
