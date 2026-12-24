@@ -1,5 +1,5 @@
 /* =====================================================================
-   DESAFIOS EM GRUPO (#desafios/<id>/<ecrã> e #desafios/<id>/folha; a lista está no topo da página Jogos)
+   DESAFIOS EM GRUPO (#desafios/<id>/<ecrã> e #desafios/<id>/folha; a lista está no fim da página Jogos)
    Pedido pelo Nuno em 24/12/2026: projeta-se um problema, os grupos debatem com
    os dados à frente, o porta-voz vem ao computador registar a decisão e no fim
    há uma tabela com todos os grupos e um vencedor.
@@ -93,7 +93,7 @@ function renderDesafios(app, parte) {
   if (d) return desAbrir(app, d, p[1]);
   location.replace('#arrastar');
 }
-/* No topo dos Jogos: um cartão por desafio, com as versões fácil e difícil juntas (decisão do Nuno, 24/12/2026). */
+/* No fim da página Jogos: um cartão por desafio, com as versões fácil e difícil juntas (decisão do Nuno, 24/12/2026). */
 function desItens() {
   var pares = DESAFIOS.map(function (d) { return d.par; });
   return DESAFIOS.filter(function (d) { return pares.indexOf(d.id) < 0; }).map(function (d) { return { d: d, anos: [d.ano], temas: temasLigados('desafio', d.id) }; });
