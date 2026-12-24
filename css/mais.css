@@ -1,0 +1,59 @@
+/* Jogo «Mais ou menos?» (js/mais.js) */
+.ma-corpo{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 16px 6px}
+.ma-corpo+.arr-pe{min-height:98px}
+.ma-q{margin:0;text-align:center;font-size:clamp(26px,3.3vw,50px);line-height:1.1}
+.ma-par{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:16px}
+.ma-c{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px 14px 12px;border:5px solid var(--c);border-radius:20px;background:var(--sup);color:var(--ink);font:inherit;text-align:center;cursor:pointer}
+.ma-c.a{--c:#2D5DA8}.ma-c.b{--c:#B4600B}
+.ma-c:not(:disabled):hover{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 35%,transparent)}
+.ma-c:disabled{cursor:default;opacity:1;color:var(--ink)}
+.ma-l{position:absolute;left:12px;top:12px;width:1.5em;height:1.5em;display:grid;place-items:center;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:clamp(24px,2.6vw,40px);z-index:1}
+.ma-f{flex:1;min-height:0;display:block}
+.ma-f svg{display:block;width:100%;height:100%}
+.ma-n{font-weight:800;font-size:clamp(24px,2.9vw,46px);line-height:1.08;margin-top:6px}
+.ma-n small{display:block;font-size:.5em;font-weight:600;color:var(--ink2);margin-top:2px}
+/* O espaço dos números já está guardado: nada salta quando aparecem */
+.ma-v{display:block;height:clamp(96px,9.4vw,142px);padding-top:6px}
+.ma-v b{display:block;font-size:clamp(30px,3.7vw,58px);line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
+.ma-v small{display:block;font-size:clamp(15px,1.35vw,21px);font-weight:600;color:var(--ink2)}
+.ma-v i{display:block;height:14px;margin-top:8px;border-radius:7px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.ma-v u{display:block;height:100%;border-radius:7px;background:var(--c);animation:ma-cresce .9s ease-out}
+@keyframes ma-cresce{from{width:0}}
+.ma-c.sim{border-color:#1E8F4E;background:color-mix(in srgb,#1E8F4E 15%,var(--sup))}
+.ma-c.sim .ma-l,.ma-c.sim u{background:#1E8F4E}
+.ma-c.sim .ma-n::before{content:'✓ ';color:#1E8F4E}
+.ma-c.nao{border-color:var(--linha)}.ma-c.nao .ma-l,.ma-c.nao u{background:#6B7C86}
+.ma-fonte{margin:0;text-align:center;font-size:14px;color:var(--ink2)}
+.ma-mundo .t{fill:#B9C7B0;stroke:var(--sup);stroke-width:.6}
+.ma-mundo .eq{fill:none;stroke:#D8432A;stroke-width:2;stroke-dasharray:9 7}
+.ma-mundo .on{fill:#D8432A}
+.ma-mundo .pt{fill:#D8432A;stroke:#fff;stroke-width:5}
+.ma-mundo .an{fill:none;stroke:#D8432A;stroke-width:6}
+.ma-pt .t{stroke:#fff;stroke-width:1.5}
+.ma-forma path{fill:var(--c);stroke:none}
+.ma-c.sim .ma-forma path{fill:#1E8F4E}.ma-c.nao .ma-forma path{fill:#6B7C86}
+.ma-forma g{transition:transform 1s ease-in-out}
+/* Fim */
+.ma-fim ol{flex:1;min-height:0;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px 14px}
+.ma-fim li{display:grid;align-content:center;gap:1px;padding:5px 14px;border-radius:12px;background:var(--sup);border-left:8px solid var(--ink2);font-size:clamp(17px,1.75vw,27px);line-height:1.18}
+.ma-fim li.sim{border-color:#1E8F4E}.ma-fim li.nao{border-color:#D9971C}
+.ma-fim li small{font-size:.68em;color:var(--ink2);font-weight:600}
+.ma-fim li b,.ma-fim li span{display:flex;justify-content:space-between;gap:10px}
+.ma-fim em{font-style:normal;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.ma-v u{animation:none}.ma-forma g{transition:none}}
+@media(max-width:800px){
+ .ma-corpo{padding:8px;flex:1 0 auto}.ma-q{font-size:24px}.ma-par{gap:8px;grid-template-rows:auto;flex:none}
+ .ma-c{padding:8px 6px;border-width:4px;border-radius:14px}.ma-l{font-size:18px;left:6px;top:6px}
+ .ma-f{flex:none;height:120px}.ma-n{font-size:19px;min-height:2.9em}.ma-n small{font-size:13px}
+ .ma-v{height:112px}.ma-v b{font-size:23px}.ma-v small{font-size:13px}
+ .ma-fim ol{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
+ .ma-corpo+.arr-pe{flex-wrap:wrap}.ma-corpo+.arr-pe p{flex:1 1 100%}
+}
+@media(max-width:800px){.ma-corpo+.arr-pe{flex:none}}
+/* No projetor, os botões da barra cabem numa linha */
+@media(min-width:801px) and (max-width:1120px){.arr:has(.ma-corpo) .pb,.arr:has(.ma-corpo) .arr-niveis{gap:4px}.arr:has(.ma-corpo) .pb .btn{padding:6px;font-size:13px}}
+/* Como se joga */
+.ma-como ol{flex:1;min-height:0;margin:0 auto;padding:0;list-style:none;display:grid;align-content:center;gap:16px;width:min(100%,1000px)}
+.ma-como li{display:flex;align-items:center;gap:22px;padding:16px 24px;border-radius:18px;background:var(--sup);font-size:clamp(17px,1.8vw,27px);line-height:1.25}
+.ma-como li span{font-size:clamp(34px,4vw,60px);line-height:1}
+.ma-como li b{display:block;font-size:1.35em}

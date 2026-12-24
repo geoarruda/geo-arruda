@@ -9,6 +9,7 @@
      tipo 'pares'    pares: [[id, emoji, texto]]; cada um recebe uma peça
      tipo 'grelha'   jogo das coordenadas (js/coordenadas.js), sem peças · guias: mostra as linhas até aos números · ver 'pontos': ao contrário
      tipo 'cofre'    jogo do cofre (js/cofre.js), sem peças · mapa: id em COF_MAPAS · quantas: direções em cada pista (1 ou 2) · ajuda: rosa dos ventos no ponto de partida
+     tipo 'aposta'   jogo «Mais ou menos?» (js/mais.js), sem peças · pares: chave de MAIS_PARES (js/mais-dados.js) · cad: partes do Caderno que abrem este nível
    Peça:  [id do espaço certo, texto, pista, sigla ou emoji]. A pista aparece quando a peça cai no sítio errado:
           ajuda a pensar, não diz a resposta.
    ===================================================================== */
@@ -117,6 +118,18 @@ var ARRASTAR = (function () {
       pecas: [['rod', 'Carro', 'Anda na estrada.'], ['rod', 'Camião', 'Anda na estrada.'], ['rod', 'Autocarro', 'Anda na estrada.'], ['rod', 'Vai de porta a porta', 'Qual consegue parar mesmo à frente de tua casa?'], ['fer', 'Comboio', 'Olha para onde assentam as rodas.'], ['fer', 'Metro', 'Também anda sobre carris.'], ['fer', 'Só anda nos carris', 'Pensa no comboio.'], ['mar', 'Navio', 'Anda na água.'], ['mar', 'Porta-contentores', 'Vê-se no porto de Alcântara.'], ['mar', 'Leva muita carga, mas é lento', 'Demora semanas a chegar da China.'], ['aer', 'Avião', 'Anda no ar.'], ['aer', 'É o mais rápido, mas é caro', 'Qual usas para chegar depressa ao Brasil?']] },
     { n: 'A melhor escolha', tipo: 'pares', pede: 'Arrasta o melhor transporte para cada situação.',
       pares: [['camiao', '🍊', 'Levar fruta de Espanha até à porta do supermercado'], ['navio', '🛢️', 'Trazer muito petróleo do Brasil para Sines'], ['tubo', '🔥', 'Fazer chegar gás natural, sem parar, por baixo da terra'], ['aviao', '💊', 'Levar um medicamento urgente para os Açores'], ['comboio', '🧳', 'Ir de Lisboa ao Porto com centenas de pessoas, sem ir pela estrada'], ['metro', '🏙️', 'Atravessar o centro de Lisboa por baixo do chão'], ['barco', '🌉', 'Ir do Cais do Sodré a Cacilhas pelo rio'], ['pe', '🥖', 'Ir à padaria, a 5 minutos de casa']],
-      pecas: [['camiao', 'Camião', 'Vai de porta a porta com a carga.'], ['navio', 'Navio petroleiro', 'Leva muita carga pelo mar.'], ['tubo', 'Gasoduto (tubo)', 'Não tem rodas nem motorista.'], ['aviao', 'Avião', 'É o mais rápido para sítios longe.'], ['comboio', 'Comboio', 'Leva muita gente entre cidades.'], ['metro', 'Metro', 'Não apanha trânsito, porque anda em túneis.'], ['barco', 'Barco de passageiros', 'Atravessa o Tejo sem usar a ponte.'], ['pe', 'A pé', 'Não polui e não custa dinheiro.']] }] }
+      pecas: [['camiao', 'Camião', 'Vai de porta a porta com a carga.'], ['navio', 'Navio petroleiro', 'Leva muita carga pelo mar.'], ['tubo', 'Gasoduto (tubo)', 'Não tem rodas nem motorista.'], ['aviao', 'Avião', 'É o mais rápido para sítios longe.'], ['comboio', 'Comboio', 'Leva muita gente entre cidades.'], ['metro', 'Metro', 'Não apanha trânsito, porque anda em túneis.'], ['barco', 'Barco de passageiros', 'Atravessa o Tejo sem usar a ponte.'], ['pe', 'A pé', 'Não polui e não custa dinheiro.']] }] },
+
+  { id: 'mais7', ano: 7, t: 'Mais ou menos?', d: 'Aparecem dois sítios, A e B. Qual é maior? Onde chove mais? A turma vota de braço no ar e depois vê a resposta.', ic: '⚖️', cad: ['loc-continentes', 'loc-conhecer', 'cli-elementos', 'cli-zonas', 'rel-mundo', 'rio-mundo'], niveis: [
+    { n: 'Tamanho', tipo: 'aposta', pares: 'tamanho', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['loc-continentes', 'loc-conhecer'] },
+    { n: 'Calor', tipo: 'aposta', pares: 'calor', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['cli-zonas'] },
+    { n: 'Chuva', tipo: 'aposta', pares: 'chuva', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['cli-elementos'] },
+    { n: 'Montanhas e rios', tipo: 'aposta', pares: 'relevo', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['rel-mundo', 'rio-mundo'] }] },
+
+  { id: 'mais8', ano: 8, t: 'Mais ou menos?', d: 'Aparecem dois sítios, A e B. Onde há mais gente? Onde se vive mais anos? A turma vota de braço no ar e depois vê a resposta.', ic: '⚖️', cad: ['pop-evolucao', 'pop-natalidade', 'pop-mortalidade', 'pop-etaria', 'fix-distribuicao', 'fix-urbanizacao', 'fix-portugal', 'mob-fluxos', 'mob-portugal', 'rec-setores'], niveis: [
+    { n: 'População', tipo: 'aposta', pares: 'gente', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['pop-evolucao', 'fix-distribuicao'] },
+    { n: 'Nascer e viver', tipo: 'aposta', pares: 'vida', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['pop-natalidade', 'pop-mortalidade', 'pop-etaria'] },
+    { n: 'Cidades', tipo: 'aposta', pares: 'cidades', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['fix-urbanizacao', 'fix-portugal'] },
+    { n: 'Trabalho e migrações', tipo: 'aposta', pares: 'trabalho', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['mob-fluxos', 'mob-portugal', 'rec-setores'] }] }
   ];
 })();
