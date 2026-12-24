@@ -24,6 +24,15 @@
                    equipas revezam-se a começar cada ronda (A B, B A, A B…), senão quem começa ganhava
                    a maior parte das partidas
      quer          (com cada: 1) perguntas que uma partida comprida pode gastar
+     rondas        (opcional, com cada: 1) a partida acaba ao fim deste número de rondas: ver js/conquista.js.
+                   Nesse caso, fim(b, true) tem de dizer sempre quem ganhou
+     premio        (opcional) o que ganha quem acertar, para o rodapé
+     jogar         se devolver true, a mesma equipa continua a escolher (uma jogada com vários passos)
+     painel(b, j)  (opcional) o que se vê à esquerda enquanto escolhem, em vez da pergunta. O rodapé
+                   passa para baixo dele, para o tabuleiro ter a altura toda
+     final(b, j)   (opcional) o que se junta ao ecrã do fim
+     ligar(el, b)  (opcional) corre depois de cada desenho
+     conta: 1      (opcional) mostra as peças de cada equipa ao lado do nome
 
    Justiça: em cada ronda as duas equipas recebem perguntas iguais em nível, em número de
    opções (2, ou 3 e mais) e, se houver, da mesma matéria. Os níveis estão em js/duelo-niveis.js.
@@ -288,15 +297,20 @@ function dueResponde(certo, sel) {
 function dueSegue(t, j) { return j.res.length - dueCertas(j) <= (DUELOS[DUE.id].cada || 3) - dueRegra(DUE.id, t); }
 /* Quem responde a seguir. Com uma pergunta em cada vez, quem fecha uma ronda começa a seguinte. */
 function dueSeguinte(j) { return DUELOS[DUE.id].cada && j.vez !== j.comeca ? j.vez : 1 - j.vez; }
+/* É a última vez da partida? Só nos jogos com um número certo de rondas. */
+function dueUltima(j) { var n = DUELOS[DUE.id].rondas; return !!n && j.n1 >= n && j.vez !== j.comeca; }
 function duePassa(t, j) {
-  var fecha = j.vez !== j.comeca; j.vez = dueSeguinte(j);
+  var fecha = j.vez !== j.comeca;
+  if (dueUltima(j)) { j.f = DUELOS[DUE.id].fim(j.b, true); j.fase = 'fim'; return; }
+  j.vez = dueSeguinte(j);
   if (!DUELOS[DUE.id].cada) return dueVez(t, j, fecha);
   if (fecha) { j.comeca = j.vez; j.p++; }
   dueVez(t, j, j.p > 2);
 }
 function dueJoga(casa) {
   dueFaz(function (t, j) {
-    var d = DUELOS[DUE.id]; d.jogar(j.b, casa, j.vez); j.ult = DUE.posta = casa;
+    var d = DUELOS[DUE.id], segue = d.jogar(j.b, casa, j.vez); j.ult = DUE.posta = casa;
+    if (segue === true) return;
     j.f = d.fim(j.b);
     if (j.f) j.fase = 'fim'; else duePassa(t, j);
   });
@@ -308,7 +322,7 @@ function dueTroca() {
   dueFaz(function (t2, j2) { j2.r[j2.vez][(j2.p || 0) + j2.k] = dueUma(l).id; duePerg(t2, j2); });
 }
 /* Tocou a campainha: ganha quem tem mais peças. */
-function dueAcaba() { dueFaz(function (t, j) { var d = DUELOS[DUE.id], p = [d.pecas(j.b, 0), d.pecas(j.b, 1)]; j.f = { v: p[0] === p[1] ? null : p[0] > p[1] ? 0 : 1, motivo: p[0] === p[1] ? 'As duas equipas têm as mesmas peças.' : 'Tem mais peças no tabuleiro.' }; j.fase = 'fim'; }); }
+function dueAcaba() { dueFaz(function (t, j) { var d = DUELOS[DUE.id], p = [d.pecas(j.b, 0), d.pecas(j.b, 1)]; j.f = d.rondas ? d.fim(j.b, true) : { v: p[0] === p[1] ? null : p[0] > p[1] ? 0 : 1, motivo: p[0] === p[1] ? 'As duas equipas têm as mesmas peças.' : 'Tem mais peças no tabuleiro.' }; j.fase = 'fim'; }); }
 
 function dueAbrir(app, id, prep) {
   DUE.id = id;
@@ -357,13 +371,13 @@ function dueComo(prep) {
 }
 
 function dueDesenhar() {
-  var el = $('#duelo'), d = DUELOS[DUE.id], t = dueTurma(), j = t.j[DUE.id], fim = j.fase === 'fim', casa = j.fase === 'casa';
+  var el = $('#duelo'), d = DUELOS[DUE.id], t = dueTurma(), j = t.j[DUE.id], fim = j.fase === 'fim', casa = j.fase === 'casa', lado = casa && d.painel;
   clearInterval(DUE.rel); if (window.speechSynthesis) calar();
-  el.className = 'arr du vez' + j.vez + ' f-' + j.fase;
+  el.className = 'arr du vez' + j.vez + ' f-' + j.fase + ' j-' + DUE.id;
   el.innerHTML = dueBarra('<button class="btn s" id="duAnula"' + (DUE.antes.length ? '' : ' disabled') + '>↶ Anular</button>' + (j.fase === 'perg' ? '<button class="btn s" id="duTroca">Trocar pergunta</button>' : '') + (fim ? '' : '<button class="btn s" id="duAcaba">Acabar já</button>')) +
-    '<div class="du-corpo"><section class="du-esq">' + (fim ? dueFimHtml(d, j) : j.fase === 'falta' ? dueFaltaHtml() : duePergHtml(t, j)) + '</section>' +
-    '<aside class="du-dir"><div class="du-placar">' + [0, 1].map(function (e) { return '<div class="du-eq e' + e + (!fim && j.vez === e ? ' on' : '') + '">' + d.peca(e) + '<b>' + esc(j.n[e]) + '</b></div>'; }).join('') + '</div>' +
-    '<div class="du-tab' + (casa ? ' joga' : '') + '">' + d.html(j.b, j.f, DUE.posta) + '</div></aside></div>' + (fim || j.fase === 'falta' ? '' : duePeHtml(t, j));
+    '<div class="du-corpo"><section class="du-esq">' + (fim ? dueFimHtml(d, j) : j.fase === 'falta' ? dueFaltaHtml() : lado ? d.painel(j.b, j) + duePeHtml(t, j) : duePergHtml(t, j)) + '</section>' +
+    '<aside class="du-dir"><div class="du-placar">' + [0, 1].map(function (e) { return '<div class="du-eq e' + e + (!fim && j.vez === e ? ' on' : '') + '">' + d.peca(e) + '<b>' + esc(j.n[e]) + '</b>' + (d.conta ? '<em>' + d.pecas(j.b, e) + '</em>' : '') + '</div>'; }).join('') + '</div>' +
+    '<div class="du-tab' + (casa ? ' joga' : '') + '">' + d.html(j.b, j.f, DUE.posta) + '</div></aside></div>' + (fim || lado || j.fase === 'falta' ? '' : duePeHtml(t, j));
   DUE.posta = null; dueBarraLigar(el);
   $('#duAnula').onclick = function () { dueMuda(function (x) { var a = JSON.parse(DUE.antes.pop()); x.j[DUE.id] = a[0]; x.usadas = a[1]; }); dueDesenhar(); };
   if ($('#duTroca')) $('#duTroca').onclick = dueTroca;
@@ -375,6 +389,7 @@ function dueDesenhar() {
   if ($('#duSeg')) { $('#duSeg').onclick = function () { dueFaz(function (x, y) { if (dueSegue(x, y)) duePerg(x, y); else duePassa(x, y); }); }; $('#duSeg').focus({ preventScroll: true }); }
   if ($('#duOutra')) $('#duOutra').onclick = function () { dueNova(DUE.id, dueLerNomes(el), 1 - j.abre); dueDesenhar(); };
   if ($('#duRepete')) $('#duRepete').onclick = function () { dueFaz(function (x, y) { x.usadas = []; dueVez(x, y, true); }); };
+  if (d.ligar) d.ligar(el, j.b);
   if (j.fase === 'perg' && t.rel) dueRelogio(t.rel);
 }
 function duePergHtml(t, j) {
@@ -385,22 +400,22 @@ function duePergHtml(t, j) {
     var c = visto ? (i === v.certa ? ' certa' : i === j.sel ? ' sel errada' : '') : '';
     return '<button type="button" class="op' + c + '" data-op="' + i + '"' + (visto ? ' disabled' : '') + ' style="--c:' + CORES_OP[p % 6] + '"><span class="fm"><i style="clip-path:' + FORMAS[p % 6] + '"></i></span><span>' + esc(v.ops[i]) + '</span>' + (c ? '<span class="marca2">' + (i === v.certa ? '✓' : '✗') + '</span>' : '') + '</button>';
   }).join('') + '</div>' : '<div class="du-aberta"><div class="resp" id="duResp"' + (visto ? '' : ' hidden') + '>' + esc(v.resp) + '</div>' + (visto ? '' : '<button class="btn t" id="duVer">Ver a resposta</button><div id="duSN" hidden><button class="btn r" data-sn="1">✓ Acertaram</button><button class="btn p" data-sn="0">✗ Falharam</button></div>') + '</div>';
-  return '<div class="du-vez"><b>Responde a equipa ' + esc(j.n[j.vez]) + '</b>' + (DUELOS[DUE.id].cada ? '<span class="du-ronda">Ronda ' + j.n1 + '</span>' : '<span class="du-pts" aria-label="Pergunta ' + (k + 1) + ' de 3">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < j.res.length ? (j.res[i] ? 's' : 'n') : i === k ? 'a' : '') + '">' + (i < j.res.length ? (j.res[i] ? '✓' : '✗') : i + 1) + '</i>'; }).join('') + '</span>') + '<span id="duRel" aria-hidden="true"></span></div>' +
+  return '<div class="du-vez"><b>Responde a equipa ' + esc(j.n[j.vez]) + '</b>' + (DUELOS[DUE.id].cada ? '<span class="du-ronda">Ronda ' + j.n1 + (DUELOS[DUE.id].rondas ? ' de ' + DUELOS[DUE.id].rondas : '') + '</span>' : '<span class="du-pts" aria-label="Pergunta ' + (k + 1) + ' de 3">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < j.res.length ? (j.res[i] ? 's' : 'n') : i === k ? 'a' : '') + '">' + (i < j.res.length ? (j.res[i] ? '✓' : '✗') : i + 1) + '</i>'; }).join('') + '</span>') + '<span id="duRel" aria-hidden="true"></span></div>' +
     '<h2 class="enun">' + esc(v.txt) + '</h2>' + (v.frase ? '<p class="du-frase">' + v.frase + '</p>' : '') +
     (fig ? '<div class="du-gq">' + fig + ops + '</div>' : ops);
 }
 function duePeHtml(t, j) {
   if (j.fase === 'perg') {
     var falta = dueRegra(DUE.id, t) - dueCertas(j);
-    return '<div class="arr-pe"><p>Conversem. Depois, o porta-voz responde. ' + (DUELOS[DUE.id].cada ? 'Se acertarem, põem uma peça.' : falta === 1 ? 'Se acertarem esta, jogam!' : 'Faltam ' + falta + ' certas para jogar.') + '</p></div>';
+    return '<div class="arr-pe"><p>Conversem. Depois, o porta-voz responde. ' + (DUELOS[DUE.id].cada ? (DUELOS[DUE.id].premio || 'Se acertarem, põem uma peça.') : falta === 1 ? 'Se acertarem esta, jogam!' : 'Faltam ' + falta + ' certas para jogar.') + '</p></div>';
   }
   var q = getPergunta(dueId(j, j.k - 1)) || {}, certo = j.res[j.res.length - 1], segue = dueSegue(t, j), ex = q.explicacao ? ' <span>' + esc(q.explicacao) + '</span>' : '';
   if (j.fase === 'casa') return '<div class="arr-pe"><p class="certo" role="status"><b>Certo! Equipa ' + esc(j.n[j.vez]) + ', ' + (DUELOS[DUE.id].onde || 'escolham onde pôr a peça.') + '</b>' + ex + '</p></div>';
-  return '<div class="arr-pe"><p class="' + (certo ? 'certo' : 'errado') + '" role="status"><b>' + (certo ? 'Certo!' : 'Desta vez não.') + '</b>' + ex + '</p><button class="btn p" id="duSeg">' + (segue ? 'Pergunta seguinte →' : (dueSeguinte(j) === j.vez ? 'Nova ronda, começa: ' : 'Passa a vez: ') + esc(j.n[dueSeguinte(j)]) + ' →') + '</button></div>';
+  return '<div class="arr-pe"><p class="' + (certo ? 'certo' : 'errado') + '" role="status"><b>' + (certo ? 'Certo!' : 'Desta vez não.') + '</b>' + ex + '</p><button class="btn p" id="duSeg">' + (segue ? 'Pergunta seguinte →' : dueUltima(j) ? 'Ver o resultado →' : (dueSeguinte(j) === j.vez ? 'Nova ronda, começa: ' : 'Passa a vez: ') + esc(j.n[dueSeguinte(j)]) + ' →') + '</button></div>';
 }
 function dueFimHtml(d, j) {
   var v = j.f.v;
-  return '<div class="du-fim' + (v == null ? '' : ' e' + v) + '">' + (v == null ? '<h2>Empate!</h2>' : d.peca(v) + '<h2>Ganhou a equipa ' + esc(j.n[v]) + '!</h2>') + '<p>' + esc(j.f.motivo) + '</p>' +
+  return '<div class="du-fim' + (v == null ? '' : ' e' + v) + '">' + (v == null ? '<h2>Empate!</h2>' : d.peca(v) + '<h2>Ganhou a equipa ' + esc(j.n[v]) + '!</h2>') + '<p>' + esc(j.f.motivo) + '</p>' + (d.final ? d.final(j.b, j) : '') +
     '<div class="du-outra"><p>Quem joga agora? As perguntas não se repetem.</p><div class="du-eqs">' + dueNomes(d, j.n) + '</div><button class="btn p" id="duOutra">Nova partida →</button></div></div>';
 }
 function dueFaltaHtml() { return '<div class="du-fim"><h2>Acabaram as perguntas desta matéria</h2><p>Podes voltar a usar as que já saíram, ou acabar: ganha quem tem mais peças.</p><button class="btn p" id="duRepete">Usar outra vez as perguntas</button></div>'; }
