@@ -4,6 +4,7 @@ Lista viva: o Claude atualiza-a sempre que algo fica feito ou surge uma ideia no
 Prioridade pensada para turmas com muitas dificuldades, com aula projetada e equipas a responder por turnos (porta-voz).
 
 ## Feito
+- [x] Aulas preparadas: juntar antes apontamentos, quizzes e jogos, por ordem, e projetá-los na sala com "Passo seguinte".
 - [x] Turnos justos: escolhe-se "perguntas por equipa" e o total é sempre igual para todas as equipas (sorteio, completando com perguntas do mesmo tema).
 - [x] Ressalto: se a equipa da vez falha, a seguinte pode responder e ganha metade dos pontos. A resposta errada fica riscada.
 - [x] Ajuda (vale metade): tirar opções erradas (50/50) ou aproximar o mapa.

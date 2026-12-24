@@ -170,7 +170,9 @@ function gravarLocal() {
   try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(Dados.col)); }
   catch (e) { toast('Não foi possível guardar neste navegador. Exporta os dados.'); }
 }
-function guardar(col, obj) {
+/* campos: grava só esses campos do documento, para não apagar o que outro computador lá pôs entretanto.
+   Dados.gravacao diz, no fim, se a última gravação chegou à nuvem. */
+function guardar(col, obj, campos) {
   obj = copia(obj);
   if (Dados.modo === 'firebase' || Dados.modo === 'cache') {
     if (!(Dados.modo === 'firebase' && Dados.prof)) {
@@ -178,12 +180,13 @@ function guardar(col, obj) {
       toast('Para alterar dados, entra na Área do professor.'); return false;
     }
     Dados.col[col][obj.id] = obj;
-    Dados.fb.fs.collection(col).doc(obj.id).set(obj).then(function () { if (col !== 'resultados') guardarCache(); }).catch(function (e) { console.error(e); toast('Erro ao guardar na nuvem. Verifica a internet e tenta de novo.'); });
+    var d = Dados.fb.fs.collection(col).doc(obj.id);
+    Dados.gravacao = (campos ? d.set(obj, { mergeFields: campos }) : d.set(obj)).then(function () { if (col !== 'resultados') guardarCache(); return true; }).catch(function (e) { console.error(e); toast('Erro ao guardar na nuvem. Verifica a internet e tenta de novo.'); return false; });
     return true;
   }
   Dados.col[col][obj.id] = obj;
   if (Dados.modo === 'nuvem') {
-    Dados.db.doc(col + '/' + obj.id).set(obj).catch(function (e) { console.error(e); toast('Erro ao guardar na nuvem. Tenta de novo.'); });
+    Dados.gravacao = Dados.db.doc(col + '/' + obj.id).set(obj).then(function () { return true; }).catch(function (e) { console.error(e); toast('Erro ao guardar na nuvem. Tenta de novo.'); return false; });
   } else gravarLocal();
   return true;
 }
@@ -229,7 +232,7 @@ function cfg() {
   var c = Dados.col.config.geral || {};
   return { turmas: c.turmas || ['7.º A', '7.º B', '8.º A', '8.º B'], extra: c.extra || {}, pin: c.pin || null };
 }
-function guardarCfg(mud) { var c = Object.assign({ id: 'geral' }, Dados.col.config.geral || {}, mud); guardar('config', c); }
+function guardarCfg(mud) { var c = Object.assign({ id: 'geral' }, Dados.col.config.geral || {}, mud); guardar('config', c, Object.keys(mud)); }
 function curriculo() {
   var x = cfg().extra;
   return window.CURRICULO.map(function (u) { return { id: u.id, ano: u.ano, nome: u.nome, conteudos: u.conteudos.concat(x[u.id] || []) }; });

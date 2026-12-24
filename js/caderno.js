@@ -135,7 +135,7 @@ function renderCadParte(app, l, i) {
 }
 function cadEcra() {
   if (document.fullscreenElement) document.exitFullscreen();
-  else if ($('#cadPag') && $('#cadPag').requestFullscreen) $('#cadPag').requestFullscreen().catch(function () {});
+  else if ($('#cadPag') && $('#cadPag').requestFullscreen) aulaEcra($('#cadPag')).requestFullscreen().catch(function () {});
 }
 /* A maior letra com que a parte cabe no ecrã sem deslizar (no telemóvel desliza-se). */
 function cadAjustar() {
@@ -143,7 +143,7 @@ function cadAjustar() {
   f.style.fontSize = '';
   if (window.innerWidth <= 600) return;
   window.scrollTo(0, 0);
-  var livre = window.innerHeight - f.getBoundingClientRect().top - 14, a = 18, b = 44;
+  var livre = window.innerHeight - f.getBoundingClientRect().top - 14 - (emAula() ? 56 : 0), a = 18, b = 44;
   while (a < b) { var m = Math.ceil((a + b) / 2); f.style.fontSize = m + 'px'; if (f.scrollHeight <= livre && f.scrollWidth <= f.clientWidth) a = m; else b = m - 1; }
   f.style.fontSize = a + 'px';
 }
