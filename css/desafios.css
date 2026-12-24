@@ -1,0 +1,90 @@
+/* Desafios em grupo (js/desafios.js). O ecrã usa a base dos jogos (.arr e .pb). */
+.des #desRel{font-variant-numeric:tabular-nums}.des .pb #desRel.acabou{background:#FFE39A;color:#0B2C40}
+.des-corpo{flex:1;min-height:0;overflow:auto;padding:14px 18px 0;display:flex;flex-direction:column;gap:14px;font-size:clamp(18px,1.75vw,25px);line-height:1.3}
+.des-corpo>*{flex-shrink:0}
+.des h2{font-size:clamp(20px,1.9vw,28px);margin:0 0 8px}
+.des p{margin:0}.des ul{margin:0;padding-left:1.1em}.des li{margin:0 0 .3em}
+.des-corpo .btn{font-size:clamp(16px,1.35vw,20px)}
+.des-duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.des-duas section{background:var(--sup);border-radius:14px;padding:14px 18px}
+.des-pe{position:sticky;bottom:0;z-index:2;margin:auto -18px 0;padding:10px 18px;background:var(--bg);border-top:1px solid var(--linha);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.des-pe>p{flex:1 1 200px;font-weight:700;border-radius:10px;line-height:1.2}.des-pe>p.errado{background:color-mix(in srgb,var(--ocre) 24%,var(--bg));padding:8px 14px}
+.des-pe>.btn.p:last-child{margin-left:auto}
+.des-tot{font-weight:800;font-size:1.15em;white-space:nowrap}.des-tot small{font-weight:600;font-size:.7em;color:var(--ink2)}.des-tot.mau{color:var(--errado)}
+.des-min{display:flex;align-items:center;gap:6px;font-weight:600}
+/* 1. Problema */
+.des-prob{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.2vh,26px)}
+.des-hist{display:flex;align-items:center;gap:22px;font-size:clamp(22px,2.5vw,38px);line-height:1.25}.des-hist p+p{margin-top:.35em}.des-ic{flex:none;font-size:2.6em;line-height:1}
+.des-pede{font-size:clamp(26px,3.3vw,50px);font-weight:800;line-height:1.1;color:var(--ponte);text-wrap:balance}
+.des-crit{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.des-crit .chip{font-size:clamp(14px,1.2vw,18px)}
+.des-aj{display:flex;align-items:center;gap:8px;font-weight:600}.des-aj b{min-width:2.2em;text-align:center}.des-aj .btn{min-width:38px}
+/* 2. Dados */
+.des-dados{flex:1;display:grid;gap:18px;align-items:start}
+.des-dados.com-fig{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+.des-dados:has(.dm){grid-template-columns:minmax(0,34fr) minmax(0,66fr)}
+.dm{display:block;width:100%;height:auto;max-height:calc(100vh - 170px);border-radius:12px;font-family:inherit}
+.dm-mar{fill:#DCECF5}.dm-esp path{fill:#EEF1F2}.dm-terra path{fill:#DDE8CF;stroke:#fff;stroke-width:1}.dm-terra.semlinha path{stroke:none}
+.dm-lupa,.dm-q{fill:none;stroke:#0B2C40;stroke-width:2}
+.dm text{font-size:23px;font-weight:700;fill:#0B1F2C;stroke:#fff;stroke-width:5;stroke-linejoin:round;paint-order:stroke}.dm text.dm-z{font-size:19px}.dm text.dm-p{font-size:15px;font-weight:600}
+.dm-l{fill:none;stroke:#5d717d;stroke-width:2.5;stroke-dasharray:5 5}.dm-v{fill:none;stroke-width:8;stroke-linecap:round}
+.dm-c{fill:#fff;stroke:#0B2C40;stroke-width:3.5}.dm-c.foi{fill:#0B2C40}.dm-c.aqui{fill:#D8432A;r:11px}
+.des-hor{columns:2;column-gap:20px}
+.des-hor table{width:100%;border-collapse:collapse;break-inside:avoid;margin:0 0 14px;font-size:clamp(15px,1.4vw,21px);line-height:1.2}
+.des-hor caption{text-align:left;font-weight:800;font-size:1.15em;padding:0 0 4px}
+.des-hor td{padding:6px 5px;border-top:1px solid var(--linha)}.des-hor td:first-child{font-weight:700;width:29%}.des-hor td:nth-child(n+3){white-space:nowrap;text-align:right;font-weight:700}
+.des-fonte{font-size:13px;color:var(--ink2);margin-top:10px!important}
+.des-fig svg{display:block;width:100%;height:auto;border-radius:12px;font-family:inherit}
+.df-aldeia text{font-size:21px;font-weight:700;fill:#0B2C40;text-anchor:middle}
+.df-aldeia .df-mar{fill:#1d5f8a;letter-spacing:3px}.df-aldeia .df-rio{fill:#0a4a8a}.df-aldeia .df-serra{fill:#6b431c}
+.df-cota text{font-size:17px;fill:#6b431c;paint-order:stroke;stroke:#e6dcc4;stroke-width:5px}
+.df-pino circle{fill:#D8432A;stroke:#fff;stroke-width:4}.df-aldeia .df-pino text{fill:#fff;font-size:30px;font-weight:800}
+.df-leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:clamp(14px,1.2vw,17px);margin-top:8px!important}.df-leg span{display:flex;align-items:center;gap:6px}.df-leg i{width:18px;height:14px;border-radius:4px}.df-leg i.ln{height:5px}
+.des-t{width:100%;border-collapse:collapse;margin:0 0 16px;line-height:1.2}
+.des-t th,.des-t td{padding:8px 8px;border-bottom:1px solid var(--linha);text-align:left}.des-t thead th{font-size:.8em;color:var(--ink2);vertical-align:bottom}.des-t tbody th{white-space:nowrap}
+.des-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-bottom:12px}
+.com-fig .des-ops{grid-template-columns:repeat(2,minmax(0,1fr))}.com-fig .des-ops.curtas{grid-template-columns:repeat(5,minmax(0,1fr))}
+.des-op{display:flex;align-items:center;gap:12px;text-align:left;border:3px solid var(--linha);background:var(--bg);border-radius:14px;padding:9px 13px;line-height:1.15;min-height:60px}
+.des-op .ic{font-size:1.5em}.des-op .tx{flex:1}.des-op small{display:block;font-size:.78em;color:var(--ink2);margin-top:3px}.des-op strong{white-space:nowrap;text-align:right}
+button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo);background:color-mix(in srgb,var(--certo) 14%,var(--bg))}
+.curtas .des-op{justify-content:center;text-align:center;padding:9px 4px}
+/* 3. Decisões */
+.des-gs{display:flex;flex-wrap:wrap;gap:8px}.des-gs .chip{font-size:clamp(15px,1.35vw,20px)}
+.des-per{flex:1;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,4fr);gap:18px;align-items:start}
+.des-per .dm{max-height:calc(100vh - 220px)}
+.des-lig{display:grid;gap:9px}.des-lig .des-op{border-left:9px solid var(--c)}
+.des-iti{background:var(--sup);border-radius:14px;padding:12px 16px}.des-iti ol{list-style:none;margin:0 0 10px;padding:0}.des-iti li{display:flex;gap:9px;line-height:1.2}.des-iti li small{display:block;color:var(--ink2);font-size:.8em}.des-iti .esp{color:var(--ink2);font-size:.8em;padding-left:2.1em}.des-iti .esp:only-child{padding:0}
+.des-esc{flex:1}.des-esc.com-fig{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+.des-reg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding-bottom:40px}.des-reg .gr{font-size:76px;line-height:1;color:var(--certo);font-weight:800}.des-reg h2{font-size:clamp(26px,3.2vw,46px)}.des-reg .acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+/* 4. Resultados */
+.des-venc{font-size:clamp(28px,3.6vw,54px);font-weight:800;line-height:1.1;text-align:center;background:#FFE39A;color:#0B2C40;border-radius:14px;padding:12px 16px}
+.des-ano{display:flex;align-items:center;gap:18px;background:var(--sup);border-radius:14px;padding:12px 18px}.des-ano>span{font-size:2.6em;line-height:1}.des-ano h2{font-size:clamp(24px,2.7vw,40px);margin:0 0 2px}
+.des-aviso,.des-nota{color:var(--ink2);font-size:.85em}
+.des-res{margin:0}.des-res .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.des-res td.n{font-weight:700}.des-res .dec{font-size:.86em}
+.des-res .lug{font-weight:800;white-space:nowrap}.des-res .g1>*{background:color-mix(in srgb,#FFE39A 42%,var(--bg))}
+.des-i.sobe{color:var(--certo)}.des-i.desce{color:var(--errado)}
+.des-fam{display:inline-block;width:min(18vw,260px);height:.75em;border-radius:99px;background:var(--sup2);overflow:hidden;margin-right:12px;vertical-align:middle}.des-fam i{display:block;height:100%;background:var(--rio)}
+.des-res em{font-style:normal;color:var(--errado);display:inline-block;min-width:2.6em}
+.des-v{display:table-cell}.des-v b{display:inline-block;min-width:2em;text-align:center}.des-v .btn{min-width:40px}
+@media(min-width:801px) and (max-width:1120px){.des .pb{gap:6px}.des .pb .btn{padding:6px 9px}}
+@media(max-width:800px){
+ .des{overflow:hidden}.des-corpo{padding:10px 12px 0;font-size:17px}.des-pe{margin:auto -12px 0;padding:8px 12px}
+ .des-duas,.des-dados.com-fig,.des-dados:has(.dm),.des-per,.des-esc.com-fig{display:flex;flex-direction:column;align-items:stretch}
+ .des-hor{columns:1}.dm,.des-per .dm{max-height:46vh}.des-per .des-iti{order:-1}.des-per .des-mapa{order:3}
+ .com-fig .des-ops{grid-template-columns:minmax(0,1fr)}.des-hist{gap:12px}.des-prob{justify-content:flex-start}
+ .des-dados .des-t,.des-res{font-size:15px}.des-t th,.des-t td{padding:6px 4px}.des-res .dec{min-width:150px}.des-fam{display:none}
+ .des-min{flex-wrap:wrap}.des-pe>p{flex-basis:100%}
+}
+/* A folha do grupo */
+.df{font-size:13.5px;line-height:1.35;gap:7px;container-type:inline-size}
+.df p{margin:0}.df ul{margin:0;padding-left:18px}.df h2{margin:0}.df>h2{font:700 1.1em Arial,Helvetica,sans-serif}
+.df .df-n1{width:21em}.df .des-fonte{display:none}
+.df-duas{display:grid;grid-template-columns:minmax(0,68fr) minmax(0,32fr);gap:14px;align-items:start}
+.df .des-hor{columns:1}.df .des-hor table{font-size:1em;margin-bottom:5px}.df .des-hor td{padding:1.5px 4px;border-color:#999}.df .des-hor caption{padding:0}.df .des-hor td:first-child{width:27%}.df .des-hor td:nth-child(2){width:41%}
+.df .dm{max-height:none}.df .dm-mar{fill:#fff}.df .dm-esp path{fill:#eee}.df .dm-terra path{fill:#ddd}.df .dm-terra:not(.semlinha) path{stroke:#fff}.df .dm{border:1px solid #777;border-radius:0}.df .dm-l{stroke:#000}
+.df-plano{width:100%;border-collapse:collapse}.df-plano caption{text-align:left;font-weight:700}.df-plano th,.df-plano td{border:1px solid #555;padding:2px 6px;text-align:left}.df-plano td{height:22px}.df-plano th:nth-child(-n+3){width:25%}.df-plano .df-tt{text-align:right;font-weight:700}
+.df-linha{border-bottom:1px solid #777;height:25px;flex:none}
+.df-fig{width:63%;margin:0 auto}.df-fig .df-leg{font-size:12px}
+.df .des-t{margin:0}.df .des-t th,.df .des-t td{padding:3px 6px;border-color:#999;color:#000}
+.df .des-ops{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}.df .des-op{border:1px solid #777;border-radius:6px;background:#fff;padding:4px 9px;min-height:0}.df .des-op small{color:#222}
+.df .folha-rodape{margin-top:auto}
+@media print{.df{font-size:10pt}.df .folha-topo h2{font-size:14pt}.df svg,.df-leg i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.df{gap:1.2mm}.df-linha{height:6.8mm}.df-plano td{height:6mm}}
