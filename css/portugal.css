@@ -11,6 +11,10 @@
 .pt-lado .li{flex-wrap:wrap}
 .pt-lado .li i{flex:none}
 .pt-perg{margin:0;font-size:clamp(20px,2.1vw,30px);font-weight:800;line-height:1.2}
+.pt-rios{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pt-rios b{margin-right:4px}
+.pt-rios .chip{padding:4px 11px;min-height:36px;font-size:15px}
+.pt-cam .apagado{opacity:.3}
 .pt-ideias{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pt-ideias b{margin-right:4px}
 .pt-grupos{columns:2;column-gap:18px}
@@ -28,6 +32,7 @@
 .pt-cam .tri{scale:var(--px,1);stroke:#fff;stroke-width:1.5}
 .pt-nomes text{font-size:calc(14px*var(--px,1));font-weight:700;fill:#0b1f2c;stroke:#fff;stroke-width:calc(3.5px*var(--px,1));paint-order:stroke;pointer-events:none;translate:calc(10px*var(--px,1)*var(--dx)) calc(5px*var(--px,1))}
 .pt-mapa .com-portos .rot{display:none}
+.pt-nomes .rio{fill:#0a4a8a;font-size:calc(17px*var(--px,1))}
 .pt-nomes .cid{font-weight:600;font-size:calc(13px*var(--px,1))}
 .pt-mapa svg:not(.perto) .so-perto{display:none}
 @media(max-width:800px){.pt-grid{grid-template-columns:minmax(0,1fr)}.pt-mapa svg{height:auto;aspect-ratio:470/769;max-height:78vh;min-height:0}.pt-nomes text{font-size:calc(11.5px*var(--px,1))}}
