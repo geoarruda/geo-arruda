@@ -8,6 +8,7 @@
      tipo 'colunas'  colunas: [[id, título, explicação]]; cada coluna recebe várias peças
      tipo 'pares'    pares: [[id, emoji, texto]]; cada um recebe uma peça
      tipo 'grelha'   jogo das coordenadas (js/coordenadas.js), sem peças · guias: mostra as linhas até aos números · ver 'pontos': ao contrário
+     tipo 'cofre'    jogo do cofre (js/cofre.js), sem peças · mapa: id em COF_MAPAS · quantas: direções em cada pista (1 ou 2) · ajuda: rosa dos ventos no ponto de partida
    Peça:  [id do espaço certo, texto, pista, sigla ou emoji]. A pista aparece quando a peça cai no sítio errado:
           ajuda a pensar, não diz a resposta.
    ===================================================================== */
@@ -35,6 +36,11 @@ var ARRASTAR = (function () {
     { n: 'Cardeais e colaterais', tipo: 'figura', fig: 'rosa', pede: 'Arrasta cada ponto para o seu lugar na rosa dos ventos.', tam: [150, 54], f: 1.9, alvos: rosaA(oito), pecas: rosaP(oito) },
     { n: 'Intermédios', tipo: 'figura', fig: 'rosa16', pede: 'Os outros já lá estão. Arrasta os pontos intermédios.', tam: [150, 54], f: 1.9, alvos: rosaA(todos), postos: rosaP(oito), pecas: rosaP(inter) },
     { n: 'Rosa completa', tipo: 'figura', fig: 'rosa16', pede: 'Completa a rosa dos ventos com os 16 pontos.', tam: [150, 54], f: 1.9, alvos: rosaA(todos), pecas: rosaP(todos) }] },
+
+  { id: 'cofre', ano: 7, t: 'O cofre secreto', d: 'Localização relativa: seguir as pistas no mapa e descobrir o código do cofre.', ic: '🔐', cad: ['loc-relativa', 'loc-rosa'], niveis: [
+    { n: 'Lisboa: uma direção', tipo: 'cofre', mapa: 'lisboa', quantas: 1, ajuda: true, pede: 'Clica no lugar secreto. A rosa dos ventos está no ponto de partida.' },
+    { n: 'Lisboa: duas direções', tipo: 'cofre', mapa: 'lisboa', quantas: 2, pede: 'Clica no lugar secreto. Tem de estar certo para as duas direções.' },
+    { n: 'Portugal', tipo: 'cofre', mapa: 'portugal', quantas: 2, pede: 'Clica na cidade secreta. Tem de estar certa para as duas direções.' }] },
 
   { id: 'coordenadas', ano: 7, t: 'Latitude e longitude', d: 'Clicar no ponto certo do mapa a partir das coordenadas.', ic: '📍', cad: ['loc-linhas', 'loc-latitude', 'loc-absoluta'], niveis: [
     { n: 'Com ajuda', tipo: 'grelha', guias: true, pede: 'Clica no ponto do mapa com esta latitude e esta longitude. As linhas ajudam-te.' },
