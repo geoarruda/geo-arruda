@@ -448,7 +448,7 @@ function importarPacote(j) {
   COLS.forEach(function (c) { (j[c] || []).forEach(function (x) {
     if (!x || !x.id) return;
     /* Uma cópia antiga não apaga as aulas preparadas depois dela. */
-    if (c === 'config' && x.id === 'geral') x = Object.assign({}, x, { aulas: Object.assign({}, aulasMapa(), x.aulas) });
+    if (c === 'config' && x.id === 'geral') x = Object.assign({}, x, { aulas: Object.assign({}, aulasMapa(), x.aulas), jogos: Object.assign({}, duePrepMapa(), x.jogos) });
     guardar(c, x); n++;
   }); });
   return n;
