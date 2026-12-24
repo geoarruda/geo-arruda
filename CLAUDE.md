@@ -9,6 +9,7 @@ O site é publicado pelo GitHub Pages a partir do ramo `main` deste repositório
 - Testar antes de publicar: `python3 -m http.server` e um teste em Playwright (computador 1366×768, projetor 1024×768 e telemóvel 390×844), sem erros na consola.
 - Sem dependências nem passo de compilação: HTML, CSS e JavaScript simples, em ficheiros separados.
 - Não mudar ids de perguntas e quizzes já existentes, porque os resultados guardados referem-nos.
+- O site é usado e lido por vários professores: os textos servem para qualquer um deles e não falam de colegas nem de cargos (pedido do Nuno, 24/12/2026).
 
 ## Dados (Firebase)
 - O site no GitHub Pages guarda os dados no Firestore do projeto Firebase `geo-arruda` (plano gratuito Spark, sem cartão).

@@ -3,7 +3,7 @@
    - FIREBASE: onde ficam os dados (perguntas, quizzes, resultados…).
      Este bloco não é secreto: a proteção está nas regras do Firestore.
    - DONO: e-mail do professor responsável. Tem sempre acesso total e é o
-     único que pode dar ou tirar acesso a outras pessoas (ex.: coordenadora).
+     único que pode dar ou tirar acesso a outras pessoas.
      Tem de ser igual ao e-mail escrito nas regras do Firestore.
    ===================================================================== */
 window.GEO_CONFIG = {
