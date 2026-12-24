@@ -54,6 +54,12 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .des-op small.sim::before,.des-op small.nao::before{display:inline-block;width:1.1em;font-weight:800}.des-op small.sim::before{content:'+';color:var(--certo)}.des-op small.nao::before{content:'−';color:var(--errado)}
 .des-raz+.com-fig:has(.df-lx),.des-dados.com-fig:has(.df-lx){grid-template-columns:minmax(0,4fr) minmax(0,7fr)}.des-raz+.com-fig .df-lx{max-height:calc(100vh - 320px)}
 .des-raz .des-ops{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}.des-raz .des-op{padding:6px 10px;min-height:52px}
+/* A Europa e as missões */
+.df-eu .m{fill:#DCECF5}.df-eu .t path{fill:#F1EDDF;stroke:#8d9aa3;stroke-width:.14}.df-eu .l{stroke:#2a6f97;stroke-width:2;stroke-dasharray:8 7;fill:none}.df-eu .v{fill:none;stroke:#D8432A;stroke-width:8;stroke-linejoin:round;stroke-linecap:round}
+.df-eu circle{fill:#fff;stroke:#0B2C40;stroke-width:4}.df-eu .on,.df-eu .p{fill:#D8432A}
+.df-eu text{font-size:27px;font-weight:700;fill:#0B2C40;stroke:#fff;stroke-width:6;stroke-linejoin:round;paint-order:stroke}.df-eu .lt{font-size:22px;fill:#2a6f97}.df-eu .g{font-size:32px;font-weight:800}
+.des-ops.curtas.c4,.com-fig .des-ops.curtas.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c4 .des-op{min-height:46px;padding:5px 4px}.c4+h2,.des-esc h2{margin-top:0}
+.des-resp{background:var(--sup);border-radius:14px;padding:14px 18px}
 /* 3. Decisões */
 .des-gs{display:flex;flex-wrap:wrap;gap:8px}.des-gs .chip{font-size:clamp(15px,1.35vw,20px)}
 .des-per{flex:1;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,4fr);gap:18px;align-items:start}
@@ -75,7 +81,7 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .des-iti p{margin:0 0 8px}.do-gar{display:flex;align-items:center;gap:12px}.do-gar span{display:flex;gap:6px}.do-gar i{width:18px;height:32px;border:3px solid var(--rio);border-radius:7px 7px 4px 4px}.do-gar i.cheia{background:var(--rio)}
 .do-fim .des-fig{max-width:860px;margin:0 auto}.do-t{max-width:520px}
 /* A lista, no fim da página Jogos */
-.des-lista{margin-top:44px}.des-lista>p{max-width:70ch;margin:0 0 14px}.des-ac{display:flex;align-items:center;gap:8px;margin-top:8px}.des-ac span{min-width:4.6em;font-weight:600;font-size:.9em}
+.des-lista{margin-top:44px}.des-lista>p{max-width:70ch;margin:0 0 14px}.des-ac{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}.des-ac .btn{padding:6px 8px;font-size:.84em}.des-ac span{min-width:4.1em;font-weight:600;font-size:.9em}
 /* 4. Resultados */
 .des-venc{font-size:clamp(28px,3.6vw,54px);font-weight:800;line-height:1.1;text-align:center;background:#FFE39A;color:#0B2C40;border-radius:14px;padding:12px 16px}
 .des-ano{display:flex;align-items:center;gap:18px;background:var(--sup);border-radius:14px;padding:12px 18px}.des-ano>span{font-size:2.6em;line-height:1}.des-ano h2{font-size:clamp(24px,2.7vw,40px);margin:0 0 2px}
@@ -91,7 +97,7 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
  .des{overflow:hidden}.des-corpo{padding:10px 12px 0;font-size:17px}.des-pe{margin:auto -12px 0;padding:8px 12px}
  .des-duas,.des-dados.com-fig,.des-dados:has(.dm),.des-per,.des-ori,.des-esc.com-fig{display:flex;flex-direction:column;align-items:stretch}
  .des-hor{columns:1}.dm,.des-per .dm{max-height:46vh}.des-per .des-iti{order:-1}.des-per .des-mapa{order:3}
- .com-fig .des-ops{grid-template-columns:minmax(0,1fr)}.des-raz .des-ops{grid-template-columns:repeat(2,minmax(0,1fr))}.des-hist{gap:12px}.des-prob{justify-content:flex-start}
+ .com-fig .des-ops{grid-template-columns:minmax(0,1fr)}.des-raz .des-ops,.des-ops.curtas.c4,.com-fig .des-ops.curtas.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.des-hist{gap:12px}.des-prob{justify-content:flex-start}
  .des-dados .des-t,.des-res{font-size:15px}.des-t th,.des-t td{padding:6px 4px}.des-res .dec{min-width:150px}.des-fam{display:none}
  .des-min{flex-wrap:wrap}.des-pe>p{flex-basis:100%}
 }
@@ -107,7 +113,9 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .df-fig{width:63%;margin:0 auto}.df-fig .df-leg{font-size:12px}
 .df .des-t{margin:0}.df .des-t th,.df .des-t td{padding:3px 6px;border-color:#999;color:#000}
 .df .des-ops{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}.df .des-op{border:1px solid #777;border-radius:6px;background:#fff;padding:4px 9px;min-height:0}.df .des-op small{color:#222}
-.df-fig:has(.df-lx){width:52%}.df-raz{display:flex;flex-wrap:wrap;gap:3px 16px}
+.df-fig:has(.df-lx){width:48%}.df-raz{display:flex;flex-wrap:wrap;gap:3px 16px}
+.df-fig:has(.df-eu){width:78%}.df .df-eu .m{fill:#fff}.df .df-eu .t path{fill:#e6e6e6}.df .c4 .des-op{padding:3px}
+.df .des-ops.curtas.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .df-ori{width:88%;margin:0 auto}.df .do{display:block;width:100%;height:auto}.df .do .f,.df .do .a,.df .do .h{fill:#fff}.df .do .g{stroke:#777}.df .do .d,.df .do-l .d{stroke:#333}.df .do .m,.df .do-l .m{fill:#666}
 .df .do-duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.df-ori .df-leg{font-size:12px}
 .df .folha-rodape{margin-top:auto}
