@@ -22,8 +22,9 @@
 
    Justiça: em cada ronda as duas equipas recebem perguntas iguais em nível, em número de
    opções (2, ou 3 e mais) e, se houver, da mesma matéria. Os níveis estão em js/duelo-niveis.js.
-   Fica tudo guardado neste navegador, por turma: a partida a meio, a matéria escolhida e as
-   perguntas que já saíram. Não se guardam nomes de alunos nem resultados.
+   Neste navegador ficam, por turma, a matéria escolhida e as perguntas que já saíram.
+   As partidas não se guardam (decisão do Nuno, 24/12/2026: jogam-se na aula e pronto). A que está
+   a decorrer aguenta-se só enquanto o separador estiver aberto, para resistir a um recarregar sem querer.
    «Guardar para a aula» põe a turma, a matéria e a regra em config/geral (campo "jogos"), como
    as aulas preparadas: abre-se sem conta em qualquer computador. É público, por isso não leva nomes.
    ===================================================================== */
@@ -33,7 +34,18 @@ var DUE_CHAVE = 'geoarruda.duelo', DUE_GRUPO = {};
 DUE_IGUAIS.forEach(function (g, i) { g.split(' ').forEach(function (id) { DUE_GRUPO[id] = 'g' + i; }); });
 
 /* ---------- O que fica guardado ---------- */
-function dueTudo() { var x = lsGet(DUE_CHAVE); if (!x || !x.t) x = DUE.mem || { turma: '', t: {} }; return DUE.mem = x; }
+function dueTudo() {
+  var x = lsGet(DUE_CHAVE); if (!x || !x.t) x = DUE.mem || { turma: '', t: {} };
+  if (!DUE.agora) { try { DUE.agora = JSON.parse(sessionStorage.getItem(DUE_CHAVE)); } catch (e) {} DUE.agora = DUE.agora || { turma: '', j: {} }; }
+  Object.keys(x.t).forEach(function (t) { x.t[t].j = t === DUE.agora.turma ? DUE.agora.j : {}; });
+  return DUE.mem = x;
+}
+/* A partida (j) vai só para o separador; o resto fica no navegador. */
+function dueGrava() {
+  var x = DUE.mem, t = x.t[x.turma];
+  if (t && t.j && Object.keys(t.j).length) { DUE.agora = { turma: x.turma, j: t.j }; try { sessionStorage.setItem(DUE_CHAVE, JSON.stringify(DUE.agora)); } catch (e) {} }
+  lsSet(DUE_CHAVE, { turma: x.turma, t: Object.keys(x.t).reduce(function (o, k) { o[k] = Object.assign({}, x.t[k]); delete o[k].j; return o; }, {}) });
+}
 /* As turmas do site e, se um ano não tiver nenhuma, o próprio ano: «8.º ano». */
 function dueTurmas() {
   var l = cfg().turmas;
@@ -48,9 +60,9 @@ function dueTurma() {
   return t;
 }
 /* Cada leitura vem do navegador: a turma escolhida tem de ser logo guardada, senão perde-se. */
-function dueEscolhe(turma) { dueTudo().turma = turma; lsSet(DUE_CHAVE, DUE.mem); }
+function dueEscolhe(turma) { dueTudo().turma = turma; dueGrava(); }
 /* Muda o que está guardado desta turma. */
-function dueMuda(f) { var t = dueTurma(); f(t); lsSet(DUE_CHAVE, DUE.mem); return t; }
+function dueMuda(f) { var t = dueTurma(); f(t); dueGrava(); return t; }
 
 /* ---------- Perguntas ---------- */
 /* Ficam de fora as de mapa (é preciso ir ao computador) e as de resposta livre (não há uma resposta certa). */
@@ -123,8 +135,8 @@ function duePrepLista(id) {
   var l = duePreps(id), pode = podeEscrever();
   return l.length ? '<section class="du-prontos"><h2>Prontos para a aula</h2>' + l.map(function (p) {
     return '<div><p><b>' + esc(p.turma) + '</b><small>' + esc(p.c.slice(0, 3).join(', ')) + (p.c.length > 3 ? ' e mais ' + (p.c.length - 3) : '') + ' · ' + p.regra + ' certas em 3</small></p><a class="btn p" href="#arrastar/' + id + '/pronto/' + p.id + '">Abrir</a>' +
-      (pode ? '<button type="button" class="btn o" data-pmuda="' + p.id + '">Alterar</button><button type="button" class="btn d" data-papaga="' + p.id + '">Apagar</button>' : '') + '</div>';
-  }).join('') + '</section>' : '';
+      (pode ? '<button type="button" class="btn o" data-pmuda="' + p.id + '">Alterar</button><button type="button" class="btn o s du-apaga" data-papaga="' + p.id + '">Apagar</button>' : '') + '</div>';
+  }).join('') + (!pode && Dados.modo === 'firebase' ? '<p class="du-entra"><button type="button" class="btn s o" id="duEntra">Entrar para alterar ou apagar</button></p>' : '') + '</section>' : '';
 }
 
 /* ---------- Página de preparação ---------- */
@@ -155,14 +167,13 @@ function renderDuelo(app, id, resto) {
   var ano = +resto[0], aula = emAula() && !resto.length && getAula(AULA.id), quer = aula && aula.turma;
   if (ano && parseInt(DUE.mem.turma, 10) !== ano) quer = dueTurmas().filter(function (x) { return parseInt(x, 10) === ano; })[0];
   if (quer && quer !== DUE.mem.turma && dueTurmas().indexOf(quer) >= 0) { dueEscolhe(quer); t = dueTurma(); }
-  var turma = DUE.mem.turma, anoT = parseInt(turma, 10) || 9, mat = dueMateria().filter(function (x) { return x.ano <= anoT; }).reverse(), j = t.j[id];
+  var turma = DUE.mem.turma, anoT = parseInt(turma, 10) || 9, mat = dueMateria().filter(function (x) { return x.ano <= anoT; }).reverse();
   var chip = function (cs, n, cls) { var on = cs.every(function (c) { return t.c.indexOf(c) >= 0; }); return '<button type="button" class="chip' + cls + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-dc="' + esc(JSON.stringify(cs)) + '">' + esc(n) + '</button>'; };
   var radio = function (k, v, n, s) { return '<label><input type="radio" name="du-' + k + '" value="' + v + '"' + (t[k] === v ? ' checked' : '') + '><span><b>' + n + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span></label>'; };
   app.innerHTML = '<div class="wrap sec arr-ind du-prep"><div class="mapas-topo"><h1>' + esc(d.t) + '</h1><a class="btn o" href="#arrastar">← Jogos</a></div>' +
     '<p class="imp-intro">Uma equipa contra a outra. O porta-voz responde em voz alta e tu carregas na resposta. O tabuleiro está sempre à vista.</p>' +
     duePrepLista(id) + '<h2 class="imp-g">1. Que turma vai jogar?</h2><div class="du-turmas" role="group" aria-label="Turma">' + dueTurmas().map(function (x) { return '<button type="button" class="chip' + (x === turma ? ' on' : '') + '" aria-pressed="' + (x === turma) + '" data-dt="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
     (!turma ? '<p class="aviso">Escolhe a turma. A matéria do 7.º ou do 8.º ano aparece a seguir.</p></div>' :
-    (j ? '<div class="du-meio"><p><b>' + (j.fase === 'fim' ? 'Última partida' : 'Partida a meio') + ':</b> ' + esc(j.n[0]) + ' contra ' + esc(j.n[1]) + '<small>Está guardada neste computador.</small></p><a class="btn p" href="#arrastar/' + id + '/jogar">' + (j.fase === 'fim' ? 'Ver o resultado' : 'Continuar a partida') + '</a></div>' : '') +
     '<h2 class="imp-g">2. Que matéria já deram?</h2><p class="imp-intro">Só saem perguntas do que marcares. Podes juntar toda a matéria passada.</p>' +
     mat.map(function (x) {
       return '<div class="du-ano">' + chip([].concat.apply([], x.g.map(function (g) { return g.c; })), 'Todo o ' + x.ano + '.º ano', ' ano') + x.g.map(function (g) {
@@ -172,9 +183,10 @@ function renderDuelo(app, id, resto) {
     '<h2 class="imp-g">3. Quem joga?</h2><div class="du-eqs">' + dueNomes(d, t.n) + '</div>' +
     '<h2 class="imp-g">4. Como se ganha uma jogada?</h2><div class="du-ops" role="radiogroup" aria-label="Respostas certas">' + radio('regra', 3, '3 certas em 3', 'Falhou uma, passa a vez.') + radio('regra', 2, '2 certas em 3', 'Partida mais rápida: cerca de metade das perguntas.') + '</div>' +
     '<div class="du-ops" role="radiogroup" aria-label="Tempo para conversar">' + radio('rel', 60, '1 minuto para pensar') + radio('rel', 30, '30 segundos') + radio('rel', 0, 'Sem relógio') + '</div>' +
-    '<div class="barra-acoes"><button class="btn p" id="duVai">Começar' + (j && j.fase !== 'fim' ? ' uma partida nova' : ' a partida') + '</button><button class="btn o" id="duGuarda">Guardar para a aula</button></div><p class="imp-intro">Se guardares, o jogo fica pronto em qualquer computador. Na aula, abres esta página e carregas em «Abrir».</p></div>');
+    '<div class="barra-acoes"><button class="btn p" id="duVai">Começar a partida</button><button class="btn o" id="duGuarda">Guardar para a aula</button></div><p class="imp-intro">Se guardares, o jogo fica pronto em qualquer computador. Na aula, abres esta página e carregas em «Abrir».</p></div>');
   var outra = function () { var y = window.scrollY; renderDuelo(app, id, ['']); window.scrollTo(0, y); };
   $$('[data-dt]', app).forEach(function (b) { b.onclick = function () { dueEscolhe(b.dataset.dt); outra(); }; });
+  if ($('#duEntra')) $('#duEntra').onclick = async function () { await entrarGoogle(); outra(); };
   $$('[data-pmuda]', app).forEach(function (b) { b.onclick = function () { var p = duePrep(b.dataset.pmuda); dueEscolhe(p.turma); dueMuda(duePrepUsa(p)); outra(); toast('Muda o que quiseres e guarda outra vez.'); }; });
   $$('[data-papaga]', app).forEach(function (b) {
     b.onclick = async function () {
@@ -206,11 +218,10 @@ function renderDuelo(app, id, resto) {
   });
   $$('.du-ops input', app).forEach(function (r) { r.onchange = function () { dueMuda(function (x) { x[r.name.slice(3)] = +r.value; }); dueContaHtml(outra); }; });
   dueContaHtml(outra);
-  $('#duVai').onclick = async function () {
+  $('#duVai').onclick = function () {
     var x = dueTurma();
     if (!dueRonda(x)) { toast(x.c.length ? 'Não há perguntas que cheguem. Junta mais matéria.' : 'Escolhe primeiro a matéria.'); $('#duConta').scrollIntoView({ block: 'center' }); return; }
     var n = dueLerNomes(app);
-    if (j && j.fase !== 'fim' && !(await confirmar('Há uma partida a meio nesta turma. Queres apagá-la e começar outra?', 'Começar outra', true))) return;
     dueNova(id, n, Math.floor(Math.random() * 2)); DUE.viu = false;
     location.hash = '#arrastar/' + id + '/jogar';
   };
@@ -293,18 +304,24 @@ function dueFechar() {
   if (document.fullscreenElement && !emAula()) document.exitFullscreen().catch(function () {});
   el.remove(); document.body.classList.remove('arr-aberto'); DUE.antes = [];
 }
-function dueBarra(bts, sair) {
-  return '<div class="pb"><span class="tt">' + esc(DUELOS[DUE.id].t) + '</span>' + bts + '<button class="btn s" id="duEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button><button class="btn s p" id="duSair">' + (sair || dueTurma().j[DUE.id].fase === 'fim' ? 'Sair' : 'Parar e guardar') + '</button></div>';
+function dueBarra(bts) {
+  return '<div class="pb"><span class="tt">' + esc(DUELOS[DUE.id].t) + '</span>' + bts + '<button class="btn s" id="duEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button><button class="btn s p" id="duSair">Sair</button></div>';
 }
 function dueBarraLigar(el) {
   $('#duEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) aulaEcra(el).requestFullscreen().catch(function () {}); };
-  $('#duSair').onclick = function () { location.hash = '#arrastar/' + DUE.id; };
+  $('#duSair').onclick = async function () {
+    var j = !$('.du-como', el) && dueTurma().j[DUE.id];
+    /* Em ecrã inteiro só do jogo, a pergunta ficaria escondida atrás dele. */
+    if (j && j.fase !== 'fim' && document.fullscreenElement && !emAula()) await document.exitFullscreen().catch(function () {});
+    if (j && j.fase !== 'fim' && !(await confirmar('Sair e acabar a partida?', 'Sair', true))) return;
+    location.hash = '#arrastar/' + DUE.id;
+  };
 }
 /* prep: jogo preparado antes. A partida só se cria ao carregar em «Começar». */
 function dueComo(prep) {
-  var el = $('#duelo'), d = DUELOS[DUE.id], t = dueTurma(), j = t.j[DUE.id], meio = prep && j && j.fase !== 'fim';
-  el.innerHTML = dueBarra('', !!prep) + '<div class="du-como"><h2>Como se joga</h2><ol>' + d.como(prep ? prep.regra : t.regra).map(function (p) { return '<li><span aria-hidden="true">' + p[0] + '</span><div><b>' + p[1] + '</b>' + p[2] + '</div></li>'; }).join('') + '</ol>' + (prep ? '<div class="du-eqs">' + dueNomes(d, t.n) + '</div>' : '') + '</div>' +
-    (prep ? '<div class="arr-pe"><p>' + esc(prep.turma) + (meio ? ': há uma partida a meio, ' + esc(j.n[0]) + ' contra ' + esc(j.n[1]) + '.' : ': está tudo pronto.') + '</p>' + (meio ? '<button class="btn" id="duNova">Começar outra</button><button class="btn p" id="duVai">Continuar →</button>' : '<button class="btn p" id="duVai">Começar →</button>') + '</div>' :
+  var el = $('#duelo'), d = DUELOS[DUE.id], t = dueTurma(), j = t.j[DUE.id];
+  el.innerHTML = dueBarra('') + '<div class="du-como"><h2>Como se joga</h2><ol>' + d.como(prep ? prep.regra : t.regra).map(function (p) { return '<li><span aria-hidden="true">' + p[0] + '</span><div><b>' + p[1] + '</b>' + p[2] + '</div></li>'; }).join('') + '</ol>' + (prep ? '<div class="du-eqs">' + dueNomes(d, t.n) + '</div>' : '') + '</div>' +
+    (prep ? '<div class="arr-pe"><p>' + esc(prep.turma) + ': está tudo pronto.</p><button class="btn p" id="duVai">Começar →</button></div>' :
     '<div class="arr-pe"><p>Foi sorteado: começa a equipa <b class="du-e' + j.vez + '">' + esc(j.n[j.vez]) + '</b>.</p><button class="btn p" id="duVai">Começar →</button></div>');
   dueBarraLigar(el);
   var vai = function () { DUE.viu = true; if (prep) history.replaceState(null, '', '#arrastar/' + DUE.id + '/jogar'); dueDesenhar(); };
@@ -315,8 +332,7 @@ function dueComo(prep) {
     if (!dueRonda(x)) { toast('Não há perguntas que cheguem. Junta mais matéria.'); return; }
     dueNova(DUE.id, n, Math.floor(Math.random() * 2)); vai();
   };
-  $('#duVai').onclick = prep && !meio ? nova : vai;
-  if (meio) $('#duNova').onclick = nova;
+  $('#duVai').onclick = prep ? nova : vai;
   $('#duVai').focus({ preventScroll: true });
 }
 
