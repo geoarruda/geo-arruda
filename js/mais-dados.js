@@ -20,7 +20,8 @@ var MAIS_PAIS = {
    ano, jan e jul: temperatura média em °C; chuva: mm por ano (CHELSA V2.1, médias de 1981 a 2010, lidas no ponto).
    hab: habitantes da cidade, sem o resto do concelho (Censos 2021 do INE, freguesias urbanas, em citypopulation.de).
    area: habitantes da cidade com os arredores (Banco Mundial, EN.URB.LCTY, a partir da ONU, 2025).
-   alt: altitude em metros; rio: comprimento em quilómetros (valores aproximados). O ponto do rio fica a meio do percurso. */
+   alt: altitude em metros; rio: comprimento em quilómetros (valores aproximados). O ponto do rio fica a meio do percurso.
+   As fontes não concordam no comprimento do Nilo (de 6650 a 7090 km). */
 var MAIS_LUGAR = {
   lisboa: ['Lisboa', 'Portugal', 38.72, -9.14, { ano: 16.3, jan: 11.4, jul: 21.1, chuva: 729, hab: 545796, area: 3030000 }],
   porto: ['Porto', 'Portugal', 41.15, -8.61, { chuva: 1494, hab: 231800 }],
@@ -63,7 +64,7 @@ var MAIS_LUGAR = {
   vesuvio: ['Vesúvio', 'Itália', 40.82, 14.43, { alt: 1281 }],
   aconcagua: ['Aconcágua', 'Argentina', -32.65, -70.01, { alt: 6967 }],
   tejo: ['Rio Tejo', 'Espanha e Portugal', 39.80, -5.50, { rio: 1007 }],
-  nilo: ['Rio Nilo', 'África', 19.00, 32.00, { rio: 6650 }],
+  nilo: ['Rio Nilo', 'África', 19.00, 32.00, { rio: 6853 }],
   amazonas: ['Rio Amazonas', 'América do Sul', -3.30, -62.00, { rio: 6575 }],
   danubio: ['Rio Danúbio', 'Europa', 46.50, 18.90, { rio: 2850 }],
   mondego: ['Rio Mondego', 'Portugal', 40.30, -8.10, { rio: 234 }],
@@ -89,7 +90,7 @@ var MAIS_MEDE = {
   jul: { q: 'Onde faz mais calor em julho?', u: 'temperatura média de julho', graus: 1, fonte: 'CHELSA, médias de 1981 a 2010' },
   chuva: { q: 'Onde chove mais num ano?', u: 'mm por ano', dez: 1, vezes: 'mais', fonte: 'CHELSA, médias de 1981 a 2010. 1 mm é 1 litro de água por m²' },
   alt: { q: 'Que montanha é mais alta?', u: 'metros de altitude', vezes: 'mais', fonte: 'valores aproximados, Wikipédia, 2026' },
-  rio: { q: 'Que rio é mais comprido?', u: 'km de comprimento', dez: 1, vezes: 'mais', fonte: 'valores aproximados, Wikipédia e Britannica, 2026' }
+  rio: { q: 'Que rio é mais comprido?', u: 'km de comprimento', dez: 1, vezes: 'mais', fonte: 'valores aproximados, Wikipédia (Nilo: Live Science), 2026' }
 };
 /* [medida, um, outro, porquê]. O porquê aparece depois da aposta: uma ou duas frases curtas. */
 var MAIS_PARES = {

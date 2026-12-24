@@ -7,7 +7,7 @@
    está em js/arrastar-dados.js (níveis com tipo 'aposta' e campo pares). Os dados estão em js/mais-dados.js.
    ===================================================================== */
 var MAIS_QUANTOS = 8;
-var MAIS = { l: [], i: 0, feito: false };
+var MAIS = { l: [], i: 0, feito: false, visto: false };
 
 function maisPais(c) { var M = window.GEO_MAPA, f = function (p) { return p.c === c; }; return M.countries.filter(f)[0] || M.dots.filter(f)[0]; }
 function maisValor(m, id) {
@@ -86,7 +86,19 @@ function maisSortear(tema) {
 function maisComecar(el, n) {
   MAIS.l = maisSortear(n.pares); MAIS.i = 0;
   ARR.motor = { desligar: function () {} };
-  maisPar(el, n);
+  if (MAIS.visto) maisPar(el, n); else maisComo(el, n);
+}
+/* Como se joga: só na primeira vez que se abre o jogo. */
+function maisComo(el, n) {
+  el.innerHTML = arrBarra('Ver resposta') + '<div class="ma-corpo ma-como"><h2 class="ma-q">Como se joga</h2><ol>' + [
+    ['👀', 'Aparecem dois sítios: A e\u00a0B.', 'A pergunta está em cima. Por exemplo: «Que país é maior?»'],
+    ['✋', 'A turma vota de braço no ar.', 'Quem acha que é A? Quem acha que é B?'],
+    ['👆', 'Clica no mais votado.', 'Aparecem os números e a explicação. Acertaram?']
+  ].map(function (p) { return '<li><span aria-hidden="true">' + p[0] + '</span><div><b>' + p[1] + '</b>' + p[2] + '</div></li>'; }).join('') + '</ol></div>' +
+    '<div class="arr-pe"><p id="arrMsg">São ' + MAIS_QUANTOS + ' perguntas sobre: ' + esc(n.n) + '.</p><button class="btn p" id="maVai">Começar →</button></div>';
+  arrBarraLigar(el, function () {}); $('#arrSol').disabled = true;
+  $('#maVai').onclick = function () { MAIS.visto = true; maisPar(el, n); };
+  $('#maVai').focus({ preventScroll: true });
 }
 function maisNome(id) { return MAIS_LUGAR[id] ? MAIS_LUGAR[id][0] : maisPais(id).n; }
 function maisPar(el, n) {

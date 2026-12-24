@@ -120,16 +120,16 @@ var ARRASTAR = (function () {
       pares: [['camiao', '🍊', 'Levar fruta de Espanha até à porta do supermercado'], ['navio', '🛢️', 'Trazer muito petróleo do Brasil para Sines'], ['tubo', '🔥', 'Fazer chegar gás natural, sem parar, por baixo da terra'], ['aviao', '💊', 'Levar um medicamento urgente para os Açores'], ['comboio', '🧳', 'Ir de Lisboa ao Porto com centenas de pessoas, sem ir pela estrada'], ['metro', '🏙️', 'Atravessar o centro de Lisboa por baixo do chão'], ['barco', '🌉', 'Ir do Cais do Sodré a Cacilhas pelo rio'], ['pe', '🥖', 'Ir à padaria, a 5 minutos de casa']],
       pecas: [['camiao', 'Camião', 'Vai de porta a porta com a carga.'], ['navio', 'Navio petroleiro', 'Leva muita carga pelo mar.'], ['tubo', 'Gasoduto (tubo)', 'Não tem rodas nem motorista.'], ['aviao', 'Avião', 'É o mais rápido para sítios longe.'], ['comboio', 'Comboio', 'Leva muita gente entre cidades.'], ['metro', 'Metro', 'Não apanha trânsito, porque anda em túneis.'], ['barco', 'Barco de passageiros', 'Atravessa o Tejo sem usar a ponte.'], ['pe', 'A pé', 'Não polui e não custa dinheiro.']] }] },
 
-  { id: 'mais7', ano: 7, t: 'Mais ou menos?', d: 'Dois países, cidades, montanhas ou rios: a turma aposta qual é maior, mais quente ou mais alto. Sentados, em cinco minutos.', ic: '⚖️', cad: ['loc-continentes', 'loc-conhecer', 'cli-elementos', 'cli-zonas', 'rel-mundo', 'rio-mundo'], niveis: [
-    { n: 'Tamanho', tipo: 'aposta', pares: 'tamanho', pede: 'A ou B? Votem de braço no ar. Depois, carrega na aposta da turma.', cad: ['loc-continentes', 'loc-conhecer'] },
-    { n: 'Calor', tipo: 'aposta', pares: 'calor', pede: 'A ou B? Votem de braço no ar. Depois, carrega na aposta da turma.', cad: ['cli-zonas'] },
-    { n: 'Chuva', tipo: 'aposta', pares: 'chuva', pede: 'A ou B? Votem de braço no ar. Depois, carrega na aposta da turma.', cad: ['cli-elementos'] },
-    { n: 'Montanhas e rios', tipo: 'aposta', pares: 'relevo', pede: 'A ou B? Votem de braço no ar. Depois, carrega na aposta da turma.', cad: ['rel-mundo', 'rio-mundo'] }] },
+  { id: 'mais7', ano: 7, t: 'Mais ou menos?', d: 'Aparecem dois sítios, A e B. Qual é maior? Onde chove mais? A turma vota de braço no ar e depois vê a resposta.', ic: '⚖️', cad: ['loc-continentes', 'loc-conhecer', 'cli-elementos', 'cli-zonas', 'rel-mundo', 'rio-mundo'], niveis: [
+    { n: 'Tamanho', tipo: 'aposta', pares: 'tamanho', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['loc-continentes', 'loc-conhecer'] },
+    { n: 'Calor', tipo: 'aposta', pares: 'calor', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['cli-zonas'] },
+    { n: 'Chuva', tipo: 'aposta', pares: 'chuva', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['cli-elementos'] },
+    { n: 'Montanhas e rios', tipo: 'aposta', pares: 'relevo', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['rel-mundo', 'rio-mundo'] }] },
 
-  { id: 'mais8', ano: 8, t: 'Mais ou menos?', d: 'Dois países ou duas cidades: a turma aposta onde há mais gente, mais bebés ou mais imigrantes. Sentados, em cinco minutos.', ic: '⚖️', cad: ['pop-evolucao', 'pop-natalidade', 'pop-mortalidade', 'pop-etaria', 'fix-distribuicao', 'fix-urbanizacao', 'fix-portugal', 'mob-fluxos', 'mob-portugal', 'rec-setores'], niveis: [
-    { n: 'População', tipo: 'aposta', pares: 'gente', pede: 'A ou B? Votem de braço no ar. Depois, carrega na aposta da turma.', cad: ['pop-evolucao', 'fix-distribuicao'] },
-    { n: 'Nascer e viver', tipo: 'aposta', pares: 'vida', pede: 'A ou B? Votem de braço no ar. Depois, carrega na aposta da turma.', cad: ['pop-natalidade', 'pop-mortalidade', 'pop-etaria'] },
-    { n: 'Cidades', tipo: 'aposta', pares: 'cidades', pede: 'A ou B? Votem de braço no ar. Depois, carrega na aposta da turma.', cad: ['fix-urbanizacao', 'fix-portugal'] },
-    { n: 'Trabalho e migrações', tipo: 'aposta', pares: 'trabalho', pede: 'A ou B? Votem de braço no ar. Depois, carrega na aposta da turma.', cad: ['mob-fluxos', 'mob-portugal', 'rec-setores'] }] }
+  { id: 'mais8', ano: 8, t: 'Mais ou menos?', d: 'Aparecem dois sítios, A e B. Onde há mais gente? Onde se vive mais anos? A turma vota de braço no ar e depois vê a resposta.', ic: '⚖️', cad: ['pop-evolucao', 'pop-natalidade', 'pop-mortalidade', 'pop-etaria', 'fix-distribuicao', 'fix-urbanizacao', 'fix-portugal', 'mob-fluxos', 'mob-portugal', 'rec-setores'], niveis: [
+    { n: 'População', tipo: 'aposta', pares: 'gente', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['pop-evolucao', 'fix-distribuicao'] },
+    { n: 'Nascer e viver', tipo: 'aposta', pares: 'vida', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['pop-natalidade', 'pop-mortalidade', 'pop-etaria'] },
+    { n: 'Cidades', tipo: 'aposta', pares: 'cidades', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['fix-urbanizacao', 'fix-portugal'] },
+    { n: 'Trabalho e migrações', tipo: 'aposta', pares: 'trabalho', pede: 'A ou B? Votem de braço no ar. Depois, clica no mais votado.', cad: ['mob-fluxos', 'mob-portugal', 'rec-setores'] }] }
   ];
 })();
