@@ -6,6 +6,7 @@
      t 'cad'   v = id da parte do Caderno
      t 'quiz'  v = id do quiz
      t 'desafio'  v = id do desafio em grupo
+     t 'debate'   v = id da frase de «De que lado estás?»
      t 'jogo'  v = id do jogo (ou 'apontamento/<parte>'), n = nível
    Uma aula só guarda a lista: os conteúdos são os das outras páginas. Se um quiz
    for apagado, o passo deixa de aparecer. Para haver outro tipo de passo, basta
@@ -29,6 +30,7 @@ var AULA_TIPOS = {
     var nv = j.niveis[p.n - 1] || j.niveis[0];
     return { t: (m ? 'Completa: ' : '') + j.t + (j.niveis.length > 1 ? ' (' + nv.n + ')' : ''), h: '#arrastar/' + p.v + '/' + (p.n || 1) };
   } },
+  debate: { n: 'Debates', um: 'Debate', ic: 'desafios', ver: function (p) { var f = getLado(p.v); return f ? { t: f.f, h: '#arrastar/lado/' + f.id } : null; } },
   desafio: { n: 'Desafios', um: 'Desafio', ic: 'desafios', ver: function (p) { var d = getDesafio(p.v); return d ? { t: desNivel(d), h: '#desafios/' + d.id + '/problema' } : null; } }
 };
 function aulaParte(id) { return cadPartes().filter(function (x) { return x.p.id === id; })[0]; }
@@ -125,6 +127,7 @@ function aulaItens(tipo) {
   if (tipo === 'quiz') return todosQuizzes().filter(function (q) { return perguntasDoQuiz(q).length; }).map(quizInfo).sort(function (a, b) { return (a.anos[0] || 99) - (b.anos[0] || 99); }).map(function (x) {
     return { anos: x.anos, temas: x.temas, g: x.anos[0] ? x.anos[0] + '.º ano' : 'Outros', t: x.q.titulo, d: perguntasDoQuiz(x.q).length + ' perguntas', b: [[{ t: 'quiz', v: x.q.id }, 'Juntar']] };
   });
+  if (tipo === 'debate') return ladoItens().map(function (x) { return { anos: x.anos, temas: x.temas, g: x.anos[0] + '.º ano · ' + temaDe(x.f.tema).n, t: x.f.f, b: [[{ t: 'debate', v: x.f.id }, 'Juntar']] }; });
   if (tipo === 'desafio') return DESAFIOS.map(function (d) { return { anos: [d.ano], temas: temasLigados('desafio', d.id), g: d.ano + '.º ano', t: desNivel(d), d: d.d, b: [[{ t: 'desafio', v: d.id }, 'Juntar']] }; }).sort(function (a, b) { return a.anos[0] - b.anos[0]; });
   var niveis = function (id, j) { return j.niveis.map(function (n, i) { return [{ t: 'jogo', v: id, n: i + 1 }, j.niveis.length > 1 ? n.n : 'Juntar']; }); };
   return ARRASTAR.map(function (j) { return { anos: [j.ano], temas: temasLigados('jogo', j.id), g: j.ano + '.º ano', t: j.t, d: j.d, b: niveis(j.id, j) }; }).sort(function (a, b) { return a.anos[0] - b.anos[0]; })
