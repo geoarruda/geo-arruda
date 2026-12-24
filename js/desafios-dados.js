@@ -22,6 +22,12 @@
      pocos         { letra: [longitude, latitude] }: não se veem no mapa, os alunos procuram-nos pelas coordenadas
      montanhas, dunas  listas de [longitude, latitude]
 
+   Para haver debate (ideia do Nuno, 24/12/2026): o guião é igual para todos, mas os grupos devem chegar a soluções
+   diferentes sem ninguém lho pedir (pelo menos três, em cinco grupos). Por isso:
+     - a primeira das partes tem razao: 1. O grupo marca o que é mais importante para si e só depois escolhe;
+     - cada opção tem um ponto forte e um fraco (sim, nao, em vez de d) e nenhuma é a melhor em tudo;
+     - a pergunta não diz o que é «melhor», e a turma vota na defesa mais convincente.
+
    nivel: 'Fácil' ou 'Difícil'. par: o id da versão difícil; as duas aparecem no mesmo cartão dos Jogos (nome em grupo).
    folha: [pergunta, linhas] do espaço para responder na folha, se não servirem as do costume.
    criterios: quem ganha. O primeiro é o que vem escolhido. A turma pode sempre votar ('voto').
@@ -32,20 +38,21 @@ var DESAFIOS = [
   { id: 'maria-em-lisboa', ano: 8, nivel: 'Fácil', par: 'viagem-da-maria', grupo: 'As viagens da Maria', ic: '🚇', t: 'A Maria em Lisboa', d: 'De Alcântara ao Oceanário: metro, autocarro, Uber ou trotinete? No nível difícil, a Maria vai de Braga ao Algarve.',
     cad: ['tra-escolha', 'tra-modos', 'tra-redes'], tipo: 'escolha',
     historia: ['A Maria tem **19 anos**. Está em **Alcântara** e quer ir ao **Oceanário**.', 'Tem **{max} €** para a viagem e para o almoço.'],
-    pede: 'Como é que a Maria deve ir?',
-    regras: ['Escolham **um transporte**.', 'Olhem para o **tempo** e para o **preço**.', 'O porta-voz explica a escolha à turma.'],
+    pede: 'Como é que a Maria vai?',
+    regras: ['Decidam **o que é mais importante** para vocês.', 'Escolham **um transporte**.', 'O porta-voz defende a escolha à frente da turma.'],
     max: 20, passo: 5, un: '€', fig: 'lisboa', figAlt: 'Mapa simplificado de Lisboa, com o caminho do comboio, do autocarro e do metro entre Alcântara e o Oceanário',
-    partes: [{ id: 'como', n: 'Os transportes', min: 1, max: 1, ops: [
-      { id: 'comboio', ic: '🚆', n: 'Comboio', d: 'Direto, mas só há um por hora.', t: 55, c: 2 },
-      { id: 'autocarro', ic: '🚌', n: 'Autocarro 728', d: 'Direto. Pode apanhar trânsito.', t: 60, c: 2 },
-      { id: 'metro', ic: '🚇', n: 'Elétrico e metro', d: 'Tem de mudar duas vezes.', t: 50, c: 2 },
-      { id: 'uber', ic: '🚗', n: 'Uber', d: 'Vem buscá-la e leva-a à porta.', t: 25, c: 14 },
-      { id: 'trotinete', ic: '🛴', n: 'Trotinete Lime', d: 'Só para maiores de 18 anos.', t: 50, c: 8 },
-      { id: 'pe', ic: '🚶', n: 'A pé', d: 'São 13 km, sempre junto ao rio.', t: 160, c: 0 } ] }],
-    criterios: ['voto', 'rapido', 'barato'],
-    folha: [['Escolhemos', 1], ['Porquê?', 3], ['Que transporte nunca escolhiam? Porquê?', 2]],
-    debate: ['E se estivesse a chover?', 'E se a Maria tivesse 13 anos?', 'E se fossem quatro amigos?', 'Qual polui mais? E menos?', 'Em 2026, Lisboa discutiu se devia acabar com as trotinetes partilhadas. O que acham?'],
-    fonte: 'Tempos e preços aproximados, já com a espera, arredondados para o jogo. Comboio, autocarro, elétrico e metro: CP, Carris, Metropolitano de Lisboa e Rome2Rio (2026). Uber: estimativa a partir do preço dos táxis. Trotinete: estimativa a partir de preços antigos da Lime. A pé: cálculo próprio. Mapa simplificado, elaboração própria.' },
+    partes: [{ id: 'razao', n: 'O mais importante é…', razao: 1, min: 1, max: 1, ops: [
+      { id: 'r-tempo', ic: '⏱️', n: 'Chegar depressa' }, { id: 'r-preco', ic: '💶', n: 'Gastar pouco' }, { id: 'r-conforto', ic: '😌', n: 'Ir com conforto' }, { id: 'r-ambiente', ic: '🌱', n: 'Poluir pouco' } ] },
+      { id: 'como', n: 'Os transportes', min: 1, max: 1, ops: [
+      { id: 'comboio', ic: '🚆', n: 'Comboio', sim: 'Direto e sentada.', nao: 'Só há um por hora.', t: 55, c: 2 },
+      { id: 'autocarro', ic: '🚌', n: 'Autocarro 728', sim: 'Direto e com vista.', nao: 'Para muitas vezes.', t: 60, c: 2 },
+      { id: 'metro', ic: '🚇', n: 'Elétrico e metro', sim: 'Passa muitas vezes.', nao: 'Muda duas vezes.', t: 50, c: 2 },
+      { id: 'uber', ic: '🚗', n: 'Uber', sim: 'De porta a porta.', nao: 'Caro, e polui mais.', t: 25, c: 14 },
+      { id: 'trotinete', ic: '🛴', n: 'Trotinete Lime', sim: 'Sai logo, sem esperar.', nao: 'Cansa, e se chover?', t: 45, c: 8 } ] }],
+    criterios: ['voto'],
+    folha: [['Escolhemos', 1], ['Porque', 3], ['O que é que esta escolha tem de mau?', 2]],
+    debate: ['Que escolha poluía menos? E mais?', 'E se estivesse a chover?', 'E se a Maria tivesse 13 anos?', 'E se fossem quatro amigos?', 'Em 2026, Lisboa discutiu se devia acabar com as trotinetes partilhadas. O que acham?'],
+    fonte: 'Tempos e preços aproximados, já com a espera, arredondados para o jogo. Comboio, autocarro, elétrico e metro: CP, Carris, Metropolitano de Lisboa e Rome2Rio (2026). Uber: estimativa a partir do preço dos táxis. Trotinete: estimativa a partir de preços antigos da Lime. Mapa simplificado, elaboração própria.' },
 
   { id: 'perdido-no-deserto', ano: 7, nivel: 'Fácil', ic: '🧭', t: 'Perdido no deserto', d: 'Com um mapa, uma bússola e pouca água, os grupos procuram os poços pelas coordenadas até chegarem à aldeia.',
     cad: ['loc-rosa', 'loc-relativa', 'loc-linhas', 'loc-latitude', 'loc-absoluta'], tipo: 'orientacao',
@@ -63,39 +70,43 @@ var DESAFIOS = [
   { id: 'aldeia-facil', ano: 7, nivel: 'Fácil', par: 'aldeia-nova', grupo: 'Onde construir a aldeia?', ic: '🏘️', t: 'Um sítio para a aldeia', d: 'Cinco sítios no mapa. Os grupos escolhem um e veem o que acontece às famílias. No nível difícil há também uma obra.',
     cad: ['rel-formas', 'rel-representacao', 'rio-leitos', 'rio-acao', 'lit-gestao', 'lit-avanco'], tipo: 'escolha',
     historia: ['**100 famílias** vão construir uma aldeia nova.', 'O mapa mostra cinco sítios: **A, B, C, D e E**.'],
-    pede: 'Qual é o melhor sítio?',
-    regras: ['Escolham **um sítio**.', 'Olhem para o rio, para o mar e para a serra.', 'Pensem no que pode correr mal.'],
-    fig: 'aldeia', figAlt: 'Mapa inventado com mar a oeste, um rio a norte, uma serra a este, estradas e cinco sítios, de A a E',
-    partes: [{ id: 'sitio', n: 'O sítio', min: 1, max: 1, colunas: ['Terreno', 'Água doce', 'Estrada'], ops: [
-      { id: 'a', n: 'Sítio A', v: ['Plano, junto ao rio', 'Muito perto', 'Longe'] },
-      { id: 'b', n: 'Sítio B', v: ['Quase plano', 'Perto', 'Perto'] },
-      { id: 'c', n: 'Sítio C', v: ['Encosta inclinada', 'Longe', 'Longe'] },
-      { id: 'd', n: 'Sítio D', v: ['Plano, junto ao mar', 'Longe', 'Perto'] },
-      { id: 'e', n: 'Sítio E', v: ['Plano', 'Muito longe', 'Perto'] } ] }],
+    pede: 'Onde vão viver?',
+    regras: ['Decidam **o que é mais importante** para vocês.', 'Escolham **um sítio** e olhem bem para o mapa.', 'O porta-voz defende a escolha à frente da turma.'],
+    fig: 'aldeia-facil', figAlt: 'Mapa inventado com mar a oeste, um rio a norte, uma serra a este, uma floresta, estradas e cinco sítios, de A a E',
+    partes: [{ id: 'razao', n: 'O mais importante é…', razao: 1, min: 1, max: 1, ops: [
+      { id: 'r-agua', ic: '💧', n: 'Ter água' }, { id: 'r-comida', ic: '🌾', n: 'Ter comida' }, { id: 'r-acesso', ic: '🛣️', n: 'Chegar depressa a outras terras' }, { id: 'r-seguranca', ic: '🛡️', n: 'Viver em segurança' } ] },
+      { id: 'sitio', n: 'O sítio', min: 1, max: 1, colunas: ['Terreno', 'Água doce', 'O que há de bom'], ops: [
+      { id: 'a', n: 'Sítio A', v: ['Plano, junto ao rio', 'Muito perto', 'Terra fértil'] },
+      { id: 'b', n: 'Sítio B', v: ['Quase plano, na floresta', 'Perto', 'Lenha e sombra'] },
+      { id: 'c', n: 'Sítio C', v: ['Encosta inclinada', 'Longe', 'Pastos e boa vista'] },
+      { id: 'd', n: 'Sítio D', v: ['Plano, junto ao mar', 'Longe', 'Peixe e praia'] },
+      { id: 'e', n: 'Sítio E', v: ['Plano, junto à estrada', 'Muito longe', 'Fácil de lá chegar'] } ] }],
     inicio: 100, conta: 'famílias', anos: [
-      { ic: '🌧️', t: 'Chove durante semanas', d: 'O rio sobe e enche o leito de inundação.', perde: { a: 60 }, protege: {} },
-      { ic: '⛰️', t: 'As terras deslizam', d: 'Na encosta, a chuva arrasta terra e pedras.', perde: { c: 40 }, protege: {} },
-      { ic: '☀️', t: 'Um verão muito seco', d: 'Quem está longe do rio fica com pouca água.', perde: { b: 5, c: 20, d: 25, e: 35 }, protege: {} },
-      { ic: '🌊', t: 'Tempestade no mar', d: 'As ondas batem na arriba e a costa recua.', perde: { d: 50 }, protege: {} } ],
-    criterios: ['familias', 'voto'],
-    folha: [['Escolhemos o sítio', 1], ['Porquê?', 3], ['O que pode correr mal?', 3]],
-    debate: ['Que perigo é que o mapa já mostrava?', 'Porque é bom viver perto de um rio? E porque é perigoso?', 'Mudavam de sítio?'],
+      { ic: '🌧️', t: 'Chove durante semanas', d: 'O rio sobe e enche o leito de inundação.', perde: { a: 45 }, protege: {} },
+      { ic: '⛰️', t: 'As terras deslizam', d: 'Na encosta, a chuva arrasta terra e pedras.', perde: { c: 35 }, protege: {} },
+      { ic: '🔥', t: 'Um verão muito seco', d: 'A floresta arde. Longe do rio, falta água.', perde: { b: 35, c: 10, d: 10, e: 30 }, protege: {} },
+      { ic: '🌊', t: 'Tempestade no mar', d: 'As ondas batem na arriba e a costa recua.', perde: { d: 35 }, protege: {} } ],
+    criterios: ['voto', 'familias'],
+    folha: [['Escolhemos o sítio', 1], ['Porque', 3], ['O que pode correr mal?', 3]],
+    debate: ['Que perigo é que o mapa já mostrava?', 'Porque é bom viver perto de um rio? E porque é perigoso?', 'Agora que sabem o que aconteceu, mudavam de sítio?'],
     fonte: 'Mapa e valores inventados, elaboração própria.' },
 
   { id: 'bairro-facil', ano: 8, nivel: 'Fácil', par: 'melhorar-o-bairro', grupo: 'Se mandasses no bairro', ic: '🏙️', t: 'Três ideias para o bairro', d: 'Há seis projetos e só se podem fazer três. A turma vota na melhor escolha. No nível difícil há preços e contas.',
     cad: ['fix-problemas', 'fix-solucoes'], tipo: 'escolha',
     historia: ['O bairro tem **casas caras**, **trânsito**, **poucos jardins** e **idosos sozinhos**.', 'A câmara só pode fazer **três projetos**.'],
     pede: 'Que três projetos escolhem?',
-    regras: ['Escolham **três projetos**.', 'Pensem em quem ganha com cada um.', 'O porta-voz explica à turma **o que ficou de fora**.'],
-    partes: [{ id: 'proj', n: 'Os projetos', min: 3, max: 3, ops: [
-      { id: 'casas', ic: '🏠', n: 'Casas a preços baixos', d: 'Para 80 famílias.' },
-      { id: 'metro', ic: '🚇', n: 'Estação de metro', d: 'Menos carros na rua.' },
-      { id: 'jardim', ic: '🌳', n: 'Jardim', d: 'Com parque infantil.' },
-      { id: 'centro', ic: '👵', n: 'Centro de dia', d: 'Companhia para os idosos.' },
-      { id: 'campo', ic: '⚽', n: 'Campo de jogos', d: 'Aberto a todos, até à noite.' },
-      { id: 'lixo', ic: '♻️', n: 'Mais ecopontos', d: 'Ruas mais limpas.' } ] }],
+    regras: ['Decidam **quem precisa mais de ajuda**.', 'Escolham **três projetos**.', 'O porta-voz explica à turma **o que ficou de fora**.'],
+    partes: [{ id: 'razao', n: 'Quem precisa mais de ajuda?', razao: 1, min: 1, max: 1, ops: [
+      { id: 'r-casa', ic: '🔑', n: 'Quem não consegue pagar casa' }, { id: 'r-idosos', ic: '👵', n: 'Os idosos sozinhos' }, { id: 'r-jovens', ic: '🎒', n: 'As crianças e os jovens' }, { id: 'r-longe', ic: '⏱️', n: 'Quem trabalha longe' } ] },
+      { id: 'proj', n: 'Os projetos', min: 3, max: 3, ops: [
+      { id: 'casas', ic: '🏠', n: 'Casas a preços baixos', sim: 'Rendas que se podem pagar.', nao: 'Ocupam o descampado.' },
+      { id: 'metro', ic: '🚇', n: 'Estação de metro', sim: 'Chega-se depressa a todo o lado.', nao: 'Anos de obras e barulho.' },
+      { id: 'jardim', ic: '🌳', n: 'Jardim', sim: 'Sombra e parque infantil.', nao: 'Gasta muita água.' },
+      { id: 'centro', ic: '👵', n: 'Centro de dia', sim: 'Companhia e refeições.', nao: 'Só serve os mais velhos.' },
+      { id: 'campo', ic: '⚽', n: 'Campo de jogos', sim: 'Desporto grátis.', nao: 'Barulho até à noite.' },
+      { id: 'lixo', ic: '♻️', n: 'Mais ecopontos', sim: 'Ruas limpas.', nao: 'Tiram lugares aos carros.' } ] }],
     criterios: ['voto'],
-    folha: [['Os nossos três projetos', 3], ['Porquê?', 5], ['O que ficou de fora? Porquê?', 4]],
+    folha: [['Os nossos três projetos', 3], ['Porque', 5], ['O que ficou de fora? Porquê?', 4]],
     debate: ['Quem ganha com a vossa escolha? Quem fica de fora?', 'Que projeto apareceu mais vezes?', 'O que faziam primeiro no bairro onde vivem?'],
     fonte: 'Bairro e projetos inventados, elaboração própria.' },
 
@@ -189,7 +200,7 @@ var DES_CRIT = {
   agua: { n: 'Menos água', f: 'Ganha o grupo que chega à aldeia com **menos água gasta**.' },
   pontos: { n: 'Mais pontos', f: 'Ganha o bairro com **mais pontos** no total.' },
   iguais: { n: 'Nenhum problema esquecido', f: 'Olhamos para o **pior resultado** de cada bairro. Ganha quem o tiver mais alto.' },
-  voto: { n: 'Votação da turma', f: 'No fim, cada grupo vota **noutro grupo**. Ganha quem tiver mais votos.' }
+  voto: { n: 'Votação da turma', f: 'No fim, cada grupo vota na **defesa mais convincente** de outro grupo. Ganha quem tiver mais votos.' }
 };
 var DES_MEIOS = { comboio: { n: 'Comboio', ic: '🚆', cor: '#8b1e3f' }, autocarro: { n: 'Autocarro', ic: '🚌', cor: '#2D5DA8' }, taxi: { n: 'Táxi', ic: '🚕', cor: '#C98A10' } };
 
@@ -238,3 +249,8 @@ var DES_FIG = {
       '<p class="df-leg"><span><i style="background:#8fc3e6"></i>Leito de inundação</span><span><i class="ln" style="background:#2a8fd8"></i>Rio</span><span><i class="ln" style="background:#555"></i>Estrada</span><span><i style="border:2px solid #8a5a2b;background:none"></i>Curva de nível (altitude em metros)</span></p>';
   })()
 };
+/* Na versão fácil, o sítio B fica dentro de uma floresta. */
+DES_FIG['aldeia-facil'] = (function () {
+  var arv = [[486, 262], [512, 300], [486, 330], [530, 338], [566, 334], [598, 322], [522, 258], [596, 262], [458, 296], [560, 368], [506, 370], [602, 360]].map(function (p) { return '<path d="M' + p[0] + ',' + (p[1] - 20) + 'l14,26h-28z" fill="#2f7d4f"/><path d="M' + p[0] + ',' + (p[1] + 6) + 'v9" stroke="#6b431c" stroke-width="5"/>'; }).join('');
+  return DES_FIG.aldeia.replace('<g class="df-pino"', arv + '<g class="df-pino"').replace('<span><i class="ln" style="background:#2a8fd8">', '<span><i style="background:#2f7d4f;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Floresta</span><span><i class="ln" style="background:#2a8fd8">');
+})();

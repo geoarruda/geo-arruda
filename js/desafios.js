@@ -16,7 +16,8 @@ function desDoCaderno(id) { return DESAFIOS.filter(function (d) { return d.cad.i
 
 /* ---------- Estado: { n: grupos, crit, max, dec: { grupo: decisão }, votos: { grupo: n }, passo } ---------- */
 function desNovo(d) { return { n: 5, crit: d.criterios[0], max: d.max || 0, dec: {}, votos: {}, passo: 0 }; }
-function desLer(d) { var t = lsGet(DES_CHAVE) || {}, e = t[d.id]; return e && e.dec && d.criterios.indexOf(e.crit) >= 0 ? e : desNovo(d); }
+/* Uma decisão guardada que já não cumpre as regras (o desafio mudou entretanto) não serve. */
+function desLer(d) { var t = lsGet(DES_CHAVE) || {}, e = t[d.id]; return e && e.dec && d.criterios.indexOf(e.crit) >= 0 && Object.keys(e.dec).every(function (g) { return !desFalta(d, e.dec[g], Infinity); }) ? e : desNovo(d); }
 function desGuardar() { var t = lsGet(DES_CHAVE) || {}; t[DES.d.id] = DES.est; lsSet(DES_CHAVE, t); }
 
 /* ---------- Texto e números ---------- */
@@ -26,6 +27,8 @@ function desTempo(m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + ' 
 function desNivel(d) { return d.t + ' (' + d.nivel.toLowerCase() + ')'; }
 function desNomes(l) { l = l.map(function (g) { return g + 1; }); return (l.length > 1 ? 'Grupos ' + l.slice(0, -1).join(', ') + ' e ' : 'Grupo ') + l[l.length - 1]; }
 function desTemTempo(d) { return d.tipo === 'escolha' && desOps(d).some(function (o) { return o.t; }); }
+/* A parte em que o grupo diz o que é mais importante, antes de escolher. */
+function desRazao(d) { return (d.partes || []).filter(function (p) { return p.razao; })[0]; }
 function desOps(d) { return d.partes.reduce(function (l, p) { return l.concat(p.ops); }, []); }
 
 /* ---------- Contas de uma decisão (lista de ids) ---------- */
@@ -43,6 +46,8 @@ function desConta(d, dec, passo) {
     return r;
   }
   r.ops = desOps(d).filter(function (o) { return dec.indexOf(o.id) >= 0; });
+  r.razao = r.ops.filter(function (o) { return desRazao(d) && desRazao(d).ops.indexOf(o) >= 0; })[0];
+  r.ops = r.ops.filter(function (o) { return o !== r.razao; });
   r.eur = r.ops.reduce(function (s, o) { return s + (o.c || 0); }, 0);
   r.min = r.ops.reduce(function (s, o) { return s + (o.t || 0); }, 0);
   if (d.anos) {
@@ -70,7 +75,7 @@ function desFalta(d, dec, max) {
   }
   for (var i = 0; i < d.partes.length; i++) {
     var p = d.partes[i], n = p.ops.filter(function (o) { return dec.indexOf(o.id) >= 0; }).length;
-    if (n < p.min) return p.min > 1 ? 'Têm de escolher ' + p.min + '. Só escolheram ' + n + '.' : 'Falta escolher: ' + p.n.toLowerCase() + '.';
+    if (n < p.min) return p.min > 1 ? 'Têm de escolher ' + p.min + '. Só escolheram ' + n + '.' : (p.razao ? 'Marquem primeiro: ' + p.n : 'Falta escolher: ' + p.n.toLowerCase() + '.');
   }
   return '';
 }
@@ -204,11 +209,12 @@ function desHorario(d) {
 }
 function desOpcoes(d) {
   return d.partes.map(function (p) {
+    if (p.razao) return '';
     if (p.colunas) return '<table class="des-t"><thead><tr><th>' + esc(p.n) + '</th>' + p.colunas.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + p.ops.map(function (o) { return '<tr><th scope="row">' + esc(o.n) + '</th>' + o.v.map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
     return '<h2>' + esc(p.n) + '</h2><div class="des-ops">' + p.ops.map(function (o) { return '<div class="des-op">' + desOp(o, d) + '</div>'; }).join('') + '</div>';
   }).join('');
 }
-function desOp(o, d) { return (o.ic ? '<span class="ic" aria-hidden="true">' + o.ic + '</span>' : '') + '<span class="tx"><b>' + esc(o.n) + '</b>' + (o.d ? '<small>' + esc(o.d) + '</small>' : '') + '</span>' + (o.c != null ? '<strong>' + (o.t ? desTempo(o.t) + '<br>' : '') + o.c + ' ' + d.un + '</strong>' : ''); }
+function desOp(o, d) { return (o.ic ? '<span class="ic" aria-hidden="true">' + o.ic + '</span>' : '') + '<span class="tx"><b>' + esc(o.n) + '</b>' + (o.d ? '<small>' + esc(o.d) + '</small>' : '') + (o.sim ? '<small class="sim">' + esc(o.sim) + '</small><small class="nao">' + esc(o.nao) + '</small>' : '') + '</span>' + (o.c != null ? '<strong>' + (o.t ? desTempo(o.t) + '<br>' : '') + o.c + ' ' + d.un + '</strong>' : ''); }
 
 /* Mapa de Portugal com a rede; o Algarve, onde os lugares estão muito juntos, tem um quadro ampliado.
    A escala é sempre igual nos dois sentidos. */
@@ -258,9 +264,10 @@ function desDecisoes() {
       return (i ? '<li class="esp">Espera de ' + d.espera + ' min</li>' : '') + '<li><span aria-hidden="true">' + DES_MEIOS[x[3]].ic + '</span> <span>' + esc(s[x[1]].n) + ' → <b>' + esc(s[x[2]].n) + '</b><small>' + esc(x[4]) + ', ' + desTempo(x[5]) + ', ' + x[6] + ' €</small></span></li>';
     }).join('') || '<li class="esp">Ainda não saíram de ' + esc(s[d.de].n) + '.</li>') + '</ol>' + (r.length ? '<button class="btn o s" id="desVolta">← Tirar a última</button>' : '') + '</section></div>';
   } else if (d.tipo === 'orientacao') corpo = oriDecidir(d, r, c, g);
-  else corpo = '<div class="des-esc' + (d.fig ? ' com-fig' : '') + '">' + (d.fig ? '<div class="des-fig" role="img" aria-label="' + esc(d.figAlt) + '">' + DES_FIG[d.fig] + '</div>' : '') + '<div>' + d.partes.map(function (p) {
-    return '<h2>' + esc(p.n) + '</h2><div class="des-ops' + (p.colunas ? ' curtas' : '') + '">' + p.ops.map(function (o) { var on = r.indexOf(o.id) >= 0; return '<button class="des-op' + (on ? ' on' : '') + '" data-op="' + o.id + '" aria-pressed="' + on + '">' + desOp(o, d) + '</button>'; }).join('') + '</div>';
-  }).join('') + '</div></div>';
+  else corpo = d.partes.filter(function (p) { return p.razao; }).map(desParte).join('') + '<div class="des-esc' + (d.fig ? ' com-fig' : '') + '">' + (d.fig ? '<div class="des-fig" role="img" aria-label="' + esc(d.figAlt) + '">' + DES_FIG[d.fig] + '</div>' : '') + '<div>' + d.partes.filter(function (p) { return !p.razao; }).map(desParte).join('') + '</div></div>';
+  function desParte(p) {
+    return '<div' + (p.razao ? ' class="des-raz"' : '') + '><h2>' + esc(p.n) + '</h2><div class="des-ops' + (p.colunas ? ' curtas' : '') + '">' + p.ops.map(function (o) { var on = r.indexOf(o.id) >= 0; return '<button class="des-op' + (on ? ' on' : '') + '" data-op="' + o.id + '" aria-pressed="' + on + '">' + desOp(o, d) + '</button>'; }).join('') + '</div></div>';
+  }
   return bts + corpo + '<div class="des-pe"><p class="' + (DES.aviso || passa ? 'errado' : '') + '" role="status">' + (DES.aviso || passa ? esc(passa ? falta : DES.aviso) : 'Grupo ' + (g + 1) + ': o porta-voz explica a decisão à turma.') + '</p>' +
     (d.tipo === 'percurso' ? '<span class="des-tot"><small>Tempo</small> ' + desTempo(c.min) + '</span>' : '') + (d.max ? '<span class="des-tot' + (passa ? ' mau' : '') + '"><small>Gastam</small> ' + c.eur + ' de ' + e.max + ' ' + d.un + '</span>' : '') +
     '<button class="btn p" id="desReg">Registar decisão</button></div>';
@@ -308,10 +315,11 @@ function desResultados() {
   var a = d.anos && e.passo ? d.anos[e.passo - 1] : null, falta = e.n - fs.length;
   return (a ? '<div class="des-ano" role="status"><span aria-hidden="true">' + a.ic + '</span><div><h2>' + esc(a.t) + '</h2><p>' + esc(a.d) + '</p></div></div>' : '') +
     (ganha.length ? '<div class="des-venc" role="status">🏆 ' + (ganha.length > 1 ? 'Empate: ' : 'Ganha o ') + desNomes(ganha) + '</div>' : '') +
+    (desRazao(d) && fs.length > 1 ? '<p class="des-aviso">Soluções diferentes: <b>' + fs.map(function (g) { return desConta(d, e.dec[g]).ops.map(function (o) { return o.id; }).join(); }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length + '</b> em ' + fs.length + ' grupos.</p>' : '') +
     (falta ? '<p class="des-aviso">' + (falta === 1 ? 'Falta a decisão de 1 grupo.' : 'Faltam as decisões de ' + falta + ' grupos.') + '</p>' : '') +
-    '<div class="scroll"><table class="des-t des-res"><thead><tr>' + (ha ? '<th>Lugar</th>' : '') + '<th>Grupo</th><th>Decisão</th>' + cab.map(function (c) { return '<th class="n">' + esc(c) + '</th>'; }).join('') + (voto && fim ? '<th class="n">Votos</th>' : '') + '</tr></thead><tbody>' + l.map(function (g) {
+    '<div class="scroll"><table class="des-t des-res"><thead><tr>' + (ha ? '<th>Lugar</th>' : '') + '<th>Grupo</th>' + (desRazao(d) ? '<th>' + esc(desRazao(d).n) + '</th>' : '') + '<th>Decisão</th>' + cab.map(function (c) { return '<th class="n">' + esc(c) + '</th>'; }).join('') + (voto && fim ? '<th class="n">Votos</th>' : '') + '</tr></thead><tbody>' + l.map(function (g) {
       var c = desConta(d, e.dec[g]), v = desValor(g);
-      return '<tr' + (ganha.indexOf(g) >= 0 ? ' class="g1"' : '') + '>' + (ha ? '<td class="lug">' + (l.filter(function (x) { return desValor(x) > v; }).length + 1) + '.º</td>' : '') + '<th scope="row">Grupo ' + (g + 1) + '</th><td class="dec">' + esc(res(c, g)) + '</td>' + cel(c, g).map(function (x) { return '<td class="n">' + x + '</td>'; }).join('') +
+      return '<tr' + (ganha.indexOf(g) >= 0 ? ' class="g1"' : '') + '>' + (ha ? '<td class="lug">' + (l.filter(function (x) { return desValor(x) > v; }).length + 1) + '.º</td>' : '') + '<th scope="row">Grupo ' + (g + 1) + '</th>' + (c.razao ? '<td class="dec">' + c.razao.ic + ' ' + esc(c.razao.n) + '</td>' : '') + '<td class="dec">' + esc(res(c, g)) + '</td>' + cel(c, g).map(function (x) { return '<td class="n">' + x + '</td>'; }).join('') +
         (voto && fim ? '<td class="n des-v"><button class="btn s" data-v="' + g + '" data-s="-1" aria-label="Tirar um voto ao Grupo ' + (g + 1) + '">−</button><b>' + (e.votos[g] || 0) + '</b><button class="btn s" data-v="' + g + '" data-s="1" aria-label="Dar um voto ao Grupo ' + (g + 1) + '">+</button></td>' : '') + '</tr>';
     }).join('') + '</tbody></table></div>' +
     (d.indicadores && fim ? '<p class="des-nota">Todos os bairros começaram com ' + d.indicadores[0][2] + ' em cada coluna. O máximo é 10.</p>' : '') +
@@ -347,7 +355,7 @@ function renderDesFolha(app, d) {
     '<div class="folha v df ' + d.tipo + '"><div class="folha-topo"><h2>Desafio em grupo: ' + esc(d.t) + '</h2><div class="folha-id"><span>Nomes: <i class="l1 df-n1"></i></span><span>Ano/Turma: <i class="l2"></i></span><span>Data: <i class="l3"></i></span></div></div>' +
     '<p>' + d.historia.map(t).join(' ') + '</p><ul>' + d.regras.concat(DES_CRIT[e.crit].f).map(function (x) { return '<li>' + t(x) + '</li>'; }).join('') + '</ul>' +
     (per ? '<div class="df-duas"><div>' + desHorario(d) + '</div><div class="df-mapa">' + desMapa(d, [], true) + '</div></div>' + plano('Plano A') + plano('Plano B') + '<p><b>Escolhemos o plano ____ porque</b></p>' + linhas(2) : d.tipo === 'orientacao' ? oriFolha(d) :
-      (d.fig ? '<div class="df-fig">' + DES_FIG[d.fig] + '</div>' : '') + desOpcoes(d) + (d.folha ? d.folha.map(function (f) { return '<p><b>' + esc(f[0]) + '</b></p>' + linhas(f[1]); }).join('') : '<p><b>' + t(d.pede) + '</b></p>' + linhas(2) + '<p><b>' + (d.max ? 'Porquê?' : 'Porquê? E o que pode correr mal?') + '</b></p>' + linhas(d.max ? 4 : 3) + (d.max ? '<p><b>O que ficou de fora? Porquê?</b></p>' + linhas(4) : ''))) +
+      (d.fig ? '<div class="df-fig">' + DES_FIG[d.fig] + '</div>' : '') + desOpcoes(d) + (desRazao(d) ? '<p class="df-raz"><b>' + esc(desRazao(d).n) + '</b>' + desRazao(d).ops.map(function (o) { return '<span>☐ ' + esc(o.n) + '</span>'; }).join('') + '</p>' : '') + (d.folha ? d.folha.map(function (f) { return '<p><b>' + esc(f[0]) + '</b></p>' + linhas(f[1]); }).join('') : '<p><b>' + t(d.pede) + '</b></p>' + linhas(2) + '<p><b>' + (d.max ? 'Porquê?' : 'Porquê? E o que pode correr mal?') + '</b></p>' + linhas(d.max ? 4 : 3) + (d.max ? '<p><b>O que ficou de fora? Porquê?</b></p>' + linhas(4) : ''))) +
     '<div class="folha-rodape"><p>Fonte: ' + esc(d.fonte) + '</p></div></div></div>';
   var pg = $('#pgImp'); if (!pg) { pg = document.createElement('style'); pg.id = 'pgImp'; document.head.appendChild(pg); }
   pg.textContent = '@page{size:A4 portrait;margin:10mm}';

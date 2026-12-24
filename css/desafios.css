@@ -50,6 +50,10 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .des .df-lx{max-height:calc(100vh - 235px)}
 .df-lx text{font-size:30px;font-weight:700;fill:#0B2C40;stroke:#fff;stroke-width:6;stroke-linejoin:round;paint-order:stroke}.df-lx .g{font-size:42px;font-weight:800}
 .df-lx .df-cid{font-size:44px;letter-spacing:14px;fill:#8a8468;stroke:none}.df-lx .df-tejo{font-size:36px;font-style:italic;fill:#1d5f8a;stroke:none}
+/* O que cada opção tem de bom e de mau, e o que o grupo acha mais importante */
+.des-op small.sim::before,.des-op small.nao::before{display:inline-block;width:1.1em;font-weight:800}.des-op small.sim::before{content:'+';color:var(--certo)}.des-op small.nao::before{content:'−';color:var(--errado)}
+.des-raz+.com-fig:has(.df-lx),.des-dados.com-fig:has(.df-lx){grid-template-columns:minmax(0,4fr) minmax(0,7fr)}.des-raz+.com-fig .df-lx{max-height:calc(100vh - 320px)}
+.des-raz .des-ops{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}.des-raz .des-op{padding:6px 10px;min-height:52px}
 /* 3. Decisões */
 .des-gs{display:flex;flex-wrap:wrap;gap:8px}.des-gs .chip{font-size:clamp(15px,1.35vw,20px)}
 .des-per{flex:1;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,4fr);gap:18px;align-items:start}
@@ -87,7 +91,7 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
  .des{overflow:hidden}.des-corpo{padding:10px 12px 0;font-size:17px}.des-pe{margin:auto -12px 0;padding:8px 12px}
  .des-duas,.des-dados.com-fig,.des-dados:has(.dm),.des-per,.des-ori,.des-esc.com-fig{display:flex;flex-direction:column;align-items:stretch}
  .des-hor{columns:1}.dm,.des-per .dm{max-height:46vh}.des-per .des-iti{order:-1}.des-per .des-mapa{order:3}
- .com-fig .des-ops{grid-template-columns:minmax(0,1fr)}.des-hist{gap:12px}.des-prob{justify-content:flex-start}
+ .com-fig .des-ops{grid-template-columns:minmax(0,1fr)}.des-raz .des-ops{grid-template-columns:repeat(2,minmax(0,1fr))}.des-hist{gap:12px}.des-prob{justify-content:flex-start}
  .des-dados .des-t,.des-res{font-size:15px}.des-t th,.des-t td{padding:6px 4px}.des-res .dec{min-width:150px}.des-fam{display:none}
  .des-min{flex-wrap:wrap}.des-pe>p{flex-basis:100%}
 }
@@ -103,7 +107,8 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .df-fig{width:63%;margin:0 auto}.df-fig .df-leg{font-size:12px}
 .df .des-t{margin:0}.df .des-t th,.df .des-t td{padding:3px 6px;border-color:#999;color:#000}
 .df .des-ops{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}.df .des-op{border:1px solid #777;border-radius:6px;background:#fff;padding:4px 9px;min-height:0}.df .des-op small{color:#222}
-.df-fig:has(.df-lx){width:56%}.df-ori{width:88%;margin:0 auto}.df .do{display:block;width:100%;height:auto}.df .do .f,.df .do .a,.df .do .h{fill:#fff}.df .do .g{stroke:#777}.df .do .d,.df .do-l .d{stroke:#333}.df .do .m,.df .do-l .m{fill:#666}
+.df-fig:has(.df-lx){width:52%}.df-raz{display:flex;flex-wrap:wrap;gap:3px 16px}
+.df-ori{width:88%;margin:0 auto}.df .do{display:block;width:100%;height:auto}.df .do .f,.df .do .a,.df .do .h{fill:#fff}.df .do .g{stroke:#777}.df .do .d,.df .do-l .d{stroke:#333}.df .do .m,.df .do-l .m{fill:#666}
 .df .do-duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.df-ori .df-leg{font-size:12px}
 .df .folha-rodape{margin-top:auto}
 @media print{.df{font-size:10pt}.df .folha-topo h2{font-size:14pt}.df svg,.df-leg i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.df{gap:1.2mm}.df-linha{height:6.8mm}.df-plano td{height:6mm}}
