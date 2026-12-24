@@ -118,7 +118,7 @@ function cadPainel(id) {
   junta('📝 Fichas e jogos', (r.fichas || []).map(function (f) { var x = FICHAS.filter(function (y) { return y.id === f; })[0]; return x ? '<a class="btn" href="fichas/' + f + '.pdf" target="_blank" rel="noopener">' + esc(x.t) + '</a>' : ''; })
     .concat((r.murdoku || []).map(function (m) { var x = MURDOKU.filter(function (y) { return y.id === m; })[0]; return x ? bt('murdoku', m, 'Murdoku: ' + x.t) : ''; }), temB ? bt('bingo', r.bingo, 'Bingo de conceitos') : '')
     .concat(arrDoCaderno(id).map(function (j) { return bt('arrastar', j.id, 'Jogo: ' + j.t); }))
-    .concat(desDoCaderno(id).map(function (d) { return bt('desafios', d.id, 'Desafio: ' + d.t); })));
+    .concat(desDoCaderno(id).map(function (d) { return bt('desafios', d.id, 'Desafio: ' + desNivel(d)); })));
   junta('🖨️ Para imprimir', [bt('espacos', id, 'Esta parte com espaços')].concat((r.imprimir || []).map(function (m) { return bt('imprimir', m, IMPRIMIR.filter(function (x) { return x.id === m; })[0].t); })));
   g.push('<section><h3>🛰️ Ver no Google</h3><ul class="cad-ver">' + (r.ver || []).map(function (q) {
     return '<li><span>' + esc(q) + '</span><a class="btn s" href="' + urlMaps(q) + '" target="_blank" rel="noopener">Maps</a><a class="btn s" href="' + urlEarth(q) + '" target="_blank" rel="noopener">Earth</a></li>';
