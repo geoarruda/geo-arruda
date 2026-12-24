@@ -6,6 +6,7 @@
 .cq-g svg{display:block;width:100%;height:100%}
 .cq small{font-size:12px;line-height:1.2;color:var(--ink2);text-align:center}
 .cq-o{fill:light-dark(#C9CDCF,#33414a);stroke:light-dark(#E6E9EA,#1f2b33);stroke-width:1.5}
+.cq-f{fill:light-dark(#4A5E6A,#B9C6CE);font-size:25px;font-weight:600;text-anchor:middle}
 .cq-t path{fill:light-dark(#FBF7EA,#54636b);stroke:light-dark(#6B7A83,#0d1a22);stroke-width:1.6;stroke-linejoin:round}
 .cq-t .e0{fill:color-mix(in srgb,var(--e0) 62%,var(--bg))}.cq-t .e1{fill:color-mix(in srgb,var(--e1) 72%,var(--bg))}
 .cq-t .risca{fill:url(#cqR);pointer-events:none}.cq-r{stroke:var(--bg);stroke-width:5;opacity:.6}
