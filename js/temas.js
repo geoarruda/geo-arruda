@@ -45,6 +45,7 @@ var temasLigados = (function () {
         var r = cadRecursos(x.p.id);
         ['quiz', 'fichas', 'murdoku'].forEach(function (k) { (r[k] || []).forEach(function (v) { junta(k + ':' + v, t.id); }); });
         arrDoCaderno(x.p.id).forEach(function (j) { junta('jogo:' + j.id, t.id); });
+        desDoCaderno(x.p.id).forEach(function (d) { junta('desafio:' + d.id, t.id); });
       });
     }
     return mapa[tipo + ':' + id] || [];

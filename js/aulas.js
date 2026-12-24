@@ -5,6 +5,7 @@
    Aula:  { id, titulo, turma, passos: [{ t, v, n }], editada }
      t 'cad'   v = id da parte do Caderno
      t 'quiz'  v = id do quiz
+     t 'desafio'  v = id do desafio em grupo
      t 'jogo'  v = id do jogo (ou 'apontamento/<parte>'), n = nível
    Uma aula só guarda a lista: os conteúdos são os das outras páginas. Se um quiz
    for apagado, o passo deixa de aparecer. Para haver outro tipo de passo, basta
@@ -27,7 +28,8 @@ var AULA_TIPOS = {
     if (!j) return null;
     var nv = j.niveis[p.n - 1] || j.niveis[0];
     return { t: (m ? 'Completa: ' : '') + j.t + (j.niveis.length > 1 ? ' (' + nv.n + ')' : ''), h: '#arrastar/' + p.v + '/' + (p.n || 1) };
-  } }
+  } },
+  desafio: { n: 'Desafios', um: 'Desafio', ic: 'desafios', ver: function (p) { var d = getDesafio(p.v); return d ? { t: d.t, h: '#desafios/' + d.id + '/problema' } : null; } }
 };
 function aulaParte(id) { return cadPartes().filter(function (x) { return x.p.id === id; })[0]; }
 function aulaVer(p) { return AULA_TIPOS[p.t] ? AULA_TIPOS[p.t].ver(p) : null; }
@@ -54,7 +56,7 @@ function renderAulas(app) {
   if (AULED.aula) { if (podeEscrever()) return renderAulaEditor(app); }
   var l = todasAulas(), pode = podeEscrever();
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Aulas preparadas</h1>' + (pode ? '<button class="btn p" id="auNova">+ Preparar aula</button>' : '') + '</div>' +
-    '<p class="imp-intro">Escolhe antes os apontamentos, os quizzes e os jogos, e põe-nos por ordem. Na sala, abre a aula e carrega em <b>Passo seguinte</b>.</p>' +
+    '<p class="imp-intro">Escolhe antes os apontamentos, os quizzes, os jogos e os desafios em grupo, e põe-nos por ordem. Na sala, abre a aula e carrega em <b>Passo seguinte</b>.</p>' +
     (pode ? '' : Dados.modo === 'cache' ? '<p class="aviso">Sem ligação, podes abrir as aulas deste computador, mas não podes alterá-las.</p>' :
       '<div class="aula-entrar"><p>Para abrir uma aula não é preciso conta. Para preparar ou alterar, entra com a tua conta Google.</p>' + (Dados.user ? '<a class="btn o" href="#professor">Área do professor</a>' : '<button class="btn t" id="auEntrar">Entrar com Google</button>') + '</div>') +
     (l.length ? '<div class="grelha">' + l.map(function (a) {
@@ -123,6 +125,7 @@ function aulaItens(tipo) {
   if (tipo === 'quiz') return todosQuizzes().filter(function (q) { return perguntasDoQuiz(q).length; }).map(quizInfo).sort(function (a, b) { return (a.anos[0] || 99) - (b.anos[0] || 99); }).map(function (x) {
     return { anos: x.anos, temas: x.temas, g: x.anos[0] ? x.anos[0] + '.º ano' : 'Outros', t: x.q.titulo, d: perguntasDoQuiz(x.q).length + ' perguntas', b: [[{ t: 'quiz', v: x.q.id }, 'Juntar']] };
   });
+  if (tipo === 'desafio') return DESAFIOS.map(function (d) { return { anos: [d.ano], temas: temasLigados('desafio', d.id), g: d.ano + '.º ano', t: d.t, d: d.d, b: [[{ t: 'desafio', v: d.id }, 'Juntar']] }; }).sort(function (a, b) { return a.anos[0] - b.anos[0]; });
   var niveis = function (id, j) { return j.niveis.map(function (n, i) { return [{ t: 'jogo', v: id, n: i + 1 }, j.niveis.length > 1 ? n.n : 'Juntar']; }); };
   return ARRASTAR.map(function (j) { return { anos: [j.ano], temas: temasLigados('jogo', j.id), g: j.ano + '.º ano', t: j.t, d: j.d, b: niveis(j.id, j) }; }).sort(function (a, b) { return a.anos[0] - b.anos[0]; })
     .concat(apoItens().map(function (i) { return { anos: i.anos, temas: i.temas, g: 'Completa o apontamento · ' + i.x.t.ano + '.º ano', t: i.x.p.t, b: niveis('apontamento/' + i.x.p.id, apoJogo(i.x)) }; }));
