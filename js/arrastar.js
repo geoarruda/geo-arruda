@@ -6,13 +6,17 @@
    O jogo «Completa o apontamento» também a usa e está em js/jogo-apontamento.js.
    O jogo das coordenadas (clicar no mapa) usa a mesma página e está em js/coordenadas.js.
    O jogo do cofre (localização relativa) também, e está em js/cofre.js.
+   O jogo da imagem mistério (sem peças: a turma responde sentada) está em js/misterio.js.
    O motor está em js/arrastar-motor.js, os conteúdos em js/arrastar-dados.js e os desenhos em js/arrastar-figuras.js.
    ===================================================================== */
 var ARR = { jogo: null, nivel: 0, pecas: [], motor: null };
 
 function arrJogo(id) { return ARRASTAR.filter(function (j) { return j.id === id; })[0]; }
 /* Jogos ligados a uma parte do Caderno (a chave pode ser o início do id). */
-function arrDoCaderno(id) { return ARRASTAR.filter(function (j) { return j.cad.some(function (c) { return c === id || (c.slice(-1) === '-' && id.indexOf(c) === 0); }); }); }
+function arrLiga(cad, id) { return cad.some(function (c) { return c === id || (c.slice(-1) === '-' && id.indexOf(c) === 0); }); }
+function arrDoCaderno(id) { return ARRASTAR.filter(function (j) { return arrLiga(j.cad, id); }); }
+/* O nível que abre a partir do Caderno: o primeiro, ou o do tema, quando os níveis também têm "cad". */
+function arrNivelDoCaderno(j, id) { return Math.max(0, j.niveis.findIndex(function (n) { return n.cad && arrLiga(n.cad, id); })) + 1; }
 
 function renderArrastar(app, parte) {
   arrFechar();
@@ -21,7 +25,7 @@ function renderArrastar(app, parte) {
   if (j) return arrAbrir(app, j, Math.min(j.niveis.length, Math.max(1, +p[1] || 1)) - 1);
   var itens = ARRASTAR.map(function (x) { return { j: x, anos: [x.ano], temas: temasLigados('jogo', x.id) }; }), partes = apoItens(), des = desItens(), tudo = itens.concat(partes, des), passa = function (x) { return filtroPassa(x.anos, x.temas); };
   app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Jogos</h1></div>' +
-    '<p class="imp-intro">Projeta o jogo e chama um aluno de cada vez. Ele arrasta uma peça com o rato ou, nos jogos com mapa, clica no sítio certo. Se errar, aparece uma pista e tenta outra vez. No fim da página estão os desafios, para fazer em grupo.</p>' +
+    '<p class="imp-intro">Projeta o jogo e chama um aluno de cada vez. Ele arrasta uma peça com o rato ou, nos jogos com mapa, clica no sítio certo. Se errar, aparece uma pista e tenta outra vez. Na <b>Imagem mistério</b>, a turma responde sentada. No fim da página estão os desafios, para fazer em grupo.</p>' +
     filtroHtml(tudo) + (tudo.some(passa) ? '' : filtroVazio('jogos')) +
     (partes.some(passa) ? '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">📝</span> Completa o apontamento</h3><p>O apontamento do Caderno com espaços. Os alunos arrastam as palavras para o sítio certo e no fim passam o texto completo.</p></div><div class="acoes"><a class="btn p s" href="#arrastar/apontamento">Escolher a parte da matéria</a></div></article>' : '') +
     [7, 8].map(function (a) {
@@ -95,6 +99,7 @@ function arrComecar() {
   var j = ARR.jogo, n = j.niveis[ARR.nivel], el = $('#arr');
   if (n.tipo === 'grelha') return coordComecar(el, n);
   if (n.tipo === 'cofre') return cofComecar(el, n);
+  if (n.tipo === 'misterio') return misComecar(el, n);
   if (n.tipo === 'texto') return apoComecar(el, n);
   ARR.pecas = baralhar(n.pecas).map(function (p) { return { p: p, feita: false }; });
   el.innerHTML = arrBarra('Ver solução') +
