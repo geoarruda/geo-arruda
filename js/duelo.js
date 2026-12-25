@@ -34,6 +34,10 @@
      ligar(el, b)  (opcional) corre depois de cada desenho
      conta: 1      (opcional) mostra as peças de cada equipa ao lado do nome
 
+   Cultura geral (pedido do Nuno, 25/12/2026): a matéria é a base e, pelo meio, vão aparecendo
+   perguntas de js/cultura-dados.js, sem proporção fixa nem lugar certo (ver dueMistura). As duas
+   equipas recebem-nas na mesma pergunta da vez. Muitas são ligadas à matéria marcada.
+
    Justiça: em cada ronda as duas equipas recebem perguntas iguais em nível, em número de
    opções (2, ou 3 e mais) e, se houver, da mesma matéria. Os níveis estão em js/duelo-niveis.js.
    Neste navegador ficam, por turma, a matéria escolhida e as perguntas que já saíram.
@@ -45,7 +49,7 @@
 var DUELOS = {};
 var DUE = { id: '', j: null, antes: [], rel: null, resta: 0, viu: false };
 var DUE_CHAVE = 'geoarruda.duelo', DUE_GRUPO = {};
-DUE_IGUAIS.forEach(function (g, i) { g.split(' ').forEach(function (id) { DUE_GRUPO[id] = 'g' + i; }); });
+DUE_IGUAIS.concat(CULT_IGUAIS).forEach(function (g, i) { g.split(' ').forEach(function (id) { DUE_GRUPO[id] = 'g' + i; }); });
 
 /* ---------- O que fica guardado ---------- */
 function dueTudo() {
@@ -94,11 +98,18 @@ function dueServe(q) {
 function dueNivel(q) { return DUE_NIVEL[q.id] || q.dificuldade || 2; }
 /* Com duas opções acerta-se metade das vezes à sorte: conta como outro género de pergunta. */
 function dueDuas(q) { return q.tipo === 'vf' || (q.opcoes || []).length === 2 || (q.tipo === 'erro' && q.erro.alternativas.length === 1) ? 1 : 0; }
+function duePergunta(id) { return CULTURA[id] || getPergunta(id); }
 function dueGrupo(id) { return DUE_GRUPO[id] || id; }
 /* Uma pergunta por grupo de iguais, sem as que já saíram. fora: ids já escolhidos para esta ronda */
 function dueLivres(c, usadas, fora) {
   var nao = {}; usadas.concat(fora || []).forEach(function (id) { nao[dueGrupo(id)] = 1; });
   return todasPerguntas().filter(function (q) { return c.indexOf(q.conteudo) >= 0 && dueServe(q) && !nao[dueGrupo(q.id)]; });
+}
+/* As de cultura geral. Quando já quase todas saíram a esta turma, voltam as mais antigas. */
+function dueCultura(usadas, fora) {
+  var serve = function (us) { var nao = {}; us.concat(fora || []).forEach(function (id) { nao[dueGrupo(id)] = 1; }); return Object.keys(CULTURA).map(function (k) { return CULTURA[k]; }).filter(function (q) { return !nao[dueGrupo(q.id)]; }); };
+  var l = serve(usadas);
+  return dueConta(l)[0] >= 30 ? l : serve(usadas.filter(function (id) { return CULTURA[id]; }).slice(-60));
 }
 function dueConta(l) { var v = {}, n = [0, 0, 0, 0]; l.forEach(function (q) { var g = dueGrupo(q.id); if (!v[g]) { v[g] = 1; n[0]++; n[dueNivel(q)]++; } }); return n; }
 function dueUma(l) { return l[Math.floor(Math.random() * l.length)]; }
@@ -108,16 +119,29 @@ function dueSortear(l, menos) {
   var cs = l.map(function (q) { return q.conteudo; }).filter(function (c, i, a) { return a.indexOf(c) === i; }), novos = cs.filter(function (c) { return menos.indexOf(c) < 0; }), c = dueUma(novos.length ? novos : cs);
   return dueUma(l.filter(function (q) { return q.conteudo === c; }));
 }
-/* Uma ronda: três pares (fácil, média, difícil), um elemento para cada equipa. Se um nível acabar,
+/* Em que perguntas desta ronda sai cultura geral: [sim ou não, …], uma por par.
+   É sorteado: quase sempre uma, às vezes duas, de vez em quando nenhuma. Dois limites: se não saiu
+   nenhuma nas últimas quatro perguntas, é logo a primeira; se já saíram três nas últimas seis, sai no máximo uma. */
+function dueMistura(usadas) {
+  var c = usadas.map(function (id) { return !!CULTURA[id]; }), falta = c.length > 3 && c.slice(-4).indexOf(true) < 0, muitas = c.slice(-6).filter(Boolean).length > 2;
+  var n = dueUma(muitas ? [0, 1, 1] : falta ? [1, 1, 1, 2] : [0, 1, 1, 1, 1, 2, 2]), l = baralhar([0, 1, 2]);
+  if (falta) l = [0].concat(l.filter(function (i) { return i; }));
+  return [0, 1, 2].map(function (i) { return l.indexOf(i) < n; });
+}
+/* Está ligada a algum dos temas da matéria marcada? */
+function dueLigada(q, c) { return c.some(function (x) { var t = dueTema(x); return t && cultLigada(q, t.id); }); }
+/* Uma ronda: três pares, um elemento de cada par para cada equipa. Se um nível acabar,
    as duas recebem o nível mais próximo. Devolve null se já não houver perguntas para as duas. */
 function dueRonda(t) {
   var r = [[], []], fora = [], cont = [], perto = { 1: [1, 2, 3], 2: [2, 1, 3], 3: [3, 2, 1] };
+  var mix = dueMistura(t.usadas);
   for (var n = 1; n <= 3; n++) {
-    var livres = dueLivres(t.c, t.usadas, fora), par = null;
+    var cult = mix[n - 1], liga = cult && Math.random() < .7, livres = cult ? dueCultura(t.usadas, fora) : dueLivres(t.c, t.usadas, fora), par = null;
     perto[n].some(function (nv) {
       return baralhar([0, 0, 0, 1]).concat([1, 0]).some(function (duas) {
         var l = livres.filter(function (q) { return dueNivel(q) === nv && dueDuas(q) === duas; });
         if (dueConta(l)[0] < 2) return false;
+        if (liga) { var lig = l.filter(function (q) { return dueLigada(q, t.c); }); if (dueConta(lig)[0] > 1) l = lig; }
         var a = dueSortear(l, cont), o = l.filter(function (q) { return dueGrupo(q.id) !== dueGrupo(a.id); });
         var igual = o.filter(function (q) { return q.conteudo === a.conteudo; }), tema = o.filter(function (q) { return dueTema(q.conteudo) === dueTema(a.conteudo); });
         par = baralhar([a, dueUma(igual.length ? igual : tema.length ? tema : o)]);
@@ -193,7 +217,7 @@ function renderDuelo(app, id, resto) {
     '<p class="imp-intro">Uma equipa contra a outra. O porta-voz responde em voz alta e tu carregas na resposta. O tabuleiro está sempre à vista.</p>' +
     duePrepLista(id) + '<h2 class="imp-g">1. Que turma vai jogar?</h2><div class="du-turmas" role="group" aria-label="Turma">' + dueTurmas().map(function (x) { return '<button type="button" class="chip' + (x === turma ? ' on' : '') + '" aria-pressed="' + (x === turma) + '" data-dt="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
     (!turma ? '<p class="aviso">Escolhe a turma. A matéria do 7.º ou do 8.º ano aparece a seguir.</p></div>' :
-    '<h2 class="imp-g">2. Que matéria já deram?</h2><p class="imp-intro">Só saem perguntas do que marcares. Podes juntar toda a matéria passada.</p>' +
+    '<h2 class="imp-g">2. Que matéria já deram?</h2><p class="imp-intro">As perguntas de matéria só saem do que marcares. Podes juntar toda a matéria passada. Pelo meio vão aparecendo perguntas de cultura geral, com a mesma dificuldade para as duas equipas.</p>' +
     mat.map(function (x) {
       return '<div class="du-ano">' + chip([].concat.apply([], x.g.map(function (g) { return g.c; })), 'Todo o ' + x.ano + '.º ano', ' ano') + x.g.map(function (g) {
         return '<div class="du-tema">' + (g.c.length > 1 ? chip(g.c, g.n, ' ano') + '<div>' + g.c.map(function (c) { return chip([c], c, ''); }).join('') + '</div>' : '<b>' + esc(g.n) + '</b><div>' + chip(g.c, g.c[0], '') + '</div>') + '</div>';
@@ -249,9 +273,9 @@ function dueNomes(d, n) { return [0, 1].map(function (e) { return '<label class=
 function dueLerNomes(r) { return $$('[data-nome]', r).map(function (i, e) { return i.value.trim() || ['Tejo', 'Ponte'][e]; }); }
 /* Quantas perguntas há para o que está escolhido. No galo, uma partida gasta, em média, umas 45 (3 em 3) ou 20 (2 em 3). */
 function dueContaHtml(id, outra) {
-  var d = DUELOS[id], t = dueTurma(), el = $('#duConta'), n = dueConta(dueLivres(t.c, t.usadas)), quer = d.cada ? d.quer : t.regra === 3 ? 60 : 28, foram = t.usadas.length;
+  var d = DUELOS[id], t = dueTurma(), el = $('#duConta'), n = dueConta(dueLivres(t.c, t.usadas)), quer = Math.ceil((d.cada ? d.quer : t.regra === 3 ? 60 : 28) * .7), foram = t.usadas.length;
   if (!t.c.length) { el.innerHTML = '<p class="aviso">Ainda não escolheste matéria.</p>'; return; }
-  el.innerHTML = '<p class="' + (n[0] < quer ? 'aviso' : 'du-ok') + '"><b>' + n[0] + ' perguntas por usar:</b> ' + n[1] + ' fáceis, ' + n[2] + ' médias e ' + n[3] + ' difíceis.' +
+  el.innerHTML = '<p class="' + (n[0] < quer ? 'aviso' : 'du-ok') + '"><b>' + n[0] + ' perguntas da matéria por usar:</b> ' + n[1] + ' fáceis, ' + n[2] + ' médias e ' + n[3] + ' difíceis.' +
     (n[0] < quer ? ' Podem não chegar para uma partida inteira. Junta mais matéria' + (!d.cada && t.regra === 3 ? ' ou joga com 2 certas em 3.' : '.') : '') +
     (foram ? ' Nesta turma já saíram ' + foram + '. <button type="button" class="btn s o" id="duLimpa">Voltar a usar todas</button>' : '') + '</p>';
   if (foram) $('#duLimpa').onclick = function () { dueMuda(function (x) { x.usadas = []; }); outra(); };
@@ -275,7 +299,7 @@ function dueVez(t, j, nova) {
   j.k = 0; j.res = []; duePerg(t, j);
 }
 function duePerg(t, j) {
-  var q = getPergunta(dueId(j, j.k));
+  var q = duePergunta(dueId(j, j.k));
   j.fase = 'perg'; j.sel = null;
   if (!q) { if (j.vez === j.comeca) j.n1--; dueVez(t, j, true); return; }
   var v = dueVer(q), o = (v.ops || []).map(function (x, i) { return i; });
@@ -317,7 +341,7 @@ function dueJoga(casa) {
 }
 /* Troca por outra do mesmo nível e com o mesmo número de opções. */
 function dueTroca() {
-  var t = dueTurma(), j = t.j[DUE.id], a = getPergunta(dueId(j, j.k)), l = dueLivres(t.c, t.usadas, j.r[0].concat(j.r[1])).filter(function (q) { return dueNivel(q) === dueNivel(a) && dueDuas(q) === dueDuas(a); });
+  var t = dueTurma(), j = t.j[DUE.id], a = duePergunta(dueId(j, j.k)), fora = j.r[0].concat(j.r[1]), l = (a.cultura ? dueCultura(t.usadas, fora) : dueLivres(t.c, t.usadas, fora)).filter(function (q) { return dueNivel(q) === dueNivel(a) && dueDuas(q) === dueDuas(a); });
   if (!l.length) { toast('Não há outra pergunta do mesmo nível.'); return; }
   dueFaz(function (t2, j2) { j2.r[j2.vez][(j2.p || 0) + j2.k] = dueUma(l).id; duePerg(t2, j2); });
 }
@@ -383,33 +407,37 @@ function dueDesenhar() {
   if ($('#duTroca')) $('#duTroca').onclick = dueTroca;
   if ($('#duAcaba')) $('#duAcaba').onclick = dueAcaba;
   $$('[data-casa]', el).forEach(function (b) { b.disabled = !casa || b.classList.contains('cheia'); b.onclick = function () { dueJoga(+b.dataset.casa); }; });
-  $$('[data-op]', el).forEach(function (b) { b.onclick = function () { if (j.fase === 'perg') dueResponde(+b.dataset.op === dueVer(getPergunta(dueId(j, j.k))).certa, +b.dataset.op); }; });
+  $$('[data-op]', el).forEach(function (b) { b.onclick = function () { if (j.fase === 'perg') dueResponde(+b.dataset.op === dueVer(duePergunta(dueId(j, j.k))).certa, +b.dataset.op); }; });
   if ($('#duVer')) $('#duVer').onclick = function () { clearInterval(DUE.rel); $('#duRel').textContent = ''; $('#duResp').hidden = false; this.hidden = true; $('#duSN').hidden = false; };
   $$('[data-sn]', el).forEach(function (b) { b.onclick = function () { dueResponde(b.dataset.sn === '1', null); }; });
   if ($('#duSeg')) { $('#duSeg').onclick = function () { dueFaz(function (x, y) { if (dueSegue(x, y)) duePerg(x, y); else duePassa(x, y); }); }; $('#duSeg').focus({ preventScroll: true }); }
   if ($('#duOutra')) $('#duOutra').onclick = function () { dueNova(DUE.id, dueLerNomes(el), 1 - j.abre); dueDesenhar(); };
   if ($('#duRepete')) $('#duRepete').onclick = function () { dueFaz(function (x, y) { x.usadas = []; dueVez(x, y, true); }); };
+  /* Depois da resposta, os contornos dos países ficam à escala um do outro. */
+  if (j.fase !== 'perg') $$('path[data-k]', el).forEach(function (f) { f.parentNode.style.transform = 'translate(200px,110px) scale(' + f.dataset.k + ')'; });
   if (d.ligar) d.ligar(el, j.b);
   if (j.fase === 'perg' && t.rel) dueRelogio(t.rel);
 }
 function duePergHtml(t, j) {
-  var visto = j.fase !== 'perg', k = visto ? j.k - 1 : j.k, q = getPergunta(dueId(j, k));
+  var visto = j.fase !== 'perg', k = visto ? j.k - 1 : j.k, q = duePergunta(dueId(j, k));
   if (!q) return '<p>Esta pergunta já não existe. Carrega em «Trocar pergunta».</p>';
-  var v = dueVer(q), fig = q.tipo === 'grafico' ? graficoHTML(q.grafico) : imagemHTML(q.imagem), certo = j.res[j.res.length - 1];
-  var ops = v.ops ? '<div class="opcs' + (visto ? ' rev' : '') + (v.fixa ? ' vf' : '') + '">' + j.ord.map(function (i, p) {
+  var v = dueVer(q), figs = q.mais && maisFiguras(q.mais), fig = q.forma ? dueForma(q.forma) : q.tipo === 'grafico' ? graficoHTML(q.grafico) : imagemHTML(q.imagem), certo = j.res[j.res.length - 1];
+  var ops = v.ops ? '<div class="opcs' + (visto ? ' rev' : '') + (v.fixa ? ' vf' : '') + (figs ? ' mm' : '') + '">' + j.ord.map(function (i, p) {
     var c = visto ? (i === v.certa ? ' certa' : i === j.sel ? ' sel errada' : '') : '';
-    return '<button type="button" class="op' + c + '" data-op="' + i + '"' + (visto ? ' disabled' : '') + ' style="--c:' + CORES_OP[p % 6] + '"><span class="fm"><i style="clip-path:' + FORMAS[p % 6] + '"></i></span><span>' + esc(v.ops[i]) + '</span>' + (c ? '<span class="marca2">' + (i === v.certa ? '✓' : '✗') + '</span>' : '') + '</button>';
+    return '<button type="button" class="op' + c + '" data-op="' + i + '"' + (visto ? ' disabled' : '') + ' style="--c:' + CORES_OP[p % 6] + '"><span class="fm"><i style="clip-path:' + FORMAS[p % 6] + '"></i></span><span>' + esc(v.ops[i]) + (figs && visto ? '<small>' + maisTexto(q.mais[0], maisValor(q.mais[0], q.mais[i + 1])).replace(/milhões$/, 'milhões de') + (MAIS_MEDE[q.mais[0]].graus ? ', ' : ' ') + esc(MAIS_MEDE[q.mais[0]].u) + '</small>' : '') + '</span>' + (figs ? '<span class="du-mf" aria-hidden="true">' + figs[i] + '</span>' : '') + (c ? '<span class="marca2">' + (i === v.certa ? '✓' : '✗') + '</span>' : '') + '</button>';
   }).join('') + '</div>' : '<div class="du-aberta"><div class="resp" id="duResp"' + (visto ? '' : ' hidden') + '>' + esc(v.resp) + '</div>' + (visto ? '' : '<button class="btn t" id="duVer">Ver a resposta</button><div id="duSN" hidden><button class="btn r" data-sn="1">✓ Acertaram</button><button class="btn p" data-sn="0">✗ Falharam</button></div>') + '</div>';
-  return '<div class="du-vez"><b>Responde a equipa ' + esc(j.n[j.vez]) + '</b>' + (DUELOS[DUE.id].cada ? '<span class="du-ronda">Ronda ' + j.n1 + (DUELOS[DUE.id].rondas ? ' de ' + DUELOS[DUE.id].rondas : '') + '</span>' : '<span class="du-pts" aria-label="Pergunta ' + (k + 1) + ' de 3">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < j.res.length ? (j.res[i] ? 's' : 'n') : i === k ? 'a' : '') + '">' + (i < j.res.length ? (j.res[i] ? '✓' : '✗') : i + 1) + '</i>'; }).join('') + '</span>') + '<span id="duRel" aria-hidden="true"></span></div>' +
+  return '<div class="du-vez"><b>Responde a equipa ' + esc(j.n[j.vez]) + '</b>' + (DUELOS[DUE.id].cada ? '<span class="du-ronda">Ronda ' + j.n1 + (DUELOS[DUE.id].rondas ? ' de ' + DUELOS[DUE.id].rondas : '') + '</span>' : '<span class="du-pts" aria-label="Pergunta ' + (k + 1) + ' de 3">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < j.res.length ? (j.res[i] ? 's' : 'n') : i === k ? 'a' : '') + '">' + (i < j.res.length ? (j.res[i] ? '✓' : '✗') : i + 1) + '</i>'; }).join('') + '</span>') + (q.cultura ? '<span class="du-cult">Cultura geral</span>' : '') + '<span id="duRel" aria-hidden="true"></span></div>' +
     '<h2 class="enun">' + esc(v.txt) + '</h2>' + (v.frase ? '<p class="du-frase">' + v.frase + '</p>' : '') +
-    (fig ? '<div class="du-gq">' + fig + ops + '</div>' : ops);
+    (fig ? '<div class="du-gq">' + fig + ops + '</div>' : ops) + (figs ? '<p class="du-fonte">Fonte: ' + esc(MAIS_MEDE[q.mais[0]].fonte) + '.</p>' : '');
 }
+/* O contorno de um país, sem deformar. */
+function dueForma(c) { var f = maisForma(c); return '<figure class="img-q du-forma"><svg viewBox="' + [f.x, f.y, f.w, f.h].join(' ') + '" role="img" aria-label="Contorno de um país"><path d="' + f.d + '"/></svg></figure>'; }
 function duePeHtml(t, j) {
   if (j.fase === 'perg') {
     var falta = dueRegra(DUE.id, t) - dueCertas(j);
     return '<div class="arr-pe"><p>Conversem. Depois, o porta-voz responde. ' + (DUELOS[DUE.id].cada ? (DUELOS[DUE.id].premio || 'Se acertarem, põem uma peça.') : falta === 1 ? 'Se acertarem esta, jogam!' : 'Faltam ' + falta + ' certas para jogar.') + '</p></div>';
   }
-  var q = getPergunta(dueId(j, j.k - 1)) || {}, certo = j.res[j.res.length - 1], segue = dueSegue(t, j), ex = q.explicacao ? ' <span>' + esc(q.explicacao) + '</span>' : '';
+  var q = duePergunta(dueId(j, j.k - 1)) || {}, certo = j.res[j.res.length - 1], segue = dueSegue(t, j), ex = q.explicacao ? ' <span>' + esc(q.explicacao) + '</span>' : '';
   if (j.fase === 'casa') return '<div class="arr-pe"><p class="certo" role="status"><b>Certo! Equipa ' + esc(j.n[j.vez]) + ', ' + (DUELOS[DUE.id].onde || 'escolham onde pôr a peça.') + '</b>' + ex + '</p></div>';
   return '<div class="arr-pe"><p class="' + (certo ? 'certo' : 'errado') + '" role="status"><b>' + (certo ? 'Certo!' : 'Desta vez não.') + '</b>' + ex + '</p><button class="btn p" id="duSeg">' + (segue ? 'Pergunta seguinte →' : dueUltima(j) ? 'Ver o resultado →' : (dueSeguinte(j) === j.vez ? 'Nova ronda, começa: ' : 'Passa a vez: ') + esc(j.n[dueSeguinte(j)]) + ' →') + '</button></div>';
 }
