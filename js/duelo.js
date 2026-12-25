@@ -38,7 +38,7 @@
    da turma e da matéria, o que fica guardado, o «Anular» e o «Guardar para a aula», e traz o resto:
      todos: 1      é um jogo desses
      intro         a frase do topo da página de preparação
-     nova(t)       a partida, com fase 'perg'
+     nova(t)       a partida, com fase 'perg' (ou 'destinos', se houver um ecrã antes da primeira pergunta)
      desenhar(el, t, j)   desenha tudo, em vez do ecrã de equipa contra equipa
      serve(q)      as perguntas que podem sair
      chega(t)      há perguntas que cheguem?
@@ -275,7 +275,7 @@ function renderDuelo(app, id, resto) {
       var f = $$('[data-dc]', app).filter(function (z) { return z.dataset.dc === b.dataset.dc; })[0]; if (f) f.focus({ preventScroll: true });
     };
   });
-  $$('.du-ops input', app).forEach(function (r) { r.onchange = function () { dueMuda(function (x) { x[r.name.slice(3)] = +r.value; }); dueContaHtml(id, outra); }; });
+  $$('.du-ops input[name^="du-"]', app).forEach(function (r) { r.onchange = function () { dueMuda(function (x) { x[r.name.slice(3)] = +r.value; }); dueContaHtml(id, outra); }; });
   dueContaHtml(id, outra);
   $('#duVai').onclick = function () {
     var x = dueTurma();
@@ -372,7 +372,7 @@ function dueAbrir(app, id, prep) {
   document.body.appendChild(el); document.body.classList.add('arr-aberto');
   if (prep) return dueComo(prep);
   var j = dueTurma().j[id];
-  if (j.ult == null && !j.res.length && j.fase === 'perg' && !DUE.viu) dueComo(); else dueDesenhar();
+  if (j.ult == null && !j.res.length && (j.fase === 'perg' || j.fase === 'destinos') && !DUE.viu) dueComo(); else dueDesenhar();
 }
 function dueFechar() {
   clearInterval(DUE.rel); var el = $('#duelo'); if (!el) return;
