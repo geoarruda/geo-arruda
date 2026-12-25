@@ -10,6 +10,7 @@
    O jogo «Mais ou menos?» (a turma toda aposta) também, e está em js/mais.js.
    O debate «De que lado estás?» também, e está em js/lado.js.
    Os jogos de equipa contra equipa (jogo do galo, 4 em linha e conquista do mapa) também: js/duelo.js, js/galo.js, js/linha4.js e js/conquista.js.
+   O jogo «Corrida de viajantes» (todos os grupos ao mesmo tempo) também: js/corrida.js.
    O motor está em js/arrastar-motor.js, os conteúdos em js/arrastar-dados.js e os desenhos em js/arrastar-figuras.js.
    ===================================================================== */
 var ARR = { jogo: null, nivel: 0, pecas: [], motor: null };
@@ -30,7 +31,7 @@ function renderArrastar(app, parte) {
   if (j) return arrAbrir(app, j, Math.min(j.niveis.length, Math.max(1, +p[1] || 1)) - 1);
   var itens = ARRASTAR.map(function (x) { return { j: x, anos: [x.ano], temas: temasLigados('jogo', x.id) }; }), partes = apoItens(), des = desItens(), lados = ladoItens(), duelos = dueItens(), tudo = itens.concat(partes, lados, duelos, des), passa = function (x) { return filtroPassa(x.anos, x.temas); };
   app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Jogos</h1></div>' +
-    '<p class="imp-intro">Projeta o jogo e chama um aluno de cada vez. Ele arrasta uma peça com o rato ou, nos jogos com mapa, clica no sítio certo. Se errar, aparece uma pista e tenta outra vez. No «Mais ou menos?» e na «Imagem mistério» joga a turma toda, sem sair do lugar. No fim da página estão os desafios, para fazer em grupo.</p>' +
+    '<p class="imp-intro">Projeta o jogo e chama um aluno de cada vez. Ele arrasta uma peça com o rato ou, nos jogos com mapa, clica no sítio certo. Se errar, aparece uma pista e tenta outra vez. No «Mais ou menos?», na «Imagem mistério» e na «Corrida de viajantes» joga a turma toda, sem sair do lugar. No fim da página estão os desafios, para fazer em grupo.</p>' +
     filtroHtml(tudo) + (tudo.some(passa) ? '' : filtroVazio('jogos')) +
     (partes.some(passa) ? '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">📝</span> Completa o apontamento</h3><p>O apontamento do Caderno com espaços. Os alunos arrastam as palavras para o sítio certo e no fim passam o texto completo.</p></div><div class="acoes"><a class="btn p s" href="#arrastar/apontamento">Escolher a parte da matéria</a></div></article>' : '') +
     [7, 8].map(function (a) {
