@@ -241,6 +241,6 @@ var ANOS = [7, 8, 9];
 function anoUnidade(id) { var u = window.CURRICULO.filter(function (u) { return u.id === id; })[0]; return u ? u.ano : null; }
 function anosDoQuiz(q) { var s = {}; unidadesDoQuiz(q).forEach(function (u) { var a = anoUnidade(u); if (a) s[a] = 1; }); return Object.keys(s).map(Number).sort(); }
 function nomeUnidade(id) { var u = window.CURRICULO.filter(function (u) { return u.id === id; })[0]; return u ? u.nome : id; }
-function perguntasDoQuiz(q) { var m = perguntasMap(); return (q.perguntas || []).map(function (id) { return m[id]; }).filter(Boolean); }
+function perguntasDoQuiz(q) { var m = perguntasMap(); return (q.perguntas || []).map(function (id) { return m[id] || cultSessao(id); }).filter(Boolean); }
 function unidadesDoQuiz(q) { var s = {}; perguntasDoQuiz(q).forEach(function (p) { s[p.unidade] = 1; }); return Object.keys(s); }
 function tiposDoQuiz(q) { var s = {}; perguntasDoQuiz(q).forEach(function (p) { s[p.tipo] = 1; }); return Object.keys(s); }
