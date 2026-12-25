@@ -19,7 +19,16 @@ var FICHAS = [
   { id: 'portugal-a-mesa', onde: [8], tema: 'Atividades económicas', t: 'Portugal à mesa', d: 'Onze pistas para descobrir o que se produz em cada região do país.', tempo: '40 min', modo: 'Pares' },
   { id: 'ultimo-peixe', onde: [8], tema: 'Atividades económicas', t: 'O último peixe', d: 'Jogo de pesca com duas partidas: sem regras e com regras. O mar aguenta?', tempo: '45 min', modo: 'Grupo de 4' },
   { id: 'onde-pomos-a-fabrica', onde: [8], tema: 'Atividades económicas', t: 'Onde pomos a fábrica?', d: 'Escolhem o melhor lugar para três fábricas, num mapa inventado.', tempo: '40 min', modo: 'Individual ou pares' },
-  { id: 'apanha-o-metro', onde: [8], tema: 'Atividades económicas', t: 'Apanha o metro', d: 'Contam ligações e minutos numa rede e escolhem o transporte certo.', tempo: '40 min', modo: 'Individual ou pares' }
+  { id: 'apanha-o-metro', onde: [8], tema: 'Atividades económicas', t: 'Apanha o metro', d: 'Contam ligações e minutos numa rede e escolhem o transporte certo.', tempo: '40 min', modo: 'Individual ou pares' },
+  { id: 'grafico-do-clima', onde: [7], tema: 'Clima e vegetação', t: 'Monta o gráfico do clima', d: 'Desenham o gráfico de Lisboa e descobrem três cidades pelo clima.', tempo: '45 min', modo: 'Individual' },
+  { id: 'puzzle-dos-biomas', onde: [7], tema: 'Clima e vegetação', t: 'Puzzle dos biomas', d: 'Recortam 18 peças e colam cada uma no bioma certo.', tempo: '45 min', modo: 'Individual ou pares' },
+  { id: 'perfil-da-serra', onde: [7], tema: 'Relevo, rios e litoral', t: 'O perfil da serra', d: 'Pintam um mapa com curvas de nível e desenham a serra vista de lado.', tempo: '45 min', modo: 'Individual' },
+  { id: 'viagem-do-rio', onde: [7], tema: 'Relevo, rios e litoral', t: 'A viagem do rio', d: 'Uma gota de água vai da nascente à foz: vales, leitos, cheias e barragem.', tempo: '40 min', modo: 'Individual ou pares' },
+  { id: 'palavras-cruzadas-meio-natural', onde: [7], tema: 'Relevo, rios e litoral', t: 'Palavras cruzadas: o meio natural', d: 'Uma folha de clima e biomas e outra de relevo, rios e litoral. Podem dar-se em separado.', tempo: '20 min cada', modo: 'Individual ou pares' },
+  { id: 'familia-que-mudou', onde: [8], tema: 'Espaços urbanos', t: 'A família que mudou de casa', d: 'Põem uma banda desenhada por ordem: do campo a Lisboa e aos subúrbios.', tempo: '40 min', modo: 'Individual ou pares' },
+  { id: 'energia-para-uma-ilha', onde: [8], tema: 'Atividades económicas', t: 'Energia para uma ilha', d: 'Escolhem as centrais de uma ilha, com 100 moedas para gastar.', tempo: '45 min', modo: 'Grupo' },
+  { id: 'agencia-de-viagens', onde: [8], tema: 'Atividades económicas', t: 'Agência de viagens', d: 'Encontram o destino de seis clientes e fazem um cartaz de Alcântara.', tempo: '45 min', modo: 'Individual ou pares' },
+  { id: 'palavras-cruzadas-economia', onde: [8], tema: 'Atividades económicas', t: 'Palavras cruzadas: atividades económicas', d: 'Uma folha do setor primário e outra de indústria, comércio e turismo. Podem dar-se em separado.', tempo: '20 min cada', modo: 'Individual ou pares' }
 ];
 var FICHAS_SITIOS = [[7, '7.º ano'], [8, '8.º ano'], [9, '9.º ano'], ['sozinho', '📁 NEE']];
 var FIC = { onde: '' };
