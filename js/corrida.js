@@ -1,19 +1,22 @@
 /* =====================================================================
    CORRIDA DE VIAJANTES (#arrastar/corrida), ideia e nome do Nuno (25/12/2026), a partir do cofre secreto.
-   Todos os grupos partem da mesma cidade e querem chegar primeiro a outra, no mapa da Europa.
+   Todos os grupos partem da mesma cidade, mas cada um tem o seu destino, no mapa da Europa.
    Em cada pergunta respondem todos ao mesmo tempo, com os cartões A, B, C e D de «De que lado
    estás?». Uma resposta certa dá um algarismo; com quatro, o cofre abre e lá dentro há três
    bilhetes. O grupo escolhe um e viaja. Assim ninguém fica à espera e as perguntas são iguais
-   para todos. Ganha quem chegar primeiro; se chegarem na mesma pergunta, quem tiver passado por
-   mais países.
+   para todos. Ganha quem chegar primeiro ao seu destino; se chegarem na mesma pergunta, quem
+   tiver passado por mais países.
+   Para não compensar copiar (preocupação do Nuno, 25/12/2026): o cartão fica virado para baixo e
+   levantam todos no fim do «3, 2, 1»; e os destinos e os bilhetes são diferentes de grupo para grupo.
    O comboio e o autocarro poluem menos por pessoa do que o avião: dão logo um algarismo do cofre
    seguinte. Por isso o avião nem sempre compensa, e há o que conversar.
 
    A turma, a matéria, a cultura geral, o «Anular» e o «Guardar para a aula» são de js/duelo.js.
    O mapa é o da Conquista (js/conquista-mapa.js), com os mesmos países a cinzento.
 
-   Simulação (5 grupos, a acertar entre 45 % e 75 %): Lisboa–Estocolmo acaba em cerca de 17
-   perguntas e 12 viagens. Ao mudar cidades ou ligações, simular outra vez.
+   Simulação (a acertar 60 %): numa viagem, os seis destinos pedem o mesmo número de respostas
+   certas (VG_VIAGENS) e, com seis grupos iguais, cada destino ganha entre 14 % e 19 % das vezes
+   (o justo é 17 %). Ao mudar cidades, ligações ou destinos, simular outra vez.
    ===================================================================== */
 /* id: [nome, país (código do mapa), país com artigo («capital …» se for a capital), x, y, uma frase].
    x e y são os do mapa (ETRS89-LAEA): x = (E − 2560000) / 4000, y = (5430000 − N) / 4000. */
@@ -49,11 +52,14 @@ var VG_LIGA = {
   T: 'mad-bar bar-par par-lon par-bru par-ams par-ber par-mil par-zur lon-bru lon-ams bru-ams bru-vie ams-ber ber-cop ber-var ber-pra cop-est osl-est var-vie pra-vie pra-bud vie-bud vie-zur vie-rom bud-buc zur-mil mil-rom',
   A: 'lis-mad',
   B: 'cop-osl est-hel est-tal hel-tal',
-  V: 'lis-bar lis-par lis-lon lis-mil lis-dub mad-par mad-rom mad-lon bar-rom bar-zur par-cop par-pra lon-dub lon-osl lon-rei lon-cop dub-rei dub-ams dub-cop bru-cop ams-cop ams-osl ber-hel cop-rei osl-rei osl-hel est-var tal-var var-ate vie-ate bud-ate buc-ate buc-rom zur-cop mil-ate rom-ate rom-bud'
+  V: 'lis-bar lis-par lis-lon lis-mil lis-dub mad-par mad-rom mad-lon bar-rom bar-zur par-cop par-pra lon-dub lon-osl lon-rei lon-cop dub-rei dub-ams dub-cop bru-cop ams-cop ams-osl ber-hel cop-rei osl-rei osl-hel est-var tal-var ber-est ams-hel zur-buc var-ate vie-ate bud-ate buc-ate buc-rom zur-cop mil-ate rom-ate rom-bud'
 };
 var VG_MEIO = { T: ['🚆', 'Comboio'], A: ['🚌', 'Autocarro'], B: ['⛴️', 'Barco'], V: ['✈️', 'Avião'] };
-/* id: [de, para, minutos] */
-var VG_VIAGENS = { 'lis-ate': ['lis', 'ate', 20], 'lis-est': ['lis', 'est', 30], 'ate-dub': ['ate', 'dub', 30], 'rei-ate': ['rei', 'ate', 40] };
+/* id: [de, seis destinos à mesma distância (em respostas certas), minutos] */
+var VG_VIAGENS = {
+  'lis-c': ['lis', 'zur bru ber osl rei ate', 20], 'lis-l': ['lis', 'vie var hel est bud buc', 30],
+  'ate-c': ['ate', 'lis mad bru ber est tal', 20], 'rei-l': ['rei', 'bar mil pra vie var tal', 30]
+};
 var VG_COR = ['#C63A22', '#1F55A5', '#1B7A43', '#7A3E9D', '#8A5A00', '#0F6B6B'];
 var VG_CODIGO = 4, VG_NIVEIS = [1, 2, 1, 2, 3];
 
@@ -78,16 +84,16 @@ function vgCusto(para) {
   return d;
 }
 function vgResto(d, v, para) { return v[0] === para ? 0 : d[v[0]] - vgBonus(v[1]); }
-/* Um sorteio que dá sempre o mesmo nesta partida: dois grupos na mesma cidade encontram os mesmos bilhetes. */
+/* Um sorteio que dá sempre o mesmo para o mesmo grupo nesta partida: os bilhetes não mudam ao recarregar nem ao anular. */
 function vgSorte(j, a, b) { var s = j.s + '/' + a + '/' + b, h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003; return h * 7919 % 10007; }
-/* Três bilhetes para cidades onde o grupo ainda não esteve. Um deles é sempre dos que levam mais depressa ao destino. */
+/* Três bilhetes para cidades onde o grupo ainda não esteve. Um deles é sempre dos que levam mais depressa ao destino do grupo. */
 function vgBilhetes(j, g) {
-  var d = vgCusto(j.para), todos = vgVizinhos(g.c), l = todos.filter(function (v) { return g.cam.every(function (p) { return p[0] !== v[0]; }); });
+  var d = vgCusto(g.para), todos = vgVizinhos(g.c), l = todos.filter(function (v) { return g.cam.every(function (p) { return p[0] !== v[0]; }); });
   if (!l.length) l = todos;
-  l.sort(function (a, b) { return vgSorte(j, g.c, a[0]) - vgSorte(j, g.c, b[0]); });
-  var bom = l.slice().sort(function (a, b) { return vgResto(d, a, j.para) - vgResto(d, b, j.para); })[0];
+  l.sort(function (a, b) { return vgSorte(j, g.para + g.c, a[0]) - vgSorte(j, g.para + g.c, b[0]); });
+  var bom = l.slice().sort(function (a, b) { return vgResto(d, a, g.para) - vgResto(d, b, g.para); })[0];
   var tres = [bom].concat(l.filter(function (v) { return v !== bom; }).slice(0, 2));
-  return tres.sort(function (a, b) { return vgSorte(j, a[0], g.c) - vgSorte(j, b[0], g.c); });
+  return tres.sort(function (a, b) { return vgSorte(j, a[0], g.para + g.c) - vgSorte(j, b[0], g.para + g.c); });
 }
 function vgPaises(g) { return g.cam.map(function (p) { return vgPais(p[0]); }).filter(function (p, i, a) { return a.indexOf(p) === i; }).length; }
 function vgGrupo(i) { return '<b class="vg-n" style="--g:' + VG_COR[i] + '">' + (i + 1) + '</b>'; }
@@ -102,9 +108,9 @@ function vgOrdem(v) {
   return o.every(function (i, k) { return letra(i) === 'Z' || letra(i) === 'ABCD'[k]; }) ? o : null;
 }
 function vgServe(q) { var v = dueServe(q) && dueVer(q); return !!v && !!v.ops && v.ops.length <= 4 && !!vgOrdem(v); }
-/* O destino está escrito no mapa: não podem sair perguntas sobre essa cidade ou esse país. */
+/* Os destinos estão escritos ao lado do mapa: não podem sair perguntas sobre essas cidades ou esses países. */
 function vgLivres(l, j) {
-  var nao = [vgNome(j.para), CONQ_MAPA.p[vgPais(j.para)].n];
+  var nao = [].concat.apply([], j.g.map(function (g) { return [vgNome(g.para), CONQ_MAPA.p[vgPais(g.para)].n]; }));
   return l.filter(function (q) { if (!vgServe(q)) return false; var v = dueVer(q), x = v.txt + ' ' + v.ops.join(' '); return !nao.some(function (n) { return x.indexOf(n) >= 0; }); });
 }
 /* A pergunta seguinte, igual para todos. A matéria é a base e a cultura geral aparece pelo meio, como nos outros jogos. */
@@ -128,16 +134,16 @@ function vgPoe(t, j, q) {
 }
 function vgSegue(t, j) {
   if (j.fila.length) { j.fase = 'bilhete'; return; }
-  var ch = j.g.filter(function (g) { return g.c === j.para; });
+  var ch = j.g.filter(function (g) { return g.c === g.para; });
   if (ch.length) vgFim(j, false); else vgPergunta(t, j);
 }
-/* A ordem de chegada. cedo: o professor acabou antes, ganha quem está mais perto. */
+/* A ordem de chegada. cedo: o professor acabou antes, ganha o grupo a quem faltam menos respostas certas para o seu destino. */
 function vgFim(j, cedo) {
-  var d = vgCusto(j.para), falta = function (g) { return Math.max(0, d[g.c] - (g.c === j.para ? 0 : g.k.length)); };
+  var falta = function (g) { return g.c === g.para ? 0 : vgCusto(g.para)[g.c] - g.k.length; };
   var l = j.g.map(function (g, i) { return { i: i, f: falta(g), p: vgPaises(g) }; }).sort(function (a, b) { return a.f - b.f || b.p - a.p || a.i - b.i; });
   var v = l.filter(function (x) { return x.f === l[0].f && x.p === l[0].p; }), igual = l.filter(function (x) { return x.f === l[0].f; }).length;
-  j.f = { l: l, v: v.map(function (x) { return x.i; }), m: cedo && l[0].f ? 'O mais perto de ' + vgNome(j.para) + '.' : igual > 1 && v.length < igual ? 'Chegaram ao mesmo tempo, mas este grupo passou por mais países.' : 'O primeiro a chegar a ' + vgNome(j.para) + '.' };
-  if (v.length > 1) j.f.m = cedo && l[0].f ? 'Estavam à mesma distância de ' + vgNome(j.para) + '.' : 'Chegaram ao mesmo tempo e passaram pelo mesmo número de países.';
+  j.f = { l: l, v: v.map(function (x) { return x.i; }), m: cedo && l[0].f ? 'Era o grupo mais perto do seu destino: ' + (l[0].f === 1 ? 'faltava 1 resposta certa.' : 'faltavam ' + l[0].f + ' respostas certas.') : igual > 1 && v.length < igual ? 'Chegaram ao mesmo tempo, mas este grupo passou por mais países.' : 'O primeiro a chegar ao seu destino: ' + vgNome(j.g[l[0].i].para) + '.' };
+  if (v.length > 1) j.f.m = cedo && l[0].f ? 'Faltavam as mesmas respostas certas a cada um.' : 'Chegaram ao mesmo tempo e passaram pelo mesmo número de países.';
   j.fase = 'fim';
 }
 
@@ -160,8 +166,8 @@ function vgSitios(l) {
 }
 /* so: só este grupo (índice); bil: os bilhetes à escolha */
 function vgMapa(j, so, bil) {
-  var M = CONQ_MAPA, W = M.W, H = M.H, grande = so != null || j.fase === 'fim', r = grande ? 22 : 34, num = '', sob = '';
-  var alvo = vgPais(j.para), l = j.g.map(function (g, i) { return i; }).filter(function (i) { return so == null || i === so; });
+  var M = CONQ_MAPA, W = M.W, H = M.H, grande = so != null || j.fase === 'fim' || j.fase === 'destinos', r = grande ? 22 : 34, num = '', sob = '';
+  var alvo = so == null ? '' : vgPais(j.g[so].para), l = j.g.map(function (g, i) { return i; }).filter(function (i) { return so == null || i === so; });
   var nome = function (c, cls) {
     var x = VG_CIDADES[c], fs = grande ? 30 : 46, dir = x[3] < 620;
     return '<text class="vg-nome ' + cls + '" x="' + (x[3] + (dir ? 1 : -1) * (grande ? 18 : 24)) + '" y="' + (x[4] + fs * .35) + '" font-size="' + fs + '" text-anchor="' + (dir ? 'start' : 'end') + '">' + esc(vgNome(c)) + '</text>';
@@ -181,18 +187,18 @@ function vgMapa(j, so, bil) {
   });
   var veic = j.fase === 'chegou' ? '<text class="vg-veic" font-size="54" text-anchor="middle" dy="18">' + VG_MEIO[j.g[so].cam[j.g[so].cam.length - 1][1]][0] + '</text>' : '';
   /* O destino pode ser um dos bilhetes: aí já tem o número. */
-  var tapa = bil && bil.some(function (b) { return b[0] === j.para; });
+  var tapa = function (i) { return bil && bil.some(function (b) { return b[0] === j.g[i].para; }); };
+  var bandeiras = l.map(function (i) { var c = VG_CIDADES[j.g[i].para]; return '<g class="vg-meta" transform="translate(' + c[3] + ' ' + c[4] + ') scale(' + (grande ? 1.1 : 1.6) + ')"><path d="M0 0V-44"/><path class="p" style="fill:' + VG_COR[i] + '" d="M0-44H34V-20H0Z"/><text x="17" y="-25">' + (i + 1) + '</text></g>' + (so == null || tapa(i) ? '' : nome(j.g[i].para, 'fim')); }).join('');
   return '<div class="cq"><div class="cq-g"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Mapa da Europa com a viagem dos grupos"><path class="cq-o" d="' + M.outros + '"/>' +
     DUELOS.conquista.fora.map(function (x) { return '<text class="cq-f" x="' + x[0] + '" y="' + x[1] + '"' + (x[3] ? ' style="font-size:' + x[3] + 'px"' : '') + '>' + x[2] + '</text>'; }).join('') +
     '<g class="cq-t">' + Object.keys(M.p).map(function (p) { return '<path d="' + M.p[p].d + '"' + (p === alvo ? ' class="vg-alvo"' : '') + '/>'; }).join('') + '</g>' +
     Object.keys(VG_CIDADES).map(function (c) { return '<circle class="vg-pt" cx="' + VG_CIDADES[c][3] + '" cy="' + VG_CIDADES[c][4] + '" r="' + (grande ? 5 : 7) + '"/>'; }).join('') + linhas + sob +
-    '<g class="vg-meta" transform="translate(' + VG_CIDADES[j.para][3] + ' ' + VG_CIDADES[j.para][4] + ') scale(' + (grande ? 1 : 1.5) + ')"><path d="M0 0V-46"/><path class="p" d="M0-46L34-35L0-24Z"/></g>' +
-    (tapa ? '' : nome(j.para, 'fim')) + pinos + veic + '</svg>' + num + '</div><small>Os países a cinzento não entram neste jogo. Mapa: Natural Earth, adaptado.</small></div>';
+    bandeiras + pinos + veic + '</svg>' + num + '</div><small>Os países a cinzento não entram neste jogo. Mapa: Natural Earth, adaptado.</small></div>';
 }
 
 /* ---------- Ecrãs ---------- */
 function vgAlg(g) { var h = ''; for (var i = 0; i < VG_CODIGO; i++) h += '<i class="' + (i < g.k.length ? 'on' : '') + '">' + (i < g.k.length ? g.k[i] : '') + '</i>'; return '<span class="vg-alg" aria-label="' + g.k.length + ' de ' + VG_CODIGO + ' algarismos">' + h + '</span>'; }
-function vgPlacar(j) { return '<div class="vg-placar">' + j.g.map(function (g, i) { return '<div>' + vgGrupo(i) + vgAlg(g) + '<span>' + esc(vgNome(g.c)) + '</span></div>'; }).join('') + '</div>'; }
+function vgPlacar(j) { return '<div class="vg-placar">' + j.g.map(function (g, i) { return '<div>' + vgGrupo(i) + vgAlg(g) + '<span>' + esc(vgNome(g.c)) + ' <em aria-label="com destino a">→</em> ' + esc(vgNome(g.para)) + '</span></div>'; }).join('') + '</div>'; }
 function vgCofre(g) {
   return '<div class="vg-cofre" aria-hidden="true"><div class="cf-cofre">' + '<div class="cf-dentro">🎟️</div><div class="cf-porta"><div class="cf-visor">' + g.k.map(function (a) { return '<span class="on">' + a + '</span>'; }).join('') + '</div></div></div></div>';
 }
@@ -201,61 +207,63 @@ function vgRota(g) { return g.cam.map(function (p, i) { return (i ? '<span aria-
 function vgTopo(j, t) { return '<div class="du-vez"><b>' + t + '</b><span class="du-ronda">Pergunta ' + j.n1 + '</span>'; }
 function vgEsquerda(t, j) {
   var i = j.fila[0], g = j.g[i], q;
+  if (j.fase === 'destinos') return '<div class="vg-dest"><h2>Partem todos de ' + esc(vgNome(j.de)) + '. Cada grupo tem o seu destino.</h2><ol>' + j.g.map(function (x, k) { var c = VG_CIDADES[x.para]; return '<li>' + vgGrupo(k) + '<div><b>' + esc(c[0]) + '</b><small>' + esc(c[2]) + '</small></div></li>'; }).join('') + '</ol></div>';
   if (j.fase === 'perg' || j.fase === 'ver') {
     q = duePergunta(j.q);
     return vgTopo(j, 'Respondem todos') + (q && q.cultura ? '<span class="du-cult">Cultura geral</span>' : '') + '<span id="duRel" aria-hidden="true"></span></div>' +
       (q ? dueCorpoHtml(q, { ord: j.ord, sel: null }, j.fase === 'ver', true) : '<p>Esta pergunta já não existe. Carrega em «Trocar pergunta».</p>');
   }
   if (j.fase === 'bilhete') {
-    return '<div class="vg-abriu">' + vgCofre(g) + '<h2>' + vgGrupo(i) + ' Grupo ' + (i + 1) + ' abriu o cofre!</h2></div><p class="vg-pede">Estão em <b>' + esc(vgNome(g.c)) + '</b>. Que bilhete vos leva mais depressa a <b>' + esc(vgNome(j.para)) + '</b>?</p>' +
+    return '<div class="vg-abriu">' + vgCofre(g) + '<h2>' + vgGrupo(i) + ' Grupo ' + (i + 1) + ' abriu o cofre!</h2></div><p class="vg-pede">Estão em <b>' + esc(vgNome(g.c)) + '</b>. Que bilhete vos leva mais depressa a <b>' + esc(vgNome(g.para)) + '</b>?</p>' +
       '<div class="vg-bils">' + vgBilhetes(j, g).map(function (b, k) {
-        return '<button type="button" class="vg-bil" data-bil="' + k + '"><b class="vg-k">' + (k + 1) + '</b><span class="vg-ic" aria-hidden="true">' + VG_MEIO[b[1]][0] + '</span><span><small>' + VG_MEIO[b[1]][1] + ' para</small><b>' + esc(vgNome(b[0])) + '</b></span>' + (vgBonus(b[1]) && b[0] !== j.para ? '<em>+1 algarismo</em>' : '') + '</button>';
+        return '<button type="button" class="vg-bil" data-bil="' + k + '"><b class="vg-k">' + (k + 1) + '</b><span class="vg-ic" aria-hidden="true">' + VG_MEIO[b[1]][0] + '</span><span><small>' + VG_MEIO[b[1]][1] + ' para</small><b>' + esc(vgNome(b[0])) + '</b></span>' + (vgBonus(b[1]) && b[0] !== g.para ? '<em>+1 algarismo</em>' : '') + '</button>';
       }).join('') + '</div>';
   }
   if (j.fase === 'chegou') {
-    var c = VG_CIDADES[g.c], ult = g.cam[g.cam.length - 1], meta = g.c === j.para;
+    var c = VG_CIDADES[g.c], ult = g.cam[g.cam.length - 1], meta = g.c === g.para;
     return '<div class="vg-chegou"><h2>' + vgGrupo(i) + ' Grupo ' + (i + 1) + (meta ? ': chegaram!' : ': boa viagem!') + '</h2><p class="vg-cid">' + VG_MEIO[ult[1]][0] + ' ' + esc(c[0]) + '</p><p>' + esc(c[2].charAt(0).toUpperCase() + c[2].slice(1)) + '. ' + esc(c[5]) + '</p>' +
       (vgBonus(ult[1]) && !meta ? '<p class="vg-bonus">' + (ult[1] === 'T' ? 'O comboio' : 'O autocarro') + ' polui menos do que o avião: já têm 1 algarismo do cofre seguinte.</p>' : '') + '</div>';
   }
   return vgFimHtml(j);
 }
 function vgPe(t, j) {
-  if (j.fase === 'perg') return '<div class="arr-pe"><p>Conversem em voz baixa. Ao sinal, todos os grupos levantam o cartão.</p><button class="btn p" id="vgVer">Ver a resposta</button></div>';
+  if (j.fase === 'destinos') return '<div class="arr-pe"><p>Os destinos estão todos à mesma distância, em respostas certas. Os bilhetes também são diferentes.</p><button class="btn p" id="vgVai">Primeira pergunta →</button></div>';
+  if (j.fase === 'perg') return '<div class="arr-pe"><p id="vgDiz">Conversem em voz baixa. Ponham o cartão na mesa, <b>virado para baixo</b>.</p><button class="btn p" id="vgVer">3, 2, 1… levantar!</button></div>';
   if (j.fase === 'ver') {
     var q = duePergunta(j.q) || {};
     return '<div class="arr-pe vg-marca">' + (q.explicacao ? '<p class="vg-ex">' + esc(q.explicacao) + '</p>' : '') + '<div class="vg-quem" role="group" aria-label="Grupos que acertaram"><span>Quem acertou?</span>' + j.g.map(function (g, i) { return '<button type="button" data-gr="' + i + '" aria-pressed="false" aria-label="Grupo ' + (i + 1) + '" style="--g:' + VG_COR[i] + '">' + (i + 1) + '</button>'; }).join('') + '<button type="button" class="btn s o" id="vgTodos">Todos</button></div><button class="btn p" id="vgSeg">Ninguém acertou →</button></div>';
   }
   if (j.fase === 'bilhete') return '<div class="arr-pe"><p>Decidam em grupo e digam o número do bilhete. O comboio e o autocarro dão 1 algarismo do cofre seguinte.</p></div>';
-  if (j.fase === 'chegou') return '<div class="arr-pe"><button class="btn p" id="vgSeg">' + (j.fila.length > 1 ? 'Grupo ' + (j.fila[1] + 1) + ' abre o cofre →' : j.g.some(function (g) { return g.c === j.para; }) ? 'Ver o resultado →' : 'Pergunta seguinte →') + '</button></div>';
+  if (j.fase === 'chegou') return '<div class="arr-pe"><button class="btn p" id="vgSeg">' + (j.fila.length > 1 ? 'Grupo ' + (j.fila[1] + 1) + ' abre o cofre →' : j.g.some(function (g) { return g.c === g.para; }) ? 'Ver o resultado →' : 'Pergunta seguinte →') + '</button></div>';
   return '';
 }
 function vgFimHtml(j) {
   var f = j.f, v = f.v;
   return '<div class="vg-fim"><h2>' + (v.length > 1 ? v.map(vgGrupo).join(' ') + ' Empate!' : vgGrupo(v[0]) + ' Ganhou o grupo ' + (v[0] + 1) + '!') + '</h2><p>' + esc(f.m) + '</p><ol class="vg-rotas">' + f.l.map(function (x) {
-    var g = j.g[x.i]; return '<li>' + vgGrupo(x.i) + '<div><p>' + vgRota(g) + '</p><small>' + x.p + (x.p === 1 ? ' país' : ' países') + (g.c === j.para ? ' · chegou ao destino' : '') + '</small></div></li>';
+    var g = j.g[x.i]; return '<li>' + vgGrupo(x.i) + '<div><p>' + vgRota(g) + '</p><small>' + x.p + (x.p === 1 ? ' país' : ' países') + ' · ' + (g.c === g.para ? 'chegou ao destino' : 'ia para ' + esc(vgNome(g.para))) + '</small></div></li>';
   }).join('') + '</ol><div class="vg-outra"><span>Outra viagem:</span>' + Object.keys(VG_VIAGENS).map(function (k) { return '<button type="button" class="btn o" data-outra="' + k + '">' + esc(vgTitulo(k)) + '</button>'; }).join('') + '</div></div>';
 }
-function vgTitulo(k) { var x = VG_VIAGENS[k]; return vgNome(x[0]) + ' → ' + vgNome(x[1]); }
+function vgTitulo(k) { return 'De ' + vgNome(VG_VIAGENS[k][0]) + (k.slice(-1) === 'c' ? ', curta' : ', comprida'); }
 
 /* ---------- Registo em js/duelo.js ---------- */
 DUELOS.corrida = {
   t: 'Corrida de viajantes', ic: '🎟️', cada: 1, todos: 1, quer: 18,
-  d: 'Todos os grupos ao mesmo tempo. Quatro respostas certas abrem um cofre com bilhetes de avião, comboio ou barco. Cada grupo escolhe o seu caminho pela Europa e ganha quem chegar primeiro ao destino. Dura entre 20 e 40 minutos.',
-  intro: 'Todos os grupos respondem à mesma pergunta, com os cartões A, B, C e D. Quatro respostas certas abrem um cofre com bilhetes, e o grupo escolhe para onde vai. Ganha quem chegar primeiro ao destino.',
+  d: 'Todos os grupos ao mesmo tempo. Quatro respostas certas abrem um cofre com bilhetes de avião, comboio ou barco. Cada grupo escolhe o seu caminho pela Europa e ganha quem chegar primeiro ao seu destino. Dura entre 20 e 30 minutos.',
+  intro: 'Todos os grupos respondem à mesma pergunta, com os cartões A, B, C e D. Quatro respostas certas abrem um cofre com bilhetes, e o grupo escolhe para onde vai. Cada grupo tem o seu destino e ganha quem chegar primeiro ao seu.',
   /* As escolhas desta turma: a viagem e o número de grupos. */
-  conf: function (t) { var x = t.vg || {}; return { v: VG_VIAGENS[x.v] ? x.v : 'lis-est', n: vgLimite(x.n || ladoN(), 2, 6) }; },
+  conf: function (t) { var x = t.vg || {}; return { v: VG_VIAGENS[x.v] ? x.v : 'lis-l', n: vgLimite(x.n || ladoN(), 2, 6) }; },
   mais: function (t) { return this.conf(t); },
   usaMais: function (t, x) { t.vg = { v: x.v, n: x.n }; },
-  resumo: function (x) { return (VG_VIAGENS[x.v] ? vgTitulo(x.v) : '') + ', ' + x.n + ' grupos'; },
+  resumo: function (x) { return vgTitulo(this.conf({ vg: x }).v) + ', ' + x.n + ' grupos'; },
   serve: vgServe,
   chega: function (t) { return dueLivres(t.c, t.usadas).filter(vgServe).length >= 6; },
   como: function (r, prep) {
     var v = VG_VIAGENS[this.conf(prep && prep.mais ? { vg: prep.mais } : dueTurma()).v];
     return [
-      ['💬', 'Todos respondem à mesma pergunta.', 'Conversem e, ao sinal, levantem o cartão A, B, C ou D.'],
+      ['💬', 'Todos respondem à mesma pergunta.', 'Ponham o cartão na mesa, virado para baixo. Depois do «3, 2, 1», levantam todos ao mesmo tempo. Quem se atrasar ou trocar não conta.'],
       ['🔐', 'Uma certa dá um algarismo.', 'Com quatro algarismos, o cofre abre.'],
       ['🎟️', 'No cofre há três bilhetes. Escolham um.', 'De comboio ou de autocarro polui-se menos: ganham logo 1 algarismo do cofre seguinte.'],
-      ['🏁', 'Ganha quem chegar primeiro a ' + vgNome(v[1]) + '.', 'Partem todos de ' + vgNome(v[0]) + '. Olhem bem para o mapa antes de escolher.']
+      ['🏁', 'Ganha quem chegar primeiro ao seu destino.', 'Partem todos de ' + vgNome(v[0]) + ', mas cada grupo vai para uma cidade diferente.']
     ];
   },
   meio: function (t) {
@@ -270,9 +278,9 @@ DUELOS.corrida = {
     $$('[data-vn]', app).forEach(function (b) { b.onclick = function () { muda('n', +b.dataset.vn); outra(); }; });
   },
   nova: function (t) {
-    var x = this.conf(t), v = VG_VIAGENS[x.v], j = { v: x.v, de: v[0], para: v[1], s: Math.floor(Math.random() * 1e6), g: [], n1: 0, fila: [], res: [], b: {}, vez: 0 };
-    for (var i = 0; i < x.n; i++) j.g.push({ c: v[0], k: [], cam: [[v[0], '']] });
-    vgPergunta(t, j); return j;
+    var x = this.conf(t), v = VG_VIAGENS[x.v], dest = baralhar(v[1].split(' ')), j = { v: x.v, de: v[0], fase: 'destinos', s: Math.floor(Math.random() * 1e6), g: [], n1: 0, fila: [], res: [], b: {}, vez: 0 };
+    for (var i = 0; i < x.n; i++) j.g.push({ c: v[0], para: dest[i], k: [], cam: [[v[0], '']] });
+    return j;
   },
   troca: function () {
     var t = dueTurma(), j = t.j.corrida, a = duePergunta(j.q) || {}, l = vgLivres(a.cultura ? dueCultura(t.usadas) : dueLivres(t.c, t.usadas), j);
@@ -281,15 +289,18 @@ DUELOS.corrida = {
   },
   acaba: function () { dueFaz(function (t, j) { vgFim(j, true); }); },
   desenhar: function (el, t, j) {
+    /* Uma partida aberta antes de cada grupo ter o seu destino: começa outra. */
+    if (!j.g[0].para) { dueNova('corrida'); return dueDesenhar(); }
     var g = j.g[j.fila[0]], um = j.fase === 'bilhete' || j.fase === 'chegou', bil = j.fase === 'bilhete' ? vgBilhetes(j, g) : null;
     el.className = 'arr du vg f-' + j.fase;
-    el.innerHTML = dueBarraJogo(j) + '<div class="du-corpo"><section class="du-esq">' + vgEsquerda(t, j) + '</section><aside class="du-dir">' + (um || j.fase === 'fim' ? '' : vgPlacar(j)) + '<div class="du-tab">' + vgMapa(j, um ? j.fila[0] : null, bil) + '</div></aside></div>' + vgPe(t, j);
+    el.innerHTML = dueBarraJogo(j) + '<div class="du-corpo"><section class="du-esq">' + vgEsquerda(t, j) + '</section><aside class="du-dir">' + (um || j.fase === 'fim' || j.fase === 'destinos' ? '' : vgPlacar(j)) + '<div class="du-tab">' + vgMapa(j, um ? j.fila[0] : null, bil) + '</div></aside></div>' + vgPe(t, j);
     dueBarraLigar(el); dueBotoes();
     if (j.fase === 'perg') {
       $$('[data-op]', el).forEach(function (b) { b.disabled = true; });
-      $('#vgVer').onclick = function () { dueFaz(function (x, y) { y.fase = 'ver'; y.ult = 1; }); };
+      $('#vgVer').onclick = function () { vgConta(el); };
       if (t.rel) dueRelogio(t.rel);
     }
+    if (j.fase === 'destinos') { $('#vgVai').onclick = function () { dueFaz(function (x, y) { y.ult = 1; vgPergunta(x, y); }); }; $('#vgVai').focus({ preventScroll: true }); }
     if (j.fase === 'ver') vgLigarMarcas(el);
     if (bil) {
       $$('[data-bil]', el).forEach(function (b) { b.onclick = function () { vgViaja(bil[+b.dataset.bil]); }; });
@@ -303,10 +314,27 @@ DUELOS.corrida = {
     $$('[data-outra]', el).forEach(function (b) { b.onclick = function () { dueMuda(function (x) { x.vg = { v: b.dataset.outra, n: j.g.length }; }); dueNova('corrida'); dueDesenhar(); }; });
   }
 };
+/* «3, 2, 1» em grande, por cima de tudo: os cartões sobem todos ao mesmo tempo. Só depois se pode ver a resposta. */
+function vgConta(el) {
+  clearInterval(DUE.rel); $('#duRel').textContent = ''; $('#vgVer').disabled = true;
+  var c = document.createElement('div'), n = 3; c.className = 'vg-conta'; c.setAttribute('role', 'status'); el.appendChild(c);
+  var passo = function () {
+    if (!c.isConnected) return;
+    if (n) { c.innerHTML = '<b>' + n + '</b>'; n--; return setTimeout(passo, 800); }
+    c.innerHTML = '<b class="ja">Levantar!</b>';
+    setTimeout(function () {
+      if (!c.isConnected) return;
+      c.remove(); $('#vgDiz').innerHTML = '<b>Cartões no ar!</b> Agora já ninguém troca.';
+      var b = $('#vgVer'); b.disabled = false; b.textContent = 'Ver a resposta'; b.focus({ preventScroll: true });
+      b.onclick = function () { dueFaz(function (x, y) { y.fase = 'ver'; }); };
+    }, 900);
+  };
+  passo();
+}
 function vgViaja(b) {
   dueFaz(function (t, j) {
     var g = j.g[j.fila[0]];
-    g.c = b[0]; g.cam.push(b); g.k = vgBonus(b[1]) && b[0] !== j.para ? [1 + Math.floor(Math.random() * 9)] : []; j.fase = 'chegou';
+    g.c = b[0]; g.cam.push(b); g.k = vgBonus(b[1]) && b[0] !== g.para ? [1 + Math.floor(Math.random() * 9)] : []; j.fase = 'chegou';
   });
 }
 /* O professor carrega nos grupos que levantaram o cartão certo. */
