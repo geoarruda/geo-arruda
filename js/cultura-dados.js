@@ -1,7 +1,8 @@
 /* =====================================================================
    CULTURA GERAL: perguntas de geografia do dia a dia para os jogos de equipa contra equipa
-   (js/duelo.js). Pedido pelo Nuno em 25/12/2026: em cada três perguntas, pelo menos uma é
-   deste género, sejam quais forem os conteúdos marcados. Os alunos têm pouca cultura geral e isto
+   (js/duelo.js). Pedido pelo Nuno em 25/12/2026: a matéria é a base e a cultura geral vai
+   aparecendo pelo meio, sem proporção fixa nem escolhas para o professor
+   (dueMistura, em js/duelo.js). Os alunos têm pouca cultura geral e isto
    é-lhes mais útil do que alguns pormenores da matéria.
    Só entram nestes jogos: não estão no banco de perguntas nem nos quizzes.
 
@@ -180,6 +181,29 @@ var CULT_MAIS_2 = ['area-MZ-ES', 'area-JP-GB', 'area-CD-DE', 'area-MG-GB', 'ano-
 var CULT_IGUAIS = ['k002 k003', 'k007 c34', 'k010 k011', 'k012 k014', 'k017 m-hab-lisboa-porto', 'k018 n39 m-alt-estrela-pico', 'k020 m-rio-tejo-mondego', 'k046 k170', 'k051 m-rio-tejo-tamisa',
   'k060 m-areamet-istambul-roma', 'k101 m-pop-PT-BR m-area-PT-BR k172', 'k103 k148', 'k122 k173', 'k124 m-area-RU-CN m-pop-NG-RU', 'k125 m-pop-IN-US', 'k126 k149 m-alt-evereste-branco', 'k127 b23',
   'k128 m-chuva-manaus-lisboa', 'k130 m-rio-tejo-nilo m-areamet-cairo-londres', 'k142 m-alt-aconcagua-branco', 'k147 m-jan-lisboa-rio m-jul-sydney-lisboa', 'k156 k179', 'k016 k120', 'k131 k146', 'k040 k041', 'k071 k047', 'k048 k070'];
+
+/* Que cultura geral combina com cada tema (ids de TEMAS, em js/temas.js). Também se pode pôr o nome de
+   um grupo de CULT_LINHAS ou, com «m-», uma medida do «Mais ou menos?». */
+var CULT_TEMAS = {
+  terra: 'Contornos m-area k005 k046 k129 k131 k132 k133 k134 k139 k155',
+  localizacao: 'Capitais k001 k002 k003 k010 k011 k014 k015 k016 k022 k023 k029 k034 k040 k041 k053 k054 k060 k105 k110 k111 k120 k121 k122 k143 k144 k145 k148',
+  clima: 'm-chuva m-ano m-jan m-jul k018 k026 k057 k111 k123 k127 k128 k135 k140 k141 k147',
+  relevo: 'm-alt m-rio k018 k019 k020 k021 k023 k024 k025 k030 k032 k033 k051 k052 k054 k057 k058 k126 k130 k142 k148 k149',
+  populacao: 'm-pop m-densidade k017 k041 k101 k121 k125 k130',
+  migracoes: 'Países k009 k031 k042 k071 k076 k146 k150 k151 k152 k153 k154',
+  cidades: 'Lisboa m-hab m-areamet k013 k017 k024 k027 k028 k047 k048 k049 k050 k056 k060 k074 k079 k083 k086 k087',
+  recursos: 'k026 k033 k127 k128 k130 k139 k141',
+  primario: 'k009 k026 k055 k109 k128 k153 k154',
+  industria: 'k026 k042 k085 k086 k087 k091',
+  comercio: 'k005 k022 k024 k028 k030 k042 k045 k047 k048 k049 k050 k055 k056 k129 k131 k132 k133 k134 k155',
+  transportes: 'k002 k004 k008 k029 k054 k059 k136 k137'
+};
+var CULT_TEMAS_L = {};
+Object.keys(CULT_TEMAS).forEach(function (t) { CULT_TEMAS_L[t] = CULT_TEMAS[t].split(' '); });
+function cultLigada(q, tema) {
+  var l = CULT_TEMAS_L[tema] || [];
+  return l.indexOf(q.id) >= 0 || l.indexOf(q.mais ? 'm-' + q.mais[0] : q.conteudo.split(' ')[0]) >= 0;
+}
 
 /* id -> pergunta, no formato do banco. As do «Mais ou menos?» levam também mais: [medida, um, outro, porquê]. */
 var CULTURA = (function () {
