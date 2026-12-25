@@ -8,7 +8,7 @@
    ===================================================================== */
 DUELOS.linha4 = {
   t: '4 em linha', ic: '🔴', cols: 5, lins: 4, cada: 1, quer: 30,
-  d: 'Uma equipa contra a outra. Cada resposta certa vale uma peça e ganha quem juntar quatro seguidas. Escolhes a matéria que pode sair e as perguntas têm a mesma dificuldade para as duas equipas.',
+  d: 'Uma equipa contra a outra. Cada resposta certa vale uma peça e ganha quem juntar quatro seguidas. Escolhes a matéria que pode sair, há sempre cultura geral à mistura e as perguntas têm a mesma dificuldade para as duas equipas.',
   onde: 'digam o número da coluna.',
   como: function () {
     return [

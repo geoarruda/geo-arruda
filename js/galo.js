@@ -6,7 +6,7 @@
    ===================================================================== */
 DUELOS.galo = {
   t: 'Jogo do galo', ic: '❌',
-  d: 'Uma equipa contra a outra. Quem acerta as perguntas põe uma peça. Escolhes a matéria que pode sair e as perguntas têm a mesma dificuldade para as duas equipas.',
+  d: 'Uma equipa contra a outra. Quem acerta as perguntas põe uma peça. Escolhes a matéria que pode sair, há sempre cultura geral à mistura e as perguntas têm a mesma dificuldade para as duas equipas.',
   linhas: [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]],
   como: function (regra) {
     return [

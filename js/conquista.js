@@ -13,7 +13,7 @@
    ===================================================================== */
 DUELOS.conquista = {
   t: 'Conquista do mapa', ic: '🗺️', cada: 1, quer: 12, rondas: 6, conta: 1,
-  d: 'Uma equipa contra a outra, num mapa da Europa. Cada resposta certa dá dois países vizinhos, mas é preciso saber o nome deles. Escolhes a matéria que pode sair. Dura cerca de 15 minutos.',
+  d: 'Uma equipa contra a outra, num mapa da Europa. Cada resposta certa dá dois países vizinhos, mas é preciso saber o nome deles. Escolhes a matéria que pode sair e há sempre cultura geral à mistura. Dura cerca de 15 minutos.',
   onde: 'escolham os países.',
   premio: 'Se acertarem, ficam com dois países.',
   /* Partidas equilibradas por simulação: os dois países de onde se parte e os seis com estrela.

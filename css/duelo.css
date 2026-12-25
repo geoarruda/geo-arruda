@@ -45,6 +45,14 @@
 .du-aberta{display:grid;justify-items:start;gap:14px}.du-aberta .btn{font-size:clamp(18px,1.8vw,27px);padding:12px 24px}.du-aberta #duSN:not([hidden]){display:flex;flex-wrap:wrap;gap:12px}
 .du-aberta .resp{font-size:clamp(24px,2.7vw,42px)}
 .du .arr-pe{min-height:98px}.du .arr-pe p span{font-weight:500}.du .arr-pe .btn{font-size:clamp(17px,1.6vw,24px);flex:none;max-width:40%}
+/* Cultura geral: a etiqueta, os contornos e os pares do «Mais ou menos?» */
+.du-cult{font-size:.62em;font-weight:700;border:2px solid var(--linha);border-radius:99px;padding:3px 12px;color:var(--ink2)}
+.du-forma{display:grid;place-items:center}.du-forma svg{width:100%;height:clamp(200px,calc(100vh - 420px),560px);max-height:none}.du-forma path{fill:var(--v)}
+.du .mm .op{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-content:start}
+.du-mf{grid-column:1/-1;grid-row:2;height:clamp(110px,32vh,360px);padding:8px;border-radius:10px;background:var(--sup)}.du-mf svg{display:block;width:100%;height:100%}
+.du .mm small{display:block;font-size:max(15px,.62em);font-weight:600;line-height:1.2}
+.du .mm.rev .op{opacity:.75}.du .mm.rev .certa{opacity:1}
+.du-fonte{margin:0;font-size:14px;color:var(--ink2)}
 /* Tabuleiro: sempre no mesmo sítio e do mesmo tamanho */
 .du-dir{min-height:0;display:flex;flex-direction:column;gap:12px}
 .du-placar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -91,6 +99,7 @@
  .du-tema{grid-template-columns:minmax(0,1fr)}
  .du-corpo{grid-template-columns:minmax(0,1fr);flex:none;padding:10px;gap:12px}.du-esq{overflow:visible}.du-dir{order:-1}
  .du-tab{container-type:normal;flex:none}.ga-g{width:min(100%,210px);gap:5px}.f-casa .ga-g{width:min(100%,320px)}.l4-g{width:min(100%,240px)}.f-casa .l4-g{width:min(100%,360px)}
+ .du-mf{height:120px}.du-forma svg{height:180px}
  .du-gq,.du .opcs{grid-template-columns:minmax(0,1fr)}.du .op{min-height:52px}
  .du .img-q svg,.du .img-q img,.du .graf svg{max-height:240px}
  .du .arr-pe{flex:none;flex-wrap:wrap;min-height:0}.du .arr-pe p{flex:1 1 100%}.du .arr-pe .btn{max-width:none;flex:1}
