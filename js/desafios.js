@@ -167,6 +167,7 @@ function renderDesafios(app, parte) {
   desFechar();
   var p = (parte || '').split('/'), d = getDesafio(p[0]);
   if (d && p[1] === 'folha') return renderDesFolha(app, d);
+  if (d && p[1] === 'guia') return renderDesGuia(app, d);
   if (d) return desAbrir(app, d, p[1]);
   location.replace('#arrastar');
 }
@@ -176,10 +177,10 @@ function desItens() {
   return DESAFIOS.filter(function (d) { return pares.indexOf(d.id) < 0; }).map(function (d) { return { d: d, anos: [d.ano], temas: temasLigados('desafio', d.id) }; });
 }
 function desCartoes(itens) {
-  return '<section class="des-lista"><h2 class="imp-g">Desafios em grupo</h2><p>Para boa parte da aula. Dá uma folha a cada grupo e projeta o problema. Os grupos debatem, decidem na folha e entregam-ta. Copias os códigos das folhas, tapados no ecrã, e mostras as soluções todas ao mesmo tempo.</p><div class="grelha">' + itens.map(function (y) {
+  return '<section class="des-lista"><h2 class="imp-g">Desafios em grupo</h2><p>Para boa parte da aula. Dá uma folha a cada grupo e projeta o problema. Os grupos debatem, decidem na folha e entregam-ta. Copias os códigos das folhas, tapados no ecrã, e mostras as soluções todas ao mesmo tempo. Em <b>Guia</b> tens as soluções e o que convém saber antes da aula.</p><div class="grelha">' + itens.map(function (y) {
     var d = y.d, l = [d].concat((d.par || []).map(getDesafio));
     var bts = function (n, fim, cls) { return '<div class="des-ac"><span>' + n + '</span>' + l.map(function (x, i) { return '<a class="btn ' + (cls && !i ? 'p' : 'o') + ' s" href="#desafios/' + x.id + fim + '" aria-label="' + n + ': ' + esc(desNivel(x)) + '">' + x.nivel + '</a>'; }).join('') + '</div>'; };
-    return '<article class="cartao arr-cartao"><span class="unid">' + d.ano + '.º ano</span><h3><span aria-hidden="true">' + d.ic + '</span> ' + esc(d.grupo || d.t) + '</h3><p>' + esc(d.d) + '</p>' + bts('Projetar', '/problema', 1) + bts('Folha', '/folha') + '</article>';
+    return '<article class="cartao arr-cartao"><span class="unid">' + d.ano + '.º ano</span><h3><span aria-hidden="true">' + d.ic + '</span> ' + esc(d.grupo || d.t) + '</h3><p>' + esc(d.d) + '</p>' + bts('Projetar', '/problema', 1) + bts('Folha', '/folha') + bts('Guia', '/guia') + '</article>';
   }).join('') + '</div></section>';
 }
 

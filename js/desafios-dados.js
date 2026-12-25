@@ -123,9 +123,9 @@ var DESAFIOS = [
 
   { id: 'mochila-pela-europa', folga: 1, ano: 7, nivel: 'Fácil', ic: '🎒', t: 'De mochila pela Europa', d: 'O Rui sai de Lisboa de comboio e tem quatro missões. Clima, relevo, latitude e União Europeia: o que aprenderam diz-lhe para onde ir.',
     cad: ['loc-ue', 'loc-conhecer', 'loc-latitude', 'bio-temperados', 'rel-mundo'], tipo: 'escolha', missoes: 1,
-    historia: ['O Rui tem **18 anos** e vai viajar pela **Europa** de comboio, a partir de Lisboa.', 'Tem **quatro missões**. Em cada uma escolhe uma cidade.'],
+    historia: ['O Rui tem **18 anos** e vai viajar pela **Europa** de comboio, a partir de Lisboa.', 'Tem **quatro missões**, por ordem: 1, 2, 3 e 4. Em cada uma visita uma cidade.'],
     pede: 'Por onde passa o Rui?',
-    regras: ['Escolham **uma cidade** para cada missão.', 'Atenção: há mais do que uma certa.', 'Olhem para o mapa: quanto **mais curta** for a viagem, melhor.'],
+    regras: ['Em cada missão há **duas cidades certas** e duas erradas. Risquem as erradas.', 'Das duas certas, escolham **uma**. Olhem para o mapa: a viagem deve ser **a mais curta** possível.', 'Exemplo: na missão «uma cidade de Espanha», Sevilha e Barcelona estavam certas. Para quem vem de Lisboa e segue para Marselha, Barcelona fica no caminho.'],
     fig: 'europa', figAlt: 'Mapa da Europa com 16 cidades e as linhas de latitude de 40° a 60° norte', partida: [-9.14, 38.72],
     partes: [
       { id: 'm1', n: '1. Uma cidade com verão quente e seco e inverno suave', min: 1, max: 1, curta: 1, porque: 'Roma e Atenas têm clima mediterrânico, como Lisboa.', ops: [
@@ -137,7 +137,7 @@ var DESAFIOS = [
       { id: 'm4', n: '4. Uma cidade a norte dos 55° N, onde no verão anoitece muito tarde', min: 1, max: 1, curta: 1, porque: 'Estocolmo e Helsínquia ficam perto dos 60° N. Quanto maior a latitude, mais compridos são os dias de verão.', ops: [
         { id: 'estocolmo', n: 'Estocolmo', g: [18.07, 59.33], certo: 1 }, { id: 'helsinquia', n: 'Helsínquia', g: [24.94, 60.17], certo: 1 }, { id: 'madrid', n: 'Madrid', g: [-3.7, 40.42] }, { id: 'paris', n: 'Paris', g: [2.35, 48.86] } ] } ],
     criterios: ['missoes', 'voto'],
-    folha: [['Como sabiam a resposta de cada missão?', 4]],
+    folha: [['Como sabiam a resposta de cada missão?', 3]],
     debate: ['Que missão foi a mais difícil?', 'Em que países da viagem se paga em euros?', 'Se o Rui fizesse a viagem em janeiro, onde teria mais frio?'],
     fonte: 'Mapa: Natural Earth. Distâncias em linha reta, cálculo próprio.' },
 
