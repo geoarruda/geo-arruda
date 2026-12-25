@@ -217,7 +217,7 @@ function renderDuelo(app, id, resto) {
     '<p class="imp-intro">Uma equipa contra a outra. O porta-voz responde em voz alta e tu carregas na resposta. O tabuleiro está sempre à vista.</p>' +
     duePrepLista(id) + '<h2 class="imp-g">1. Que turma vai jogar?</h2><div class="du-turmas" role="group" aria-label="Turma">' + dueTurmas().map(function (x) { return '<button type="button" class="chip' + (x === turma ? ' on' : '') + '" aria-pressed="' + (x === turma) + '" data-dt="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
     (!turma ? '<p class="aviso">Escolhe a turma. A matéria do 7.º ou do 8.º ano aparece a seguir.</p></div>' :
-    '<h2 class="imp-g">2. Que matéria já deram?</h2><p class="imp-intro">As perguntas de matéria só saem do que marcares. Podes juntar toda a matéria passada. Pelo meio vão aparecendo perguntas de cultura geral, iguais em número e dificuldade para as duas equipas.</p>' +
+    '<h2 class="imp-g">2. Que matéria já deram?</h2><p class="imp-intro">As perguntas de matéria só saem do que marcares. Podes juntar toda a matéria passada. Pelo meio vão aparecendo perguntas de cultura geral, com a mesma dificuldade para as duas equipas.</p>' +
     mat.map(function (x) {
       return '<div class="du-ano">' + chip([].concat.apply([], x.g.map(function (g) { return g.c; })), 'Todo o ' + x.ano + '.º ano', ' ano') + x.g.map(function (g) {
         return '<div class="du-tema">' + (g.c.length > 1 ? chip(g.c, g.n, ' ano') + '<div>' + g.c.map(function (c) { return chip([c], c, ''); }).join('') + '</div>' : '<b>' + esc(g.n) + '</b><div>' + chip(g.c, g.c[0], '') + '</div>') + '</div>';
