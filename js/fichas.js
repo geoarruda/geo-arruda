@@ -28,7 +28,17 @@ var FICHAS = [
   { id: 'familia-que-mudou', onde: [8], tema: 'Espaços urbanos', t: 'A família que mudou de casa', d: 'Põem uma banda desenhada por ordem: do campo a Lisboa e aos subúrbios.', tempo: '40 min', modo: 'Individual ou pares' },
   { id: 'energia-para-uma-ilha', onde: [8], tema: 'Atividades económicas', t: 'Energia para uma ilha', d: 'Escolhem as centrais de uma ilha, com 100 moedas para gastar.', tempo: '45 min', modo: 'Grupo' },
   { id: 'agencia-de-viagens', onde: [8], tema: 'Atividades económicas', t: 'Agência de viagens', d: 'Encontram o destino de seis clientes e fazem um cartaz de Alcântara.', tempo: '45 min', modo: 'Individual ou pares' },
-  { id: 'palavras-cruzadas-economia', onde: [8], tema: 'Atividades económicas', t: 'Palavras cruzadas: atividades económicas', d: 'Uma folha do setor primário e outra de indústria, comércio e turismo. Podem dar-se em separado.', tempo: '20 min cada', modo: 'Individual ou pares' }
+  { id: 'palavras-cruzadas-economia', onde: [8], tema: 'Atividades económicas', t: 'Palavras cruzadas: atividades económicas', d: 'Uma folha do setor primário e outra de indústria, comércio e turismo. Podem dar-se em separado.', tempo: '20 min cada', modo: 'Individual ou pares' },
+  { id: 'exercicios-localizacao', onde: [7], tema: 'Localização', t: 'Exercícios: onde fica?', d: 'Rosa dos ventos, mapa de Portugal, continentes e coordenadas.', tempo: '45 min', modo: 'Individual' },
+  { id: 'exercicios-clima', onde: [7], tema: 'Clima e vegetação', t: 'Exercícios: que tempo faz no mundo?', d: 'Zonas climáticas, temperatura, chuva e biomas.', tempo: '45 min', modo: 'Individual' },
+  { id: 'exercicios-relevo', onde: [7], tema: 'Relevo, rios e litoral', t: 'Exercícios: montanhas, vales e planícies', d: 'Formas de relevo, altitude, curvas de nível e temperatura.', tempo: '45 min', modo: 'Individual' },
+  { id: 'exercicios-rios', onde: [7], tema: 'Relevo, rios e litoral', t: 'Exercícios: rios de cá e de lá', d: 'Percurso do rio, tipos de foz, caudal e cheias.', tempo: '45 min', modo: 'Individual' },
+  { id: 'exercicios-litoral', onde: [7], tema: 'Relevo, rios e litoral', t: 'Exercícios: a nossa costa', d: 'Formas do litoral, recuo da arriba e proteção da costa.', tempo: '45 min', modo: 'Individual' },
+  { id: 'exercicios-cidades', onde: [8], tema: 'Espaços urbanos', t: 'Exercícios: viver na cidade', d: 'Rural e urbano, funções, plantas, problemas e taxa de urbanização.', tempo: '45 min', modo: 'Individual' },
+  { id: 'exercicios-recursos-setores', onde: [8], tema: 'Atividades económicas', t: 'Exercícios: recursos e trabalho', d: 'Recursos, setores de atividade, população ativa e os 3 R.', tempo: '45 min', modo: 'Individual' },
+  { id: 'exercicios-agricultura-pesca', onde: [8], tema: 'Atividades económicas', t: 'Exercícios: do campo e do mar', d: 'Tipos de agricultura, alimentos do mundo e pesca.', tempo: '45 min', modo: 'Individual' },
+  { id: 'exercicios-industria-comercio', onde: [8], tema: 'Atividades económicas', t: 'Exercícios: fabricar, comprar e vender', d: 'Matérias-primas, localização da fábrica, moedas e balança comercial.', tempo: '45 min', modo: 'Individual' },
+  { id: 'exercicios-turismo-transportes', onde: [8], tema: 'Atividades económicas', t: 'Exercícios: viajar', d: 'Meios de transporte, monumentos, tipos de turismo e redes.', tempo: '45 min', modo: 'Individual' }
 ];
 var FICHAS_SITIOS = [[7, '7.º ano'], [8, '8.º ano'], [9, '9.º ano'], ['sozinho', '📁 NEE']];
 var FIC = { onde: '' };
