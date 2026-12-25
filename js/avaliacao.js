@@ -65,14 +65,14 @@ var AVALIACOES = [
   { id: 'GEO_8ANO_QA22_DOCUMENTOS_INDUSTRIA_SERVICOS_A', tipo: 'QA', bloco: 'Indústria, serviços e transportes', tema: 'Documentos e aplicação: indústria, serviços e transportes', ex: 'A', min: 45, pag: 2, novo: 1 },
   { id: 'GEO_8ANO_QA23_REVISAO_GERAL_A', tipo: 'QA', bloco: 'Revisão geral', tema: 'Revisão do 8.º ano, com cultura geral', ex: 'A', min: 45, pag: 2, novo: 1 },
   { id: 'GEO_8ANO_FA10_POPULACAO_MIGRACOES_A', tipo: 'FA', bloco: 'População e mobilidade', tema: 'População e migrações', ex: 'A', min: 45, pag: 4, novo: 1 },
-  { id: 'GEO_8ANO_FA01_CIDADES_A', tipo: 'FA', bloco: 'Cidades', tema: 'Áreas de fixação humana: as cidades', ex: 'A', min: 45, pag: 5 },
-  { id: 'GEO_8ANO_FA02_CIDADES_B', tipo: 'FA', bloco: 'Cidades', tema: 'Áreas de fixação humana: as cidades', ex: 'B', min: 45, pag: 5 },
+  { id: 'GEO_8ANO_FA01_CIDADES_A', tipo: 'FA', bloco: 'Cidades', tema: 'Áreas de fixação humana: as cidades', ex: 'A', min: 45, pag: 4 },
+  { id: 'GEO_8ANO_FA02_CIDADES_B', tipo: 'FA', bloco: 'Cidades', tema: 'Áreas de fixação humana: as cidades', ex: 'B', min: 45, pag: 4 },
   { id: 'GEO_8ANO_FA07_CIDADES_C', tipo: 'FA', bloco: 'Cidades', tema: 'Áreas de fixação humana: as cidades', ex: 'C', min: 45, pag: 4, novo: 1 },
-  { id: 'GEO_8ANO_FA03_RECURSOS_SETOR_PRIMARIO_A', tipo: 'FA', bloco: 'Recursos e setor primário', tema: 'Recursos naturais e setor primário', ex: 'A', min: 45, pag: 5 },
-  { id: 'GEO_8ANO_FA04_RECURSOS_SETOR_PRIMARIO_B', tipo: 'FA', bloco: 'Recursos e setor primário', tema: 'Recursos naturais e setor primário', ex: 'B', min: 45, pag: 5 },
+  { id: 'GEO_8ANO_FA03_RECURSOS_SETOR_PRIMARIO_A', tipo: 'FA', bloco: 'Recursos e setor primário', tema: 'Recursos naturais e setor primário', ex: 'A', min: 45, pag: 4 },
+  { id: 'GEO_8ANO_FA04_RECURSOS_SETOR_PRIMARIO_B', tipo: 'FA', bloco: 'Recursos e setor primário', tema: 'Recursos naturais e setor primário', ex: 'B', min: 45, pag: 4 },
   { id: 'GEO_8ANO_FA08_RECURSOS_SETOR_PRIMARIO_C', tipo: 'FA', bloco: 'Recursos e setor primário', tema: 'Recursos naturais e setor primário', ex: 'C', min: 45, pag: 4, novo: 1 },
-  { id: 'GEO_8ANO_FA05_INDUSTRIA_SERVICOS_TRANSPORTES_A', tipo: 'FA', bloco: 'Indústria, serviços e transportes', tema: 'Indústria, serviços e transportes', ex: 'A', min: 45, pag: 5 },
-  { id: 'GEO_8ANO_FA06_INDUSTRIA_SERVICOS_TRANSPORTES_B', tipo: 'FA', bloco: 'Indústria, serviços e transportes', tema: 'Indústria, serviços e transportes', ex: 'B', min: 45, pag: 5 },
+  { id: 'GEO_8ANO_FA05_INDUSTRIA_SERVICOS_TRANSPORTES_A', tipo: 'FA', bloco: 'Indústria, serviços e transportes', tema: 'Indústria, serviços e transportes', ex: 'A', min: 45, pag: 4 },
+  { id: 'GEO_8ANO_FA06_INDUSTRIA_SERVICOS_TRANSPORTES_B', tipo: 'FA', bloco: 'Indústria, serviços e transportes', tema: 'Indústria, serviços e transportes', ex: 'B', min: 45, pag: 4 },
   { id: 'GEO_8ANO_FA09_INDUSTRIA_SERVICOS_TRANSPORTES_C', tipo: 'FA', bloco: 'Indústria, serviços e transportes', tema: 'Indústria, serviços e transportes', ex: 'C', min: 45, pag: 4, novo: 1 }
 ];
 var AVA = { ano: '7', tipo: 'QA' };
