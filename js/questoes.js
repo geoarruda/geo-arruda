@@ -283,10 +283,12 @@ function desenharQuestao(cont, q, st, o) {
 
 /* ---------------- Imagens nas perguntas ----------------
    q.imagem = { id: 'aldeia' } usa uma ilustração do site (js/imagens.js);
+   q.imagem = { forma: 'IT' } desenha o contorno de um país (js/duelo.js);
    q.imagem = { url: 'https://…', alt: '…', fonte: '…' } usa uma fotografia tua. */
 function urlImagemSegura(u) { u = String(u || '').trim(); return /^https:\/\/[^\s"'<>]+$/i.test(u) || /^(imagens|img)\/[\w\-\/.]+$/i.test(u) ? u : ''; }
 function imagemHTML(im) {
   if (!im) return '';
+  if (im.forma) return dueForma(im.forma);
   var I = window.ILUSTRACOES || {};
   if (im.id && I[im.id]) return '<figure class="img-q">' + I[im.id].svg + (im.legenda ? '<figcaption>' + esc(im.legenda) + '</figcaption>' : '') + '</figure>';
   var u = urlImagemSegura(im.url);

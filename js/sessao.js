@@ -24,6 +24,39 @@ function disponiveisPara(qz, ps) {
   return ps.length + todasPerguntas().filter(function (p) { return !dentro[p.id] && conts[p.conteudo]; }).length;
 }
 
+/* ---------- Cultura geral pelo meio (pedido do Nuno, 25/12/2026) ----------
+   Junta às perguntas do quiz algumas de js/cultura-dados.js ligadas ao tema. O quiz fica inteiro: são a mais.
+   Entram aos grupos de n (n = número de equipas, se jogarem por turnos; senão, 1), para cada equipa receber
+   uma, do mesmo nível e com o mesmo género de opções. */
+var CHAVE_CULT = 'geoarruda.cultura';
+function quantaCultura(grupos) { return grupos < 2 ? 0 : Math.max(1, Math.round(grupos / 4)); }
+function podeCultura(qz) { return qz.id !== 'falhadas' && temasDoQuiz(qz).length > 0; }
+function juntarCultura(qz, lista, n) {
+  var ts = temasDoQuiz(qz), quer = quantaCultura(Math.floor(lista.length / n)), saiu = lsGet(CHAVE_CULT) || [], nao = {}, grupos = [];
+  lista.forEach(function (q) { nao[dueGrupo(q.id)] = 1; });
+  for (var k = 0; k < quer; k++) {
+    /* As que saíram há pouco neste computador ficam para o fim. */
+    var livres = baralhar(Object.keys(CULTURA)).map(function (id) { return CULTURA[id]; }).filter(function (q) { return !nao[dueGrupo(q.id)]; });
+    var peso = function (q) { return (ts.some(function (t) { return cultLigada(q, t); }) ? 0 : 2) + (saiu.indexOf(q.id) >= 0 ? 1 : 0); };
+    var hip = [];
+    [1, 2, 3].forEach(function (nv) { [0, 1].forEach(function (duas) {
+      var v = {}, l = livres.filter(function (q) { return dueNivel(q) === nv && dueDuas(q) === duas; }).sort(function (a, b) { return peso(a) - peso(b); }).filter(function (q) { var g = dueGrupo(q.id); return !v[g] && (v[g] = 1); }).slice(0, n);
+      if (l.length === n) hip.push({ l: l, p: l.reduce(function (s, q) { return s + peso(q); }, 0) });
+    }); });
+    if (!hip.length) break;
+    var min = Math.min.apply(null, hip.map(function (h) { return h.p; })), g = dueUma(hip.filter(function (h) { return h.p === min; })).l;
+    g.forEach(function (q) { nao[dueGrupo(q.id)] = 1; }); grupos.push(baralhar(g).map(function (q) { return cultSessao(q.id); }));
+  }
+  lsSet(CHAVE_CULT, saiu.concat([].concat.apply([], grupos).map(function (q) { return q.id; })).slice(-80));
+  /* Um grupo em cada parte do quiz, em sítio sorteado. Nunca é a primeira pergunta. */
+  var tot = Math.floor(lista.length / n), r = lista.slice();
+  for (var i = grupos.length - 1; i >= 0; i--) {
+    var de = Math.floor(i * tot / grupos.length) + 1, ate = Math.floor((i + 1) * tot / grupos.length), pos = de + Math.floor(Math.random() * (ate - de + 1));
+    r.splice.apply(r, [pos * n, 0].concat(grupos[i]));
+  }
+  return r;
+}
+
 /* ---------- Janela de preparação antes de projetar ---------- */
 function prepararSessao(quizId) {
   var qz = typeof quizId === 'string' ? getQuiz(quizId) : quizId; if (!qz) return;
@@ -35,7 +68,7 @@ function prepararSessao(quizId) {
   /* escolhas da última vez (neste computador) */
   var PR = lsGet(CHAVE_PREFS) || {};
   var sel = function (v, x) { return v === x ? ' selected' : ''; };
-  var nEq = PR.n || 4, modoEq = PR.me || 'turnos', modoJ = PR.modo || 'equipas';
+  var temCult = podeCultura(qz), nEq = PR.n || 4, modoEq = PR.me || 'turnos', modoJ = PR.modo || 'equipas';
   var tempoPref = qz.relampago ? '20' : (PR.tempo != null ? String(PR.tempo) : 'p');
   var chk = function (k, def) { return (PR[k] != null ? PR[k] : def) ? ' checked' : ''; };
   abrirModal(
@@ -46,7 +79,8 @@ function prepararSessao(quizId) {
     '<label class="campo"><span>Como respondem?</span><select id="sME"><option value="turnos"' + sel(modoEq, 'turnos') + '>Por turnos: uma equipa de cada vez</option><option value="todas"' + sel(modoEq, 'todas') + '>Todas respondem a cada pergunta</option></select></label></div></div>' +
     '<div class="linha2"><label class="campo"><span id="sQL">Perguntas por equipa</span><select id="sQ"></select><small id="sQI"></small></label>' +
     '<label class="campo"><span>Tempo por pergunta</span><select id="sTempo"><option value="p"' + sel(tempoPref, 'p') + '>O definido em cada pergunta</option>' + [['10', '10 segundos'], ['20', '20 segundos'], ['30', '30 segundos'], ['60', '60 segundos'], ['0', 'Sem cronómetro']].map(function (x) { return '<option value="' + x[0] + '"' + sel(tempoPref, x[0]) + '>' + x[1] + '</option>'; }).join('') + '</select></label></div>' +
-    '<details class="mais"><summary>Mais opções: nomes das equipas, cronómetro, ressalto</summary><div id="sNomes" class="linha2"></div><div class="campo"><span>Opções</span>' +
+    '<details class="mais"><summary>Mais opções: nomes das equipas, cronómetro, ressalto, cultura geral</summary><div id="sNomes" class="linha2"></div><div class="campo"><span>Opções</span>' +
+    (temCult ? '<label><input type="checkbox" id="sCg"' + chk('cg', true) + '> Juntar algumas perguntas de cultura geral ligadas ao tema</label>' : '') +
     '<label id="sResL"><input type="checkbox" id="sRes"' + chk('res', true) + '> Ressalto: se a equipa falha, a seguinte pode responder (metade dos pontos)</label>' +
     '<label><input type="checkbox" id="sAuto"' + (qz.relampago ? ' checked' : chk('auto', false)) + '> Cronómetro arranca sozinho</label>' +
     '<label><input type="checkbox" id="sRev"' + (qz.relampago ? ' checked' : chk('rev', false)) + '> Mostrar a resposta quando o tempo acaba</label>' +
@@ -83,13 +117,14 @@ function prepararSessao(quizId) {
       }
       function info() {
         var t = turnos() ? +v('#sQ') * +v('#sN') : (+v('#sQ') || ps.length);
-        $('#sQI', c).textContent = turnos() ? 'Total: ' + t + ' perguntas (' + v('#sQ') + ' para cada equipa)' + (t > ps.length ? ', ' + (t - ps.length) + ' delas de outros quizzes do mesmo tema.' : '.') : '';
+        var cg = temCult && k('#sCg') ? quantaCultura(turnos() ? +v('#sQ') : t) : 0;
+        $('#sQI', c).textContent = (turnos() ? 'Total: ' + t + ' perguntas (' + v('#sQ') + ' para cada equipa)' + (t > ps.length ? ', ' + (t - ps.length) + ' delas de outros quizzes do mesmo tema.' : '.') : '') + (cg ? ' Mais ' + cg + ' de cultura geral' + (turnos() ? ' para cada equipa.' : '.') : '');
         $('#sResL', c).hidden = !turnos();
       }
       desenharNomes(); desenharQuantas();
       $('#sN', c).onchange = function () { desenharNomes(); desenharQuantas(); };
       $('#sME', c).onchange = desenharQuantas;
-      $('#sQ', c).onchange = info;
+      $('#sQ', c).onchange = info; if (temCult) $('#sCg', c).onchange = info;
       $('#sModo', c).onchange = function () { $('#sEq', c).hidden = $('#sNomes', c).hidden = v('#sModo') !== 'equipas'; desenharQuantas(); };
       $('#sNomes', c).hidden = v('#sModo') !== 'equipas';
       $('#sCancel', c).onclick = fecharModal;
@@ -100,7 +135,8 @@ function prepararSessao(quizId) {
         var esc2 = escolherPerguntas(qz, ps, total);
         var t = v('#sTempo');
         lsSet(CHAVE_PREFS, { modo: v('#sModo'), n: +v('#sN'), me: v('#sME'), porEquipa: turnos() ? +v('#sQ') : PR.porEquipa, tempo: qz.relampago ? PR.tempo : t,
-          res: k('#sRes'), auto: qz.relampago ? PR.auto : k('#sAuto'), rev: qz.relampago ? PR.rev : k('#sRev'), bo: k('#sBO'), nomes: nomes });
+          res: k('#sRes'), auto: qz.relampago ? PR.auto : k('#sAuto'), rev: qz.relampago ? PR.rev : k('#sRev'), bo: k('#sBO'), cg: temCult ? k('#sCg') : PR.cg, nomes: nomes });
+        if (temCult && k('#sCg')) esc2.lista = juntarCultura(qz, esc2.lista, turnos() ? eq.length : 1);
         var conf = { quiz: qz, perguntas: esc2.lista, modo: 'projetar', turma: v('#sTurma'), equipas: eq, modoEq: v('#sME'), ressalto: k('#sRes'),
           tempo: t === 'p' ? 'p' : +t, autoTempo: k('#sAuto'), autoRevelar: k('#sRev'), baralharOps: k('#sBO') };
         fecharModal();
@@ -361,7 +397,7 @@ function falhadasDaTurma(turma) {
   var vistas = {}, l = [], m = perguntasMap(), rs = todosResultados();
   (lsGet(CHAVE_PEND) || []).forEach(function (r) { if (!rs.some(function (x) { return x.id === r.id; })) rs.push(r); });
   rs.filter(function (r) { return r.turma === turma; }).sort(function (a, b) { return a.data < b.data ? 1 : a.data > b.data ? -1 : b.id < a.id ? -1 : 1; }).forEach(function (r) {
-    (r.perguntas || []).forEach(function (q) { if (q.v == null || vistas[q.id]) return; vistas[q.id] = 1; if (q.v === 0 && m[q.id]) l.push(q.id); });
+    (r.perguntas || []).forEach(function (q) { if (q.v == null || vistas[q.id]) return; vistas[q.id] = 1; if (q.v === 0 && (m[q.id] || CULTURA[q.id])) l.push(q.id); });
   });
   return l;
 }

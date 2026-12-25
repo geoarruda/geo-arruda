@@ -4,7 +4,7 @@
    aparecendo pelo meio, sem proporção fixa nem escolhas para o professor
    (dueMistura, em js/duelo.js). Os alunos têm pouca cultura geral e isto
    é-lhes mais útil do que alguns pormenores da matéria.
-   Só entram nestes jogos: não estão no banco de perguntas nem nos quizzes.
+   Também entram algumas nos quizzes projetados (juntarCultura, em js/sessao.js). Não estão no banco de perguntas.
 
    Para acrescentar uma: uma linha em CULT_LINHAS
      [id, nível, pergunta, 'certa|errada|errada|errada', explicação curta, contorno (opcional)]
@@ -196,7 +196,9 @@ var CULT_TEMAS = {
   primario: 'k009 k026 k055 k109 k128 k153 k154',
   industria: 'k026 k042 k085 k086 k087 k091',
   comercio: 'k005 k022 k024 k028 k030 k042 k045 k047 k048 k049 k050 k055 k056 k129 k131 k132 k133 k134 k155',
-  transportes: 'k002 k004 k008 k029 k054 k059 k136 k137'
+  transportes: 'k002 k004 k008 k029 k054 k059 k136 k137',
+  desenvolvimento: 'Países m-pop k040 k041 k125 k145 k146',
+  riscos: 'm-chuva k007 k025 k030 k057 k127 k128 k139 k140 k141'
 };
 var CULT_TEMAS_L = {};
 Object.keys(CULT_TEMAS).forEach(function (t) { CULT_TEMAS_L[t] = CULT_TEMAS[t].split(' '); });
@@ -209,14 +211,24 @@ function cultLigada(q, tema) {
 var CULTURA = (function () {
   var m = {};
   Object.keys(CULT_LINHAS).forEach(function (tema) {
-    CULT_LINHAS[tema].forEach(function (l) { m[l[0]] = { id: l[0], tipo: 'multipla', cultura: 1, conteudo: tema, dificuldade: l[1], enunciado: l[2], opcoes: l[3].split('|'), correta: 0, explicacao: l[4], forma: l[5] }; });
+    CULT_LINHAS[tema].forEach(function (l) { m[l[0]] = { id: l[0], tipo: 'escolha', cultura: 1, conteudo: tema, dificuldade: l[1], enunciado: l[2], opcoes: l[3].split('|'), correta: 0, explicacao: l[4], imagem: l[5] ? { forma: l[5] } : undefined }; });
   });
   CULT_MAIS.forEach(function (tema) {
     MAIS_PARES[tema].forEach(function (p) {
       var k = p.slice(0, 3).join('-');
-      m['m-' + k] = { id: 'm-' + k, tipo: 'multipla', cultura: 1, conteudo: MAIS_MEDE[p[0]].q, dificuldade: CULT_MAIS_2.indexOf(k) >= 0 ? 2 : 1, enunciado: MAIS_MEDE[p[0]].q,
+      m['m-' + k] = { id: 'm-' + k, tipo: 'escolha', cultura: 1, conteudo: MAIS_MEDE[p[0]].q, dificuldade: CULT_MAIS_2.indexOf(k) >= 0 ? 2 : 1, enunciado: MAIS_MEDE[p[0]].q,
         opcoes: [maisNome(p[1]), maisNome(p[2])], correta: maisValor(p[0], p[1]) > maisValor(p[0], p[2]) ? 0 : 1, explicacao: p[3], mais: p };
     });
   });
   return m;
 })();
+/* A mesma pergunta para um quiz: com o conteúdo «Cultura geral» e, nas do «Mais ou menos?», os números na explicação. */
+function cultSessao(id) {
+  var q = CULTURA[id]; if (!q) return undefined;
+  q = Object.assign({}, q, { conteudo: 'Cultura geral' });
+  if (q.mais) {
+    var m = MAIS_MEDE[q.mais[0]], v = function (i) { return maisNome(q.mais[i]) + ': ' + maisTexto(q.mais[0], maisValor(q.mais[0], q.mais[i])).replace(/milhões$/, 'milhões de') + (m.graus ? ', ' : ' ') + m.u + '. '; };
+    q.explicacao = q.explicacao + ' ' + v(1) + v(2) + 'Fonte: ' + m.fonte + '.';
+  }
+  return q;
+}

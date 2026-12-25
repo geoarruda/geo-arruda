@@ -421,7 +421,7 @@ function dueDesenhar() {
 function duePergHtml(t, j) {
   var visto = j.fase !== 'perg', k = visto ? j.k - 1 : j.k, q = duePergunta(dueId(j, k));
   if (!q) return '<p>Esta pergunta já não existe. Carrega em «Trocar pergunta».</p>';
-  var v = dueVer(q), figs = q.mais && maisFiguras(q.mais), fig = q.forma ? dueForma(q.forma) : q.tipo === 'grafico' ? graficoHTML(q.grafico) : imagemHTML(q.imagem), certo = j.res[j.res.length - 1];
+  var v = dueVer(q), figs = q.mais && maisFiguras(q.mais), fig = q.tipo === 'grafico' ? graficoHTML(q.grafico) : imagemHTML(q.imagem), certo = j.res[j.res.length - 1];
   var ops = v.ops ? '<div class="opcs' + (visto ? ' rev' : '') + (v.fixa ? ' vf' : '') + (figs ? ' mm' : '') + '">' + j.ord.map(function (i, p) {
     var c = visto ? (i === v.certa ? ' certa' : i === j.sel ? ' sel errada' : '') : '';
     return '<button type="button" class="op' + c + '" data-op="' + i + '"' + (visto ? ' disabled' : '') + ' style="--c:' + CORES_OP[p % 6] + '"><span class="fm"><i style="clip-path:' + FORMAS[p % 6] + '"></i></span><span>' + esc(v.ops[i]) + (figs && visto ? '<small>' + maisTexto(q.mais[0], maisValor(q.mais[0], q.mais[i + 1])).replace(/milhões$/, 'milhões de') + (MAIS_MEDE[q.mais[0]].graus ? ', ' : ' ') + esc(MAIS_MEDE[q.mais[0]].u) + '</small>' : '') + '</span>' + (figs ? '<span class="du-mf" aria-hidden="true">' + figs[i] + '</span>' : '') + (c ? '<span class="marca2">' + (i === v.certa ? '✓' : '✗') + '</span>' : '') + '</button>';
