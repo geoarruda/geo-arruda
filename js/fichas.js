@@ -8,7 +8,7 @@
    onde: 7, 8, 9 ou 'sozinho' (pasta à parte, que só abre no seu botão; entradas em js/fichas-sozinho.js). Uma ficha pode estar em mais do que um sítio.
    Os casos Murdoku (js/murdoku.js) entram aqui sozinhos, no 8.º ano.
    ===================================================================== */
-/* Imprimir sempre só de um lado: quando a ficha tem duas páginas, os alunos precisam das duas à vista. */
+/* As fichas «Exercícios» podem ser em frente e verso. As outras com duas páginas são só de um lado: os alunos precisam das duas à vista (ou recortam uma). */
 var FICHAS = [
   { id: 'volta-ao-mundo', onde: [7, 8], tema: 'Países e continentes', t: 'Volta ao mundo em 12 paragens', d: 'Descobrem 12 países por pistas e traçam a rota no mapa.', tempo: '30 min', modo: 'Pares' },
   { id: 'caca-ao-tesouro', onde: [7], tema: 'Localização', t: 'Caça ao tesouro com coordenadas', d: 'A latitude e a longitude dão as letras do nome de uma ilha.', tempo: '30 min', modo: 'Individual ou pares' },
@@ -65,7 +65,7 @@ function renderFichas(app) {
   murCartoes().forEach(function (m) { itens.push({ anos: [8], temas: m.temas, tema: m.tema, h: m.h }); });
   var mostra = itens.filter(function (x) { return filtroPassa(x.anos, x.temas); });
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Fichas de aula</h1></div>' +
-    '<p class="imp-intro">Folhas A4 para imprimir antes da aula. <b>Ficha</b> abre a folha dos alunos e <b>Soluções</b> abre a do professor. As fichas com duas páginas são para imprimir <b>só de um lado</b>, em duas folhas, para os alunos as terem lado a lado.</p>' +
+    '<p class="imp-intro">Folhas A4 para imprimir antes da aula. <b>Ficha</b> abre a folha dos alunos e <b>Soluções</b> abre a do professor. As fichas <b>Exercícios</b> podem ser impressas em frente e verso. As outras fichas com duas páginas são para imprimir <b>só de um lado</b>, em duas folhas, para os alunos as terem lado a lado.</p>' +
     filtroHtml(itens, '<button class="chip' + (nee ? ' on' : '') + '" aria-pressed="' + nee + '" data-onde="sozinho">' + FICHAS_SITIOS[3][1] + '</button>', nee) +
     (nee || mostra.length ? '' : filtroVazio('fichas')) +
     FICHAS_SITIOS.map(function (s) {
