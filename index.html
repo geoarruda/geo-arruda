@@ -477,15 +477,15 @@ details.mais[open] summary{margin-bottom:8px}
 .fic-temas{display:flex;flex-wrap:wrap;gap:4px 28px}.fic-cartoes{display:flex;flex-wrap:wrap;gap:14px}.fic-cartoes .imp-cartao{width:250px}@media(max-width:600px){.fic-temas section,.fic-cartoes .imp-cartao{width:100%}}
 .fic-mini{padding:6px;height:190px}.fic-d{margin:0;font-size:14px;color:var(--ink2)}.fic-ano{margin-top:28px;font-size:26px}.fic-tema{font-size:17px;margin:16px 0 8px;color:var(--ink2)}.imp-cartao .acoes{flex-wrap:wrap;align-items:center}.fic-word{font-size:14px;font-weight:600;color:var(--ink2);padding:8px 4px}
 .doc-modelo{display:flex;flex-direction:row;gap:20px;align-items:center;margin-bottom:24px}.doc-modelo img{width:120px;flex:none;border:1px solid var(--linha);border-radius:4px;background:#fff}.doc-modelo .acoes{margin-top:12px}@media(max-width:600px){.doc-modelo img{width:84px}}
-/* Instrumentos de avaliação: uma tabela por capítulo do Caderno */
-.ava-ind .imp-intro{margin-bottom:22px}.ava-ind section{margin-bottom:26px}.ava-ind h2{font-size:24px;margin:0 0 4px}.ava-ind h2 small{display:block;font-size:15px;color:var(--ink2);font-weight:600}
-.ava-tab{width:100%;border-collapse:collapse;table-layout:fixed;margin:0 0 24px;font-size:16px;line-height:1.3}.ava-tab th,.ava-tab td{text-align:left;vertical-align:middle;padding:9px 12px;border:1px solid var(--ink2);white-space:normal}
-.ava-tab thead th{font-size:14px;color:var(--ink2);background:var(--sup)}.ava-tab thead th:first-child{width:42%}.ava-tab tbody th{font-weight:600;font-size:16px;color:inherit}.ava-tab .pg{color:var(--ink2);font-weight:500;font-size:14px;white-space:nowrap;margin-left:4px}.ava-tab td{padding:6px}
-.ava-b{display:block;width:100%;text-align:left;background:var(--sup);border:0;border-radius:8px;padding:8px 10px;font:inherit;font-weight:600;font-size:15px;line-height:1.3;color:inherit;cursor:pointer;min-height:40px}.ava-b+.ava-b{margin-top:6px}.ava-b:hover{background:var(--sup2)}
-.ava-b small{font-weight:700;color:light-dark(#B93218,#FF8F78)}.ava-b small.caps{display:block;font-weight:500;font-size:13px;color:var(--ink2)}.ava-b small.qa{color:var(--ink2);border:1px solid var(--ink2);border-radius:4px;padding:0 4px}.ava-ano{max-width:420px;margin-top:8px}
-.ava-tipo{margin:0 0 4px;color:var(--ink2);font-weight:600}.ava-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 28px}.ava-det>div{display:grid;gap:8px;align-content:start}
-.ava-linha{display:flex;align-items:center;gap:8px}.ava-linha>span{margin-right:auto;font-weight:600}
-@media(max-width:600px){.ava-tab{font-size:14px}.ava-tab thead th:first-child{width:35%}.ava-tab th,.ava-tab td{hyphens:auto;overflow-wrap:break-word}.ava-tab th,.ava-tab tbody th{padding:7px 5px;font-size:13.5px}.ava-tab .pg{display:block;margin:0;font-size:12.5px;white-space:normal}.ava-b{font-size:13px;padding:7px 6px}.ava-tab td{padding:4px}}
+/* Instrumentos de avaliação: uma lista por capítulo do Caderno, com os botões na linha de cada prova */
+.ava-ind section{margin:26px 0 34px}.ava-ind h2{font-size:24px;margin:0 0 4px}.ava-ind h2 small{display:block;font-size:15px;color:var(--ink2);font-weight:600}.ava-ind h3{font-size:18px;margin:20px 0 6px}
+.ava-l{list-style:none;margin:0;padding:0;border-top:1px solid var(--linha)}.ava-p{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--linha)}
+.ava-t{flex:0 0 50px;text-align:center;font-size:13px;font-weight:700;border:1px solid var(--ink2);border-radius:5px;padding:2px 0}.ava-t.fa{background:var(--sup2)}
+.ava-n{flex:1 1 0;min-width:0;font-size:16px;line-height:1.3}.ava-n b{font-weight:600}.ava-n small{display:block;color:var(--ink2);font-size:13.5px;margin-top:2px}.ava-n small.nova{display:inline;font-weight:700;color:light-dark(#B93218,#FF8F78)}
+.ava-gs{display:flex;gap:10px;flex:none}.ava-g{display:flex;align-items:stretch;border:1px solid var(--ink2);border-radius:8px;overflow:hidden;font-size:14px}.ava-g>*{display:flex;align-items:center;padding:0 9px;min-height:38px}.ava-g>b{background:var(--sup2);font-size:13px}
+.ava-g>a{color:inherit;font-weight:600;text-decoration:none;border-left:1px solid var(--linha)}.ava-g>a:hover{background:var(--sup2)}.ava-g>a.cor{color:light-dark(#0B6B45,#7FD9AE)}.ava-falta{margin:8px 0 0;color:var(--ink2);font-size:14.5px}
+@media(max-width:900px){.ava-gs{flex-direction:column;gap:6px}.ava-g>b{flex:0 0 58px;justify-content:center;padding:0}}
+@media(max-width:600px){.ava-p{flex-wrap:wrap;gap:6px 10px}.ava-gs{flex:1 0 100%}.ava-g>a{flex:1;justify-content:center;min-height:42px}}
 .mur-mini{height:190px;padding:6px}.mur-mini svg{height:100%;width:auto;max-width:100%}
 .mur{font-size:15px;line-height:1.35}
 .mur+.mur{margin-top:22px}
