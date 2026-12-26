@@ -40,7 +40,7 @@ function renderArrastar(app, parte) {
   app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Jogos</h1></div>' +
     filtroHtml(tudo) + (tudo.some(passa) ? '' : filtroVazio('jogos')) +
     (gerais ? '<h2 class="imp-g">Para qualquer matéria</h2><div class="grelha arr-gerais">' + gerais + '</div>' : '') +
-    (des.some(passa) ? '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">👥</span> Desafios em grupo</h3><p>Um problema para boa parte da aula. Cada grupo debate, decide numa folha e defende a sua solução.</p></div><div class="acoes"><a class="btn p" href="#desafios">Abrir os desafios em grupo</a></div></article>' : '') +
+    (des.some(passa) ? '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">👥</span> Desafios em grupo</h3><p>Um problema para boa parte da aula.</p></div><div class="acoes"><a class="btn p" href="#desafios">Abrir os desafios em grupo</a></div></article>' : '') +
     [7, 8].map(function (a) {
       var l = itens.filter(function (x) { return x.j.ano === a && passa(x); }); if (!l.length) return '';
       return '<h2 class="imp-g">Jogos do ' + a + '.º ano</h2><div class="grelha">' + l.map(function (y) {
