@@ -1,5 +1,5 @@
 /* =====================================================================
-   DESAFIOS EM GRUPO (#desafios/<id>/<ecrã> e #desafios/<id>/folha; a lista está no fim da página Jogos)
+   DESAFIOS EM GRUPO (#desafios/<id>/<ecrã> e #desafios/<id>/folha; a lista, #desafios, abre-se na página Jogos)
    Pedido pelo Nuno em 24/12/2026: projeta-se um problema, os grupos debatem com
    os dados à frente e no fim há uma tabela com todos os grupos e um vencedor.
    Cada grupo decide na folha A4, que tem tudo, e entrega-a ao professor. É ele que copia o
@@ -169,19 +169,23 @@ function renderDesafios(app, parte) {
   if (d && p[1] === 'folha') return renderDesFolha(app, d);
   if (d && p[1] === 'guia') return renderDesGuia(app, d);
   if (d) return desAbrir(app, d, p[1]);
-  location.replace('#arrastar');
+  var itens = desItens(), l = itens.filter(function (x) { return filtroPassa(x.anos, x.temas); });
+  app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Desafios em grupo</h1><a class="btn o" href="#arrastar">← Jogos</a></div>' +
+    '<p class="imp-intro">Para boa parte da aula. Dá uma folha a cada grupo e projeta o problema. Os grupos debatem, decidem na folha e entregam-ta. Copias os códigos das folhas, tapados no ecrã, e mostras as soluções todas ao mesmo tempo. Em <b>Guia</b> tens as soluções e o que convém saber antes da aula.</p>' +
+    filtroHtml(itens) + (l.length ? desCartoes(l) : filtroVazio('desafios')) + '</div>';
+  filtroLigar(app, function () { renderDesafios(app, ''); });
 }
-/* No fim da página Jogos: um cartão por desafio, com as versões fácil e difícil juntas (decisão do Nuno, 24/12/2026). */
+/* Um cartão por desafio, com as versões fácil e difícil juntas. A lista abre-se por um botão da página Jogos (decisão do Nuno, 26/12/2026). */
 function desItens() {
   var pares = DESAFIOS.reduce(function (l, d) { return l.concat(d.par || []); }, []);
   return DESAFIOS.filter(function (d) { return pares.indexOf(d.id) < 0; }).map(function (d) { return { d: d, anos: [d.ano], temas: temasLigados('desafio', d.id) }; });
 }
 function desCartoes(itens) {
-  return '<section class="des-lista"><h2 class="imp-g">Desafios em grupo</h2><p>Para boa parte da aula. Dá uma folha a cada grupo e projeta o problema. Os grupos debatem, decidem na folha e entregam-ta. Copias os códigos das folhas, tapados no ecrã, e mostras as soluções todas ao mesmo tempo. Em <b>Guia</b> tens as soluções e o que convém saber antes da aula.</p><div class="grelha">' + itens.map(function (y) {
+  return '<div class="grelha">' + itens.map(function (y) {
     var d = y.d, l = [d].concat((d.par || []).map(getDesafio));
     var bts = function (n, fim, cls) { return '<div class="des-ac"><span>' + n + '</span>' + l.map(function (x, i) { return '<a class="btn ' + (cls && !i ? 'p' : 'o') + ' s" href="#desafios/' + x.id + fim + '" aria-label="' + n + ': ' + esc(desNivel(x)) + '">' + x.nivel + '</a>'; }).join('') + '</div>'; };
     return '<article class="cartao arr-cartao"><span class="unid">' + d.ano + '.º ano</span><h3><span aria-hidden="true">' + d.ic + '</span> ' + esc(d.grupo || d.t) + '</h3><p>' + esc(d.d) + '</p>' + bts('Projetar', '/problema', 1) + bts('Folha', '/folha') + bts('Guia', '/guia') + '</article>';
-  }).join('') + '</div></section>';
+  }).join('') + '</div>';
 }
 
 /* ---------- O desafio projetado ---------- */
@@ -189,7 +193,7 @@ function desAbrir(app, d, ecra) {
   DES.d = d; DES.est = desLer(d); DES.aviso = '';
   DES.ecra = DES_ECRAS.some(function (e) { return e[0] === ecra; }) ? ecra : 'problema';
   DES.g = -1; DES.rasc = null;
-  app.innerHTML = '<div class="wrap sec"><p><a class="btn o" href="#arrastar">← Jogos</a></p></div>';
+  app.innerHTML = '<div class="wrap sec"><p><a class="btn o" href="#desafios">← Desafios</a></p></div>';
   var el = document.createElement('div'); el.id = 'des'; el.className = 'arr des';
   document.body.appendChild(el); document.body.classList.add('arr-aberto');
   desDesenhar();
@@ -214,7 +218,7 @@ function desDesenhar(foco) {
     '<div class="des-corpo ' + DES.ecra + '">' + corpo + '</div>';
   $$('[data-ecra]', el).forEach(function (b) { b.onclick = function () { desIr(b.dataset.ecra); }; });
   $('#desEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) aulaEcra(el).requestFullscreen().catch(function () {}); };
-  if ($('#desSair')) $('#desSair').onclick = function () { location.hash = CAD.voltar ? '#caderno/' + CAD.voltar : '#arrastar'; };
+  if ($('#desSair')) $('#desSair').onclick = function () { location.hash = CAD.voltar ? '#caderno/' + CAD.voltar : '#desafios'; };
   $('#desRel').onclick = desRelogio; desHora();
   ({ problema: desLigarProblema, dados: desLigarDados, decisoes: d.tipo === 'mar' ? marLigar : desLigarDecisoes, resultados: desLigarResultados })[DES.ecra](el);
   if (foco) { var f = $(foco, el); if (f && !f.disabled) f.focus({ preventScroll: true }); }
@@ -522,7 +526,7 @@ function renderDesFolha(app, d) {
   var fig = d.fig ? '<div class="df-fig">' + desFig(d, []) + '</div>' : '', lado = fig.indexOf('df-lx') > 0;
   var linhas = function (n) { return new Array(n + 1).join('<div class="df-linha"></div>'); };
   var plano = function (n) { return '<table class="df-plano"><caption>' + n + '</caption><thead><tr><th>Letra</th><th>De</th><th>Para</th><th>Tempo</th><th>Preço</th></tr></thead><tbody>' + new Array(5).join('<tr><td></td><td></td><td></td><td></td><td></td></tr>') + '<tr><td colspan="3" class="df-tt">Total (soma ' + desTempo(d.espera) + ' por cada mudança)</td><td></td><td></td></tr></tbody></table>'; };
-  app.innerHTML = '<div class="wrap sec imp-pag"><div class="imp-barra nao-imprimir"><a class="btn o s" href="#arrastar">← Jogos</a><button class="btn p" id="dfImp">Imprimir</button></div>' +
+  app.innerHTML = '<div class="wrap sec imp-pag"><div class="imp-barra nao-imprimir"><a class="btn o s" href="#desafios">← Desafios</a><button class="btn p" id="dfImp">Imprimir</button></div>' +
     '<p class="imp-dica nao-imprimir">Uma folha A4 por grupo. Tem tudo o que é preciso: o problema, as regras, os dados e o espaço para a decisão. O grupo entrega-ta no fim. A regra para ganhar é a que escolheste no ecrã «Problema».</p>' +
     '<div class="folha v df ' + d.tipo + (d.folga ? ' folga' : '') + '"><div class="folha-topo"><h2>Desafio em grupo: ' + esc(d.t) + '</h2><div class="folha-id"><span>Grupo: <i class="l2"></i></span><span>Ano/Turma: <i class="l2"></i></span><span>Data: <i class="l3"></i></span><span class="df-nomes">Nomes: <i></i></span></div></div>' +
     '<p>' + d.historia.map(t).join(' ') + '</p><p class="df-pede">' + t(d.pede) + '</p>' + (lado ? '<div class="df-lado">' : '') + '<ul>' + d.regras.concat(DES_CRIT[e.crit].f).map(function (x) { return '<li>' + t(x) + '</li>'; }).join('') + (d.tipo === 'mar' ? '' : '<li>' + DES_ENTREGA + '</li>') + '</ul>' + (lado ? fig + '</div>' : '') +

@@ -220,8 +220,8 @@ function guiPassos(d) {
     ['Uma folha por grupo. Projeta o problema e lê as regras com a turma.', 'Os grupos debatem, escrevem a decisão nos quadrados e entregam a folha.', 'Copias os códigos no ecrã «Folhas» e mostras as soluções todas ao mesmo tempo. Cada porta-voz defende a sua.'];
 }
 function renderDesGuia(app, d, aberto) {
-  var g = DES_GUIA[d.id], sai = '<a class="btn o s" href="#arrastar">← Jogos</a>';
-  if (!g) return location.replace('#arrastar');
+  var g = DES_GUIA[d.id], sai = '<a class="btn o s" href="#desafios">← Desafios</a>';
+  if (!g) return location.replace('#desafios');
   if (!aberto) {
     app.innerHTML = '<div class="wrap sec dg-capa"><p>' + sai + '</p><h1>Guia do professor</h1><p class="dg-n">' + esc(desNivel(d)) + '</p><p>Tem as soluções. Se o projetor estiver ligado, a turma também as vê.</p><button class="btn p" id="dgAbre">Mostrar o guia</button></div>';
     $('#dgAbre').onclick = function () { renderDesGuia(app, d, true); window.scrollTo(0, 0); };

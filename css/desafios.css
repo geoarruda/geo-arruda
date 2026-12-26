@@ -81,7 +81,7 @@ button.des-op:hover{border-color:var(--ocre)}.des-op.on{border-color:var(--certo
 .des-iti p{margin:0 0 8px}.do-gar{display:flex;align-items:center;gap:12px}.do-gar span{display:flex;gap:6px}.do-gar i{width:18px;height:32px;border:3px solid var(--rio);border-radius:7px 7px 4px 4px}.do-gar i.cheia{background:var(--rio)}
 .do-fim .des-fig{max-width:860px;margin:0 auto}.do-t{max-width:520px}
 /* A lista, no fim da página Jogos */
-.des-lista{margin-top:44px}.des-lista>p{max-width:70ch;margin:0 0 14px}.des-ac{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}.des-ac .btn{padding:6px 8px;font-size:.84em}.des-ac span{min-width:4.1em;font-weight:600;font-size:.9em}
+.des-ac{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}.des-ac .btn{padding:6px 8px;font-size:.84em}.des-ac span{min-width:4.1em;font-weight:600;font-size:.9em}
 /* Um dia fora: sítios, viagens e o gráfico do tempo e do dinheiro */
 .des-corpo .des-ops.tres{grid-template-columns:repeat(3,minmax(0,1fr))}.dp-dados{flex:1;font-size:.82em}.dp-cima{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:18px;align-items:center}.dp-cima .df-lx{max-height:none}
 .des-t .n{text-align:right;white-space:nowrap}.dp-s th,.dp-s td,.dp-v th,.dp-v td{padding:5px 8px}.dp-e{color:#a86400;letter-spacing:.05em;white-space:nowrap}.dp-dados .des-t{margin-bottom:10px}.dp-s tbody th{white-space:normal!important}
