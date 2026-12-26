@@ -1,21 +1,26 @@
 /* =====================================================================
    ÁREA DO PROFESSOR: perguntas, quizzes, resultados, definições
    ===================================================================== */
-var PROF = { ok: false, tab: 'perguntas', f: { u: '', c: '', t: '', d: '', x: '' }, edit: null, quiz: null, rf: '', anosAbertos: {} };
+var PROF = { ok: false, tab: 'quizzes', f: { u: '', c: '', t: '', d: '', x: '' }, edit: null, quiz: null, rf: '', anosAbertos: {} };
 
 function modoContas() { return Dados.modo === 'firebase' || Dados.modo === 'cache'; }
 /* Cabeçalho e separadores, iguais em toda a área. Também servem a página «Aulas preparadas» (#aulas),
    que se abre sem conta: aí os outros separadores levam ao ecrã de entrada. */
-var PROF_TABS = [['aulas', 'Aulas preparadas'], ['perguntas', 'Perguntas'], ['quizzes', 'Quizzes'], ['resultados', 'Resultados'], ['avaliacao', 'Avaliação'], ['docs', 'Documentos'], ['escola', 'Escola'], ['definicoes', 'Definições']];
+var PROF_TABS = [['aulas', 'Aulas preparadas'], ['quizzes', 'Quizzes'], ['avaliacao', 'Instrumentos de avaliação'], ['docs', 'Documentos'], ['definicoes', 'Definições']];
+/* Dentro de «Quizzes» há três partes, com botões no topo. */
+var PROF_QUIZ = [['quizzes', 'Quizzes'], ['perguntas', 'Perguntas'], ['resultados', 'Resultados']];
+function profEmQuiz(t) { return PROF_QUIZ.some(function (x) { return x[0] === t; }); }
+function profIr(t) { PROF.tab = t; PROF.edit = null; PROF.quiz = null; }
 function profDentro() { return modoContas() ? !!Dados.prof : !!PROF.ok; }
 function profMoldura(app, aberto) {
   var dentro = profDentro();
+  if (profEmQuiz(aberto)) aberto = 'quizzes';
   app.innerHTML = '<div class="wrap sec"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px;margin:0;margin-right:auto">Área do professor</h1>' + (!dentro ? '' : modoContas() ? '<span style="color:var(--ink2);font-size:14px">' + esc(Dados.user && Dados.user.email || '') + '</span><button class="btn o s" id="bLock">Terminar sessão</button>' : '<button class="btn o s" id="bLock">Bloquear</button>') + '</div>' +
     '<div class="tabs" role="tablist">' + PROF_TABS.map(function (t) { return '<button role="tab" data-t="' + t[0] + '" class="' + (aberto === t[0] ? 'on' : '') + '" aria-selected="' + (aberto === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="pc"></div></div>';
   $$('.tabs button', app).forEach(function (b) {
     b.onclick = function () {
       var t = b.dataset.t, para = t === 'aulas' ? '#aulas' : '#professor';
-      if (t !== 'aulas') { PROF.tab = t; PROF.edit = null; PROF.quiz = null; }
+      if (t !== 'aulas') profIr(t);
       if (location.hash === para) render(); else location.hash = para;
     };
   });
@@ -29,12 +34,16 @@ function profMoldura(app, aberto) {
 function renderProfessor(app) {
   if (!profDentro()) return modoContas() ? ecraLogin(app) : ecraPin(app);
   var pc = profMoldura(app, PROF.tab);
+  if (profEmQuiz(PROF.tab)) {
+    pc.innerHTML = '<div class="partes" role="group" aria-label="Partes dos quizzes">' + PROF_QUIZ.map(function (t) { var on = t[0] === PROF.tab; return '<button data-parte="' + t[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + t[1] + '</button>'; }).join('') + '</div><div></div>';
+    $$('[data-parte]', pc).forEach(function (b) { b.onclick = function () { profIr(b.dataset.parte); render(); }; });
+    pc = pc.lastElementChild;
+  }
   if (PROF.tab === 'perguntas') PROF.edit ? editorPergunta(pc) : listaPerguntas(pc);
   else if (PROF.tab === 'quizzes') PROF.quiz ? editorQuiz(pc) : listaQuizzes(pc);
   else if (PROF.tab === 'resultados') vistaResultados(pc);
   else if (PROF.tab === 'avaliacao') vistaAvaliacao(pc);
   else if (PROF.tab === 'docs') vistaDocumentos(pc);
-  else if (PROF.tab === 'escola') vistaEscola(pc);
   else vistaDefinicoes(pc);
 }
 
@@ -500,18 +509,21 @@ function blocoCopias(pc) {
 function vistaDocumentos(pc) {
   var d = cfgPriv().docs || (Dados.col.config.geral || {}).docs || {};
   var ok = /^https:\/\//.test(d.url || '');
-  pc.innerHTML = '<div class="cartao doc-modelo"><img src="modelos/modelo-documento-escola.png" alt="Folha em branco com o cabeçalho e o rodapé da escola"><div><h3>Documento base da escola</h3><p>Folha A4 em branco, com o cabeçalho e o rodapé do agrupamento. Descarrega, escreve o título e guarda com outro nome.</p><div class="acoes"><a class="btn p" href="modelos/modelo-documento-escola.docx" download>Descarregar Word</a></div></div></div>' +
-    '<div class="editor"><div>' +
-    (ok ? '<div class="cartao" style="margin-bottom:18px"><h3>' + esc(d.nome || 'Pasta de documentos') + '</h3><p>Abre numa janela nova. Pede o início de sessão da tua conta, se ainda não estiveres ligado nesse computador.</p><div class="acoes"><a class="btn p" href="' + esc(d.url) + '" target="_blank" rel="noopener">Abrir os documentos</a></div></div>' :
-      '<div class="aviso">Ainda não ligaste a tua pasta de documentos. Segue os passos ao lado e cola aqui o endereço.</div>') +
-    '<label class="campo"><span>Nome a mostrar</span><input type="text" id="dN" value="' + esc(d.nome || 'Documentos de Geografia') + '"></label>' +
-    '<label class="campo"><span>Endereço da pasta (começa por https://)</span><input type="text" id="dU" value="' + esc(d.url || '') + '" placeholder="https://…sharepoint.com/… ou https://drive.google.com/…"><small>O endereço sozinho não dá acesso a ninguém: só entra quem tu convidaste.</small></label>' +
-    '<div class="barra-acoes"><button class="btn r" id="dG">Guardar</button>' + (ok ? '<button class="btn d" id="dA">Remover ligação</button>' : '') + '</div></div>' +
-    '<div class="prev"><h3 style="margin-top:0">Como preparar a pasta (uma vez)</h3><ol style="padding-left:20px;margin:0 0 12px">' +
-    '<li>Entra no <b>OneDrive</b> com a tua conta da escola (ou no Google Drive).</li><li>Cria uma pasta, por exemplo <i>Geografia 26-27</i>, e dentro as subpastas que quiseres.</li>' +
-    '<li>Clica na pasta com o botão direito → <b>Partilhar</b>. Escolhe <b>Pessoas específicas</b>, escreve os e-mails dos professores que vão usar a pasta e escolhe se podem editar ou só ver.</li>' +
-    '<li>Copia o endereço da pasta (barra de endereço do navegador) e cola-o aqui ao lado.</li></ol>' +
-    '<p style="margin:0;color:var(--ink2);font-size:15px">Os ficheiros ficam como os carregaste (PowerPoint, Word, Excel, PDF, imagens). Abrem no navegador sem instalar nada, descarregam-se, renomeiam-se e movem-se entre pastas. Ficheiros apagados vão para a reciclagem e cada ficheiro guarda versões anteriores.</p></div></div>';
+  var bloco = function (titulo, h) { return '<section class="def-bloco"><h2>' + titulo + '</h2>' + h + '</section>'; };
+  pc.innerHTML = bloco('Aplicações da escola', escolaHtml()) +
+    bloco('Documento base da escola', '<div class="cartao doc-modelo"><img src="modelos/modelo-documento-escola.png" alt="Folha em branco com o cabeçalho e o rodapé da escola"><div><p>Folha A4 em branco, com o cabeçalho e o rodapé do agrupamento. Descarrega, escreve o título e guarda com outro nome.</p><div class="acoes"><a class="btn p" href="modelos/modelo-documento-escola.docx" download>Descarregar Word</a></div></div></div>') +
+    bloco(ok ? esc(d.nome || 'Pasta de documentos') : 'Pasta de documentos',
+      (ok ? '<p class="def-frase">Abre numa janela nova. Pede o início de sessão da tua conta, se ainda não estiveres ligado nesse computador.</p><p><a class="btn p" href="' + esc(d.url) + '" target="_blank" rel="noopener">Abrir os documentos</a></p>' :
+        '<p class="def-frase">Ainda não há uma pasta ligada. Pode ser uma pasta do OneDrive ou do Google Drive.</p>') +
+      '<details class="mais"><summary>' + (ok ? 'Mudar a pasta' : 'Ligar uma pasta') + '</summary><div class="editor"><div>' +
+      '<label class="campo"><span>Nome a mostrar</span><input type="text" id="dN" value="' + esc(d.nome || 'Documentos de Geografia') + '"></label>' +
+      '<label class="campo"><span>Endereço da pasta (começa por https://)</span><input type="text" id="dU" value="' + esc(d.url || '') + '" placeholder="https://…sharepoint.com/… ou https://drive.google.com/…"><small>O endereço sozinho não dá acesso a ninguém: só entra quem tu convidaste.</small></label>' +
+      '<div class="barra-acoes"><button class="btn r" id="dG">Guardar</button>' + (ok ? '<button class="btn d" id="dA">Remover ligação</button>' : '') + '</div></div>' +
+      '<div><h3 style="margin-top:0">Como preparar a pasta (uma vez)</h3><ol style="padding-left:20px;margin:0 0 12px">' +
+      '<li>Entra no <b>OneDrive</b> com a tua conta da escola (ou no Google Drive).</li><li>Cria uma pasta, por exemplo <i>Geografia 26-27</i>, e dentro as subpastas que quiseres.</li>' +
+      '<li>Clica na pasta com o botão direito → <b>Partilhar</b>. Escolhe <b>Pessoas específicas</b>, escreve os e-mails dos professores que vão usar a pasta e escolhe se podem editar ou só ver.</li>' +
+      '<li>Copia o endereço da pasta (barra de endereço do navegador) e cola-o aqui.</li></ol>' +
+      '<p style="margin:0;color:var(--ink2);font-size:15px">Os ficheiros ficam como os carregaste (PowerPoint, Word, Excel, PDF, imagens). Abrem no navegador sem instalar nada, descarregam-se, renomeiam-se e movem-se entre pastas. Ficheiros apagados vão para a reciclagem e cada ficheiro guarda versões anteriores.</p></div></div></details>');
   $('#dG').onclick = function () {
     var u = $('#dU').value.trim();
     if (u && !/^https:\/\//.test(u)) { toast('O endereço tem de começar por https://'); return; }

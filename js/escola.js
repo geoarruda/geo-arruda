@@ -1,6 +1,6 @@
 /* =====================================================================
-   ESCOLA: separador «Escola» da Área do professor, com as aplicações do
-   agrupamento. Endereços tirados da «AEFA - Plataforma Digital v2.4»
+   ESCOLA: as aplicações do agrupamento, no separador «Documentos» da Área
+   do professor. Endereços tirados da «AEFA - Plataforma Digital v2.4»
    (11/12/2026), feita pelo diretor. São só ligações: aqui não se guarda
    nada do que lá está. Quando sair uma versão nova, atualizar esta lista.
    { t: nome, ic: desenho, u: endereço, d: para que serve, e: como se entra }
@@ -28,8 +28,8 @@ var ESCOLA_ICONES = {
   suporte: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>',
   portal: '<path d="M3 10l9-6 9 6M5 10v10h14V10M10 20v-5h4v5M3 20h18"/>'
 };
-function vistaEscola(pc) {
-  pc.innerHTML = '<p class="imp-intro" style="margin-bottom:18px">As aplicações do agrupamento. Abrem noutro separador.</p><div class="atalhos esc-g">' + ESCOLA.map(function (l) {
+function escolaHtml() {
+  return '<p class="def-frase">Abrem noutra janela.</p><div class="atalhos esc-g">' + ESCOLA.map(function (l) {
     return '<a class="atalho" href="' + esc(l.u) + '" target="_blank" rel="noopener noreferrer"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ESCOLA_ICONES[l.ic] + '</svg></span><span><h3>' + esc(l.t) + '</h3><p>' + esc(l.d) + '</p><small>' + esc(l.e) + '</small></span></a>';
   }).join('') + '</div><p style="color:var(--ink2);font-size:14px;margin:18px 0 0">Endereços da Plataforma Digital do agrupamento, versão ' + esc(ESCOLA_VERSAO) + '.</p>';
 }
