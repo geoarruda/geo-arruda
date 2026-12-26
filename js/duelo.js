@@ -200,7 +200,7 @@ function duePrepLista(id) {
 /* ---------- Página de preparação ---------- */
 function dueCartao(id) {
   var d = DUELOS[id];
-  return '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">' + d.ic + '</span> ' + esc(d.t) + '</h3><p>' + esc(d.d) + '</p></div><div class="acoes">' + dueMateria().filter(function (x) { return !FILTRO.ano || FILTRO.ano === x.ano; }).map(function (x) { return '<a class="btn p s" href="#arrastar/' + id + '/' + x.ano + '">Jogar com o ' + x.ano + '.º ano</a>'; }).join('') + '</div></article>';
+  return '<article class="cartao arr-cartao"><h3><span aria-hidden="true">' + d.ic + '</span> ' + esc(d.t) + '</h3><p>' + esc(d.d) + '</p><div class="acoes">' + dueMateria().filter(function (x) { return !FILTRO.ano || FILTRO.ano === x.ano; }).map(function (x) { return '<a class="btn p s" href="#arrastar/' + id + '/' + x.ano + '" aria-label="' + esc(d.t) + ', ' + x.ano + '.º ano">' + x.ano + '.º ano</a>'; }).join('') + '</div></article>';
 }
 function dueItens() { var ts = TEMAS.filter(function (t) { return t.cont; }); return Object.keys(DUELOS).map(function (id) { return { id: id, anos: anosDosTemas(ts.map(function (t) { return t.id; })), temas: ts.map(function (t) { return t.id; }) }; }); }
 /* Conteúdos com perguntas que servem, por ano e tema. */

@@ -25,7 +25,7 @@ function ladoLetra(i) { return '<svg class="ld-f f' + i + '" viewBox="0 0 100 10
 
 /* ---------- Na página Jogos ---------- */
 function ladoCartao() {
-  return '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">🙋</span> De que lado estás?</h3><p>Um debate com a turma sentada. Projetas uma frase, cada ilha conversa e levanta um cartão com o seu lado. Depois, o porta-voz defende-o.</p></div><div class="acoes"><a class="btn p s" href="#arrastar/lado">Escolher a frase</a><a class="btn o s" href="#arrastar/lado/cartoes">Imprimir os cartões</a></div></article>';
+  return '<article class="cartao arr-cartao"><h3><span aria-hidden="true">🙋</span> De que lado estás?</h3><p>Um debate com a turma sentada. Projetas uma frase, cada ilha conversa e levanta um cartão com o seu lado. Depois, o porta-voz defende-o.</p><div class="acoes"><a class="btn p s" href="#arrastar/lado">Escolher a frase</a><a class="btn o s" href="#arrastar/lado/cartoes">Imprimir os cartões</a></div></article>';
 }
 /* resto: o que vem no endereço a seguir a "lado" */
 function renderLado(app, resto) {

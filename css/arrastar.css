@@ -1,6 +1,7 @@
 /* Jogos de arrastar (js/arrastar.js) */
 .arr-ind{padding-left:20px;padding-right:20px}
 .arr-cartao h3{font-size:21px}
+.arr-gerais{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 @media(min-width:801px) and (max-width:1120px){.arr .pb{gap:6px}.arr .pb .btn{padding:6px 9px}}
 .arr-aberto{overflow:hidden}
 .arr{position:fixed;inset:0;z-index:35;background:var(--bg);display:flex;flex-direction:column}

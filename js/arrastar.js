@@ -14,6 +14,7 @@
    O motor está em js/arrastar-motor.js, os conteúdos em js/arrastar-dados.js e os desenhos em js/arrastar-figuras.js.
    ===================================================================== */
 var ARR = { jogo: null, nivel: 0, pecas: [], motor: null };
+var JOGOS_GERAIS = ['corrida', 'galo', 'linha4', 'conquista', 'lado', 'apontamento'];
 
 function arrJogo(id) { return ARRASTAR.filter(function (j) { return j.id === id; })[0]; }
 /* O nível de um jogo que trata uma parte do Caderno (campo cad dos níveis): '/2', ou '' para abrir no primeiro. */
@@ -30,22 +31,26 @@ function renderArrastar(app, parte) {
   if (p[0] === 'apontamento') return renderApontamento(app, p.slice(1));
   if (j) return arrAbrir(app, j, Math.min(j.niveis.length, Math.max(1, +p[1] || 1)) - 1);
   var itens = ARRASTAR.map(function (x) { return { j: x, anos: [x.ano], temas: temasLigados('jogo', x.id) }; }), partes = apoItens(), des = desItens(), lados = ladoItens(), duelos = dueItens(), tudo = itens.concat(partes, lados, duelos, des), passa = function (x) { return filtroPassa(x.anos, x.temas); };
+  /* Os jogos que servem para qualquer matéria, pela ordem escolhida pelo Nuno (26/12/2026). */
+  var gerais = JOGOS_GERAIS.concat(Object.keys(DUELOS).filter(function (id) { return JOGOS_GERAIS.indexOf(id) < 0; })).map(function (id) {
+    if (id === 'lado') return lados.some(passa) ? ladoCartao() : '';
+    if (id === 'apontamento') return partes.some(passa) ? '<article class="cartao arr-cartao"><h3><span aria-hidden="true">📝</span> Completa o apontamento</h3><p>O apontamento do Caderno com espaços. Os alunos arrastam as palavras e no fim passam o texto completo.</p><div class="acoes"><a class="btn p s" href="#arrastar/apontamento">Escolher a matéria</a></div></article>' : '';
+    return duelos.some(function (x) { return x.id === id && passa(x); }) ? dueCartao(id) : '';
+  }).join('');
   app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Jogos</h1></div>' +
-    '<p class="imp-intro">Projeta o jogo e chama um aluno de cada vez. Ele arrasta uma peça com o rato ou, nos jogos com mapa, clica no sítio certo. Se errar, aparece uma pista e tenta outra vez. No «Mais ou menos?», na «Imagem mistério» e na «Corrida de viajantes» joga a turma toda, sem sair do lugar. No fim da página estão os desafios, para fazer em grupo.</p>' +
+    '<p class="imp-intro">Primeiro, os jogos para qualquer matéria. Depois, os desafios em grupo e os jogos de cada ano. Quase todos os de cada ano são para chamar um aluno de cada vez ao computador: se errar, aparece uma pista e tenta outra vez.</p>' +
     filtroHtml(tudo) + (tudo.some(passa) ? '' : filtroVazio('jogos')) +
-    (partes.some(passa) ? '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">📝</span> Completa o apontamento</h3><p>O apontamento do Caderno com espaços. Os alunos arrastam as palavras para o sítio certo e no fim passam o texto completo.</p></div><div class="acoes"><a class="btn p s" href="#arrastar/apontamento">Escolher a parte da matéria</a></div></article>' : '') +
+    (gerais ? '<h2 class="imp-g">Para qualquer matéria</h2><div class="grelha arr-gerais">' + gerais + '</div>' : '') +
+    (des.some(passa) ? '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">👥</span> Desafios em grupo</h3><p>Um problema para boa parte da aula. Cada grupo debate, decide numa folha e defende a sua solução.</p></div><div class="acoes"><a class="btn p" href="#desafios">Abrir os desafios em grupo</a></div></article>' : '') +
     [7, 8].map(function (a) {
       var l = itens.filter(function (x) { return x.j.ano === a && passa(x); }); if (!l.length) return '';
-      return '<h2 class="imp-g">' + a + '.º ano</h2><div class="grelha">' + l.map(function (y) {
+      return '<h2 class="imp-g">Jogos do ' + a + '.º ano</h2><div class="grelha">' + l.map(function (y) {
         var x = y.j;
         return '<article class="cartao arr-cartao"><h3><span aria-hidden="true">' + x.ic + '</span> ' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p><div class="acoes">' + x.niveis.map(function (n, i) {
           return '<a class="btn ' + (i ? 'o' : 'p') + ' s" href="#arrastar/' + x.id + '/' + (i + 1) + '">' + esc(n.n) + '</a>';
         }).join('') + '</div></article>';
       }).join('') + '</div>';
-    }).join('') +
-    duelos.filter(passa).map(function (x) { return dueCartao(x.id); }).join('') +
-    (lados.some(passa) ? ladoCartao() : '') +
-    (des.some(passa) ? desCartoes(des.filter(passa)) : '') + '</div>';
+    }).join('') + '</div>';
   filtroLigar(app, function () { renderArrastar(app, ''); });
 }
 
