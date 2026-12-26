@@ -101,11 +101,11 @@ var ATALHOS = {
   projetar: [
     ['#mapas', 'mapas', 'Mapas', 'Continentes, natalidade, IDH e outros.'],
     ['#portugal', 'portugal', 'Mapa de Portugal', 'Liga camadas: comboios, rios, castelos.'],
-    ['#lugares', 'lugares', 'Lugares', 'Fotografias de sítios reais.'],
     ['#quizzes', 'quizzes', 'Quizzes', 'Com equipas ou com a turma toda.'],
     ['#arrastar', 'jogos', 'Jogos', 'Jogos rápidos e desafios em grupo.'],
     ['#bingo', 'bingo', 'Bingo de conceitos', 'Definições no quadro, cartões na mesa.'],
     ['#videos', 'videos', 'Vídeos', 'Curtos, com uma pergunta para a turma.'],
+    ['#lugares', 'lugares', 'Lugares', 'Fotografias de sítios reais.'],
     ['#caderno', 'caderno', 'Caderno', 'A matéria para passar do quadro.']
   ],
   imprimir: [
