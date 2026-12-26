@@ -171,7 +171,7 @@ function renderDesafios(app, parte) {
   if (d) return desAbrir(app, d, p[1]);
   var itens = desItens(), l = itens.filter(function (x) { return filtroPassa(x.anos, x.temas); });
   app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Desafios em grupo</h1><a class="btn o" href="#arrastar">← Jogos</a></div>' +
-    '<p class="imp-intro">Para boa parte da aula. Dá uma folha a cada grupo e projeta o problema. Os grupos debatem, decidem na folha e entregam-ta. Copias os códigos das folhas, tapados no ecrã, e mostras as soluções todas ao mesmo tempo. Em <b>Guia</b> tens as soluções e o que convém saber antes da aula.</p>' +
+    '<p class="imp-intro">Em <b>Guia</b> tens as soluções de cada desafio.</p>' +
     filtroHtml(itens) + (l.length ? desCartoes(l) : filtroVazio('desafios')) + '</div>';
   filtroLigar(app, function () { renderDesafios(app, ''); });
 }

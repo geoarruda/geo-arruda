@@ -10,6 +10,7 @@ O site é publicado pelo GitHub Pages a partir do ramo `main` deste repositório
 - Sem dependências nem passo de compilação: HTML, CSS e JavaScript simples, em ficheiros separados.
 - Não mudar ids de perguntas e quizzes já existentes, porque os resultados guardados referem-nos.
 - O site é usado e lido por vários professores: os textos servem para qualquer um deles e não falam de colegas nem de cargos (pedido do Nuno, 24/12/2026).
+- Não explicar aos professores como aplicar um jogo na aula: experimentam-no antes e decidem (pedido do Nuno, 26/12/2026). Ficam as regras de que os alunos precisam para jogar.
 
 ## Dados (Firebase)
 - O site no GitHub Pages guarda os dados no Firestore do projeto Firebase `geo-arruda` (plano gratuito Spark, sem cartão).
