@@ -56,7 +56,7 @@ var AVALIACOES = [
   { id: 'GEO_8ANO_QA04_ORGANIZACAO_CIDADES_B', tipo: 'QA', cobre: ['fix-plantas fix-solucoes'], nome: 'Organização e problemas das cidades: as funções', p: '70–79', tem: 'Funções urbanas em fotografias e a opinião de 100 moradores.', min: 40, pag: 2 },
   { id: 'GEO_8ANO_QA05_CIDADES_GERAL_A', tipo: 'QA', junta: 1, cobre: ['fix-rural-urbano fix-solucoes'], nome: 'Cidades: o essencial, em 30 minutos', p: '66–79', tem: 'O essencial, em versão curta: urbanização, plantas e problemas de Alcântara.', min: 30, pag: 2 },
   { id: 'GEO_8ANO_QA20_DOCUMENTOS_CIDADES_A', tipo: 'QA', junta: 1, cobre: ['fix-rural-urbano fix-solucoes'], nome: 'Cidades: da Rocinha à Baixa', p: '66–79', tem: 'A Rocinha, a Baixa e o Colombo, e a população de quatro cidades.', min: 45, pag: 2, novo: 1 },
-  { id: 'GEO_8ANO_FA01_CIDADES_A', tipo: 'FA', cobre: ['fix-rural-urbano fix-solucoes'], nome: 'Cidades: Portugal e o mundo', p: '66–79', tem: 'Urbanização em Portugal e no mundo, a área metropolitana e o teu bairro.', min: 45, pag: 4 },
+  { id: 'GEO_8ANO_FA01_CIDADES_A', tipo: 'FA', cobre: ['fix-portugal fix-solucoes'], nome: 'Cidades: Portugal e o mundo', p: '62–79', tem: 'Urbanização em Portugal e no mundo, a área metropolitana e o teu bairro.', min: 45, pag: 4 },
   { id: 'GEO_8ANO_FA02_CIDADES_B', tipo: 'FA', cobre: ['fix-rural-urbano fix-solucoes'], nome: 'Cidades: lugares de Lisboa', p: '66–79', tem: 'Três lugares de Lisboa, o preço do terreno e a função de cada área.', min: 45, pag: 4 },
   { id: 'GEO_8ANO_FA07_CIDADES_C', tipo: 'FA', cobre: ['fix-rural-urbano fix-solucoes'], nome: 'Cidades: uma obra para o bairro', p: '66–79', tem: 'Seis grandes cidades, a Rocinha e uma obra à escolha para o bairro.', min: 45, pag: 4, novo: 1 },
   { id: 'GEO_8ANO_QA06_RECURSOS_SETORES_A', tipo: 'QA', cobre: ['rec-naturais rec-ativa'], nome: 'Recursos e setores: profissões e consumo', p: '88–95', tem: 'Profissões, consumo sustentável e trabalhadores em três países.', min: 30, pag: 2 },
@@ -81,8 +81,8 @@ var AVALIACOES = [
   { id: 'GEO_8ANO_FA09_INDUSTRIA_SERVICOS_TRANSPORTES_C', tipo: 'FA', cobre: ['ind-transformadora tel-riscos'], nome: 'Indústria, serviços e transportes: a viagem a Évora', p: '152–209', tem: 'Exportações de Portugal, tipos de turismo e a viagem da turma a Évora.', min: 45, pag: 4, novo: 1 },
   { id: 'GEO_8ANO_QA23_REVISAO_GERAL_A', tipo: 'QA', nome: 'Revisão do 8.º ano, com cultura geral', tem: 'Revisão com cultura geral: uma vila que ganha e perde gente, e campo ou cidade.', min: 45, pag: 2, novo: 1 }
 ];
-/* Matérias que nenhuma questão-aula pergunta (visto pergunta a pergunta em 26/12/2026). A célula fica vazia. Ao fazer uma, tirar daqui. */
-var AVA_SEM_QA = ['map-perspetivas', 'fix-distribuicao', 'fix-repulsivas', 'fix-atrativas', 'gado-sustentavel', 'pes-fatores', 'ind-portugal', 'com-sustentavel'];
+/* Matérias que nenhuma questão-aula da coluna QA pergunta (visto pergunta a pergunta em 26/12/2026). A célula fica vazia. Ao fazer uma, tirar daqui. */
+var AVA_SEM_QA = ['fix-distribuicao', 'fix-repulsivas', 'fix-atrativas', 'min-petroleo', 'agr-mundo', 'gado-sustentavel', 'pes-fatores', 'ind-portugal', 'com-sustentavel', 'tra-redes'];
 var AVA = { ano: 7 };
 
 function avaLinha(nome, base, rotulo) {
