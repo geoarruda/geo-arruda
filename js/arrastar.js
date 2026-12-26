@@ -38,7 +38,6 @@ function renderArrastar(app, parte) {
     return duelos.some(function (x) { return x.id === id && passa(x); }) ? dueCartao(id) : '';
   }).join('');
   app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Jogos</h1></div>' +
-    '<p class="imp-intro">Primeiro, os jogos para qualquer matéria. Depois, os desafios em grupo e os jogos de cada ano.</p>' +
     filtroHtml(tudo) + (tudo.some(passa) ? '' : filtroVazio('jogos')) +
     (gerais ? '<h2 class="imp-g">Para qualquer matéria</h2><div class="grelha arr-gerais">' + gerais + '</div>' : '') +
     (des.some(passa) ? '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">👥</span> Desafios em grupo</h3><p>Um problema para boa parte da aula. Cada grupo debate, decide numa folha e defende a sua solução.</p></div><div class="acoes"><a class="btn p" href="#desafios">Abrir os desafios em grupo</a></div></article>' : '') +
