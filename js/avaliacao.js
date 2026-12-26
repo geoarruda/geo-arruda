@@ -1,13 +1,13 @@
 /* =====================================================================
    INSTRUMENTOS DE AVALIAÇÃO (Área do professor): questões-aula (QA) e fichas de avaliação (FA),
-   numa tabela por capítulo do Caderno: uma linha por matéria (as partes de CADERNO) e as colunas QA e Fichas.
+   numa lista por capítulo do Caderno: uma linha por prova, com os botões à vista (turma e NEE, cada uma com a sua correção).
    Cada entrada tem 8 ficheiros em avaliacao/: <id>, <id>_CORRECAO, <id>_ADAPTADA e <id>_ADAPTADA_CORRECAO, em .pdf e .docx.
    O ano lê-se no id: GEO_7ANO_… ou GEO_8ANO_…. Com novo: 1, a linha mostra «Nova».
-   cobre: os troços do Caderno que a prova cobre, cada um com a primeira e a última parte. A célula da prova abrange essas
-     linhas. Sem cobre: a matéria do ano todo.
-   junta: 1 numa QA que junta matérias que também têm QA própria: aparece na coluna das fichas.
+   cobre: os troços do Caderno que a prova cobre, cada um com a primeira e a última parte. Diz em que capítulo ela aparece;
+     se cobrir vários, fica em «Juntam vários capítulos», no fim do tema. Sem cobre: a matéria do ano todo.
+   junta: 1 numa QA que junta matérias que também têm QA própria: aparece depois das outras QA.
    nome: a matéria que cobre e, quando há outra igual, o que a distingue. p: páginas do manual dessa matéria.
-   tem: uma frase a dizer o que lá vem, que se vê ao abrir a prova.
+   tem: uma frase a dizer o que lá vem, que se vê ao passar o rato pela linha.
    ===================================================================== */
 var AVALIACOES = [
   { id: 'GEO_7ANO_QA01_PAISAGEM_A', tipo: 'QA', cobre: ['ter-geografia ter-mudanca'], nome: 'Paisagem: planos e tipos de paisagem', p: '10–25', tem: 'O miradouro, os planos da paisagem e fotografias do Evereste e de Lisboa.', min: 45, pag: 2 },
@@ -81,59 +81,51 @@ var AVALIACOES = [
   { id: 'GEO_8ANO_FA09_INDUSTRIA_SERVICOS_TRANSPORTES_C', tipo: 'FA', cobre: ['ind-transformadora tel-riscos'], nome: 'Indústria, serviços e transportes: a viagem a Évora', p: '152–209', tem: 'Exportações de Portugal, tipos de turismo e a viagem da turma a Évora.', min: 45, pag: 4, novo: 1 },
   { id: 'GEO_8ANO_QA23_REVISAO_GERAL_A', tipo: 'QA', nome: 'Revisão do 8.º ano, com cultura geral', tem: 'Revisão com cultura geral: uma vila que ganha e perde gente, e campo ou cidade.', min: 45, pag: 2, novo: 1 }
 ];
-/* Matérias que nenhuma questão-aula da coluna QA pergunta (visto pergunta a pergunta em 26/12/2026). A célula fica vazia. Ao fazer uma, tirar daqui. */
+/* Matérias que nenhuma questão-aula pergunta (visto pergunta a pergunta em 26/12/2026). O capítulo diz «Ainda sem QA». Ao fazer uma, tirar daqui. */
 var AVA_SEM_QA = ['fix-distribuicao', 'fix-repulsivas', 'fix-atrativas', 'min-petroleo', 'agr-mundo', 'gado-sustentavel', 'pes-fatores', 'ind-portugal', 'com-sustentavel', 'tra-redes'];
 var AVA = { ano: 7 };
 
-function avaLinha(nome, base, rotulo) {
-  var f = 'avaliacao/' + base;
-  return '<div class="ava-linha"><span>' + rotulo + '</span><a class="btn p s" href="' + f + '.pdf" target="_blank" rel="noopener" aria-label="PDF, ' + esc(nome) + ', ' + rotulo + '">PDF</a><a class="btn o s" href="' + f + '.docx" download aria-label="Word, ' + esc(nome) + ', ' + rotulo + '">Word</a></div>';
+/* Um grupo de botões da linha: a versão da turma ou a adaptada, cada uma com a sua correção. */
+function avaGrupo(a, sufixo, rotulo, nome) {
+  var f = 'avaliacao/' + a.id + sufixo, r = ', ' + esc(nome) + ', ' + rotulo + '"';
+  return '<span class="ava-g" role="group" aria-label="' + rotulo + '"><b>' + rotulo + '</b><a href="' + f + '.pdf" target="_blank" rel="noopener" aria-label="PDF' + r + '>PDF</a><a href="' + f + '.docx" download aria-label="Word' + r + '>Word</a><a class="cor" href="' + f + '_CORRECAO.pdf" target="_blank" rel="noopener" aria-label="Correção' + r + '>Correção</a></span>';
 }
-function avaAbrir(a) {
-  var tipo = a.tipo === 'FA' ? 'Ficha de avaliação' : 'Questão-aula', n = tipo + ', ' + a.nome;
-  abrirModal('<p class="ava-tipo">' + tipo + (a.p ? ' · ' + cadPag(a) : '') + ' · ' + a.min + ' minutos</p><h2>' + esc(a.nome) + '</h2><p>' + esc(a.tem) + '</p><div class="ava-det">' +
-    '<div><b>Prova</b>' + avaLinha(n, a.id, 'Turma') + avaLinha(n, a.id + '_ADAPTADA', 'NEE') + '</div>' +
-    '<div><b>Correção · só professor</b>' + avaLinha(n + ', correção', a.id + '_CORRECAO', 'Turma') + avaLinha(n + ', correção', a.id + '_ADAPTADA_CORRECAO', 'NEE') + '</div></div>' +
-    '<div class="barra-acoes"><button class="btn o" id="avaFechar">Fechar</button></div>', function () { $('#avaFechar').onclick = fecharModal; });
+/* A matéria que a prova cobre, numa linha: os nomes das partes ou, se forem muitas, a primeira e a última. */
+function avaCobre(partes) {
+  if (!partes.length) return '';
+  var nomes = partes.map(function (p) { return p.t; });
+  return esc(nomes.length <= 3 ? nomes.join(' · ') : 'De «' + nomes[0] + '» a «' + nomes[nomes.length - 1] + '»');
 }
-function avaBotoes(l, caps) {
-  return l.map(function (a) {
-    var c = caps && caps[a.id] || [], extra = c.length > 1 ? '<small class="caps">capítulos ' + c.slice(0, -1).join(', ') + ' e ' + c[c.length - 1] + '</small>' : '';
-    return '<button class="ava-b" data-ava="' + a.id + '">' + (a.junta ? '<small class="qa">QA</small> ' : '') + esc(a.nome) + (a.novo ? ' <small>Nova</small>' : '') + extra + '</button>';
-  }).join('');
-}
-/* A tabela de um capítulo: matéria, QA e fichas. As linhas seguidas com as mesmas provas partilham a célula. */
-function avaTabela(partes, provasDe, caps) {
-  var colunas = [function (a) { return a.tipo === 'QA' && !a.junta; }, function (a) { return a.tipo === 'FA' || a.junta; }].map(function (serve, c) {
-    var cel = [], ant = null;
-    partes.forEach(function (p) {
-      var l = c === 0 && AVA_SEM_QA.indexOf(p.id) >= 0 ? [] : provasDe[p.id].filter(serve), k = l.map(function (a) { return a.id; }).join();
-      if (ant && ant.k === k) { ant.n++; cel.push(null); } else cel.push(ant = { k: k, l: l, n: 1 });
-    });
-    return cel.map(function (x) { return !x ? '' : '<td rowspan="' + x.n + '">' + avaBotoes(x.l, caps) + '</td>'; });
-  });
-  return '<table class="ava-tab"><thead><tr><th scope="col">Matéria</th><th scope="col">QA</th><th scope="col">Fichas</th></tr></thead><tbody>' + partes.map(function (p, i) {
-    return '<tr><th scope="row">' + esc(p.t) + ' <span class="pg">' + cadPag(p) + '</span></th>' + colunas[0][i] + colunas[1][i] + '</tr>';
-  }).join('') + '</tbody></table>';
+function avaProva(a, partes, caps) {
+  var ficha = a.tipo === 'FA', nome = (ficha ? 'Ficha de avaliação' : 'Questão-aula') + ', ' + a.nome, varios = caps.length > 1;
+  var sub = [varios ? 'Capítulos ' + caps.slice(0, -1).join(', ') + ' e ' + caps[caps.length - 1] : '', a.p ? cadPag(a) : '', varios ? '' : avaCobre(partes)].filter(Boolean).join(' · ');
+  return '<li class="ava-p" title="' + esc(a.tem) + '"><span class="ava-t' + (ficha ? ' fa' : '') + '">' + (ficha ? 'Ficha' : 'QA') + '</span><div class="ava-n"><b>' + esc(a.nome) + '</b>' + (a.novo ? ' <small class="nova">Nova</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</div>' +
+    '<div class="ava-gs">' + avaGrupo(a, '', 'Turma', nome) + avaGrupo(a, '_ADAPTADA', 'NEE', nome) + '</div></li>';
 }
 function vistaAvaliacao(pc) {
-  var temas = CADERNO.filter(function (t) { return t.ano === AVA.ano; }), l = AVALIACOES.filter(function (a) { return a.id.indexOf('GEO_' + AVA.ano + 'ANO_') === 0; });
-  var linhas = [], provasDe = {}, caps = {};
-  temas.forEach(function (t) { t.sub.forEach(function (s) { s.partes.forEach(function (p) { linhas.push({ id: p.id, n: s.n }); provasDe[p.id] = []; }); }); });
-  l.forEach(function (a) {
-    caps[a.id] = [];
+  var temas = CADERNO.filter(function (t) { return t.ano === AVA.ano; }), linhas = [];
+  temas.forEach(function (t, k) { t.sub.forEach(function (s) { s.partes.forEach(function (p) { linhas.push({ p: p, n: s.n, k: k, i: linhas.length }); }); }); });
+  /* cada prova aparece uma só vez: no seu capítulo ou, se juntar vários, no fim do tema da última matéria que cobre */
+  var l = AVALIACOES.filter(function (a) { return a.id.indexOf('GEO_' + AVA.ano + 'ANO_') === 0; }).map(function (a) {
+    var pos = [];
     (a.cobre || []).forEach(function (c) {
-      var x = c.split(' '), de = linhas.findIndex(function (y) { return y.id === x[0]; }), ate = linhas.findIndex(function (y) { return y.id === x[1]; });
-      linhas.slice(de, ate + 1).forEach(function (y) { provasDe[y.id].push(a); if (caps[a.id].indexOf(y.n) < 0) caps[a.id].push(y.n); });
+      var x = c.split(' '), onde = function (id) { return linhas.findIndex(function (y) { return y.p.id === id; }); };
+      pos = pos.concat(linhas.slice(onde(x[0]), onde(x[1]) + 1));
     });
-  });
+    var caps = pos.map(function (y) { return y.n; }).filter(function (n, i, v) { return v.indexOf(n) === i; }), fim = pos[pos.length - 1];
+    return { ordem: a.tipo === 'FA' ? 2 : a.junta ? 1 : 0, de: fim ? pos[0].i : 0, ate: fim ? fim.i : 0, k: fim ? fim.k : -1, n: caps.length === 1 ? caps[0] : 0, html: avaProva(a, pos.map(function (y) { return y.p; }), caps) };
+  }).sort(function (x, y) { return x.ordem - y.ordem || x.de - y.de || x.ate - y.ate; });
+  var lista = function (k, n) {
+    var v = l.filter(function (x) { return x.k === k && x.n === n; });
+    return v.length ? '<ul class="ava-l">' + v.map(function (x) { return x.html; }).join('') + '</ul>' : '';
+  };
   pc.innerHTML = '<div class="ava-ind"><div class="filtros">' + [7, 8].map(function (n) { return '<button class="chip' + (AVA.ano === n ? ' on' : '') + '" data-anoava="' + n + '" aria-pressed="' + (AVA.ano === n) + '">' + n + '.º ano</button>'; }).join('') + '</div>' +
-    '<p class="imp-intro">Pela ordem do manual. Abre um capítulo e clica numa prova. Cada prova está ao lado das matérias que cobre. As que cobrem mais do que um capítulo aparecem em todos eles.</p>' +
-    temas.map(function (t) {
+    temas.map(function (t, k) {
+      var varios = lista(k, 0);
       return '<section><h2><small>' + t.tema + '</small>' + esc(t.nome) + '</h2>' + t.sub.map(function (s) {
-        return '<details class="cad-sub"><summary>' + s.n + '. ' + esc(s.nome) + '</summary>' + avaTabela(s.partes, provasDe, caps) + '</details>';
-      }).join('') + '</section>';
-    }).join('') + '<section><h2>Matéria do ano todo</h2><div class="ava-ano">' + avaBotoes(l.filter(function (a) { return !a.cobre; })) + '</div></section></div>';
+        var falta = s.partes.filter(function (p) { return AVA_SEM_QA.indexOf(p.id) >= 0; }).map(function (p) { return esc(p.t); });
+        return '<h3>' + s.n + '. ' + esc(s.nome) + '</h3>' + (lista(k, s.n) || '<p class="ava-falta">As provas estão mais abaixo, em «Juntam vários capítulos».</p>') + (falta.length ? '<p class="ava-falta"><b>Ainda sem QA:</b> ' + falta.join(' · ') + '</p>' : '');
+      }).join('') + (varios ? '<h3>Juntam vários capítulos</h3>' + varios : '') + '</section>';
+    }).join('') + '<section><h2>Matéria do ano todo</h2>' + lista(-1, 0) + '</section></div>';
   $$('[data-anoava]', pc).forEach(function (b) { b.onclick = function () { AVA.ano = +b.dataset.anoava; vistaAvaliacao(pc); }; });
-  $$('[data-ava]', pc).forEach(function (b) { b.onclick = function () { avaAbrir(l.filter(function (a) { return a.id === b.dataset.ava; })[0]); }; });
 }
