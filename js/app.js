@@ -101,18 +101,18 @@ var ATALHOS = {
   projetar: [
     ['#mapas', 'mapas', 'Mapas', 'Continentes, natalidade, IDH e outros.'],
     ['#portugal', 'portugal', 'Mapa de Portugal', 'Liga camadas: comboios, rios, castelos.'],
-    ['#lugares', 'lugares', 'Lugares', 'Fotografias de sítios reais.'],
     ['#quizzes', 'quizzes', 'Quizzes', 'Com equipas ou com a turma toda.'],
     ['#arrastar', 'jogos', 'Jogos', 'Jogos rápidos e desafios em grupo.'],
     ['#bingo', 'bingo', 'Bingo de conceitos', 'Definições no quadro, cartões na mesa.'],
     ['#videos', 'videos', 'Vídeos', 'Curtos, com uma pergunta para a turma.'],
+    ['#lugares', 'lugares', 'Lugares', 'Fotografias de sítios reais.'],
     ['#caderno', 'caderno', 'Caderno', 'A matéria para passar do quadro.']
   ],
   imprimir: [
     ['#fichas', 'fichas', 'Fichas de aula', 'Com soluções. Inclui os Murdokus.'],
-    ['#espacos', 'espacos', 'Caderno com espaços', 'A matéria para completar.'],
+    ['#imprimir', 'imprimir', 'Mapas para imprimir', 'Mudos ou com nomes.'],
     ['#bingo', 'bingo', 'Cartões do bingo', 'Folhas A4 para cortar.'],
-    ['#imprimir', 'imprimir', 'Mapas para imprimir', 'Mudos ou com nomes.']
+    ['#espacos', 'espacos', 'Caderno com espaços', 'A matéria para completar.']
   ]
 };
 /* Os Links têm entrada própria no menu; no Início, os dois mais usados abrem logo (pedido do Nuno, 23/12/2026). */
