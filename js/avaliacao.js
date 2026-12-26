@@ -1,5 +1,5 @@
 /* =====================================================================
-   AVALIAÇÃO (Área do professor): questões-aula (QA) e fichas de avaliação (FA), arrumadas por conteúdo.
+   INSTRUMENTOS DE AVALIAÇÃO (Área do professor): questões-aula (QA) e fichas de avaliação (FA), arrumadas por conteúdo.
    Cada entrada tem 8 ficheiros em avaliacao/: <id>, <id>_CORRECAO, <id>_ADAPTADA e <id>_ADAPTADA_CORRECAO, em .pdf e .docx.
    O ano lê-se no id: GEO_7ANO_… ou GEO_8ANO_…. Com novo: 1, o cartão mostra a etiqueta «Nova».
    ===================================================================== */
@@ -89,7 +89,7 @@ function avaCartao(a) {
 }
 function vistaAvaliacao(pc) {
   var l = AVALIACOES.filter(function (a) { return a.tipo === AVA.tipo && a.id.indexOf('GEO_' + AVA.ano + 'ANO_') === 0; }), unicos = function (v, c) { return v.map(function (x) { return x[c]; }).filter(function (x, i, t) { return t.indexOf(x) === i; }); };
-  pc.innerHTML = '<div class="filtros">' + ['7', '8'].map(function (n) { return '<button class="chip' + (AVA.ano === n ? ' on' : '') + '" data-anoava="' + n + '" aria-pressed="' + (AVA.ano === n) + '">' + n + '.º ano</button>'; }).join('') + '</div><div class="filtros">' + [['QA', 'QA'], ['FA', 'Fichas de avaliação']].map(function (t) { return '<button class="chip' + (AVA.tipo === t[0] ? ' on' : '') + '" data-tipo="' + t[0] + '" aria-pressed="' + (AVA.tipo === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+  pc.innerHTML = '<div class="filtros">' + ['7', '8'].map(function (n) { return '<button class="chip' + (AVA.ano === n ? ' on' : '') + '" data-anoava="' + n + '" aria-pressed="' + (AVA.ano === n) + '">' + n + '.º ano</button>'; }).join('') + '</div><div class="filtros">' + [['QA', 'Questões-aula'], ['FA', 'Fichas de avaliação']].map(function (t) { return '<button class="chip' + (AVA.tipo === t[0] ? ' on' : '') + '" data-tipo="' + t[0] + '" aria-pressed="' + (AVA.tipo === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
     '<p class="imp-intro">O PDF abre pronto a imprimir (frente e verso) e o Word descarrega-se para mudares o que quiseres. Os exemplares A, B e C têm perguntas diferentes sobre a mesma matéria. As provas com a etiqueta «Nova» são as mais recentes e vão da pergunta mais fácil para a mais exigente.</p>' +
     unicos(l, 'bloco').map(function (b) {
       var x = l.filter(function (a) { return a.bloco === b; });
