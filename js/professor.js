@@ -510,8 +510,8 @@ function vistaDocumentos(pc) {
   var d = cfgPriv().docs || (Dados.col.config.geral || {}).docs || {};
   var ok = /^https:\/\//.test(d.url || '');
   var bloco = function (titulo, h) { return '<section class="def-bloco"><h2>' + titulo + '</h2>' + h + '</section>'; };
-  pc.innerHTML = bloco('Aplicações da escola', escolaHtml()) +
-    bloco('Documento base da escola', '<div class="cartao doc-modelo"><img src="modelos/modelo-documento-escola.png" alt="Folha em branco com o cabeçalho e o rodapé da escola"><div><p>Folha A4 em branco, com o cabeçalho e o rodapé do agrupamento. Descarrega, escreve o título e guarda com outro nome.</p><div class="acoes"><a class="btn p" href="modelos/modelo-documento-escola.docx" download>Descarregar Word</a></div></div></div>') +
+  pc.innerHTML = bloco('Documento base da escola', '<div class="cartao doc-modelo"><img src="modelos/modelo-documento-escola.png" alt="Folha em branco com o cabeçalho e o rodapé da escola"><div><p>Folha A4 em branco, com o cabeçalho e o rodapé do agrupamento. Descarrega, escreve o título e guarda com outro nome.</p><div class="acoes"><a class="btn p" href="modelos/modelo-documento-escola.docx" download>Descarregar Word</a></div></div></div>') +
+    bloco('Aplicações da escola', escolaHtml()) +
     bloco(ok ? esc(d.nome || 'Pasta de documentos') : 'Pasta de documentos',
       (ok ? '<p class="def-frase">Abre numa janela nova. Pede o início de sessão da tua conta, se ainda não estiveres ligado nesse computador.</p><p><a class="btn p" href="' + esc(d.url) + '" target="_blank" rel="noopener">Abrir os documentos</a></p>' :
         '<p class="def-frase">Ainda não há uma pasta ligada. Pode ser uma pasta do OneDrive ou do Google Drive.</p>') +
