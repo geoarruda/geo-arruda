@@ -110,9 +110,9 @@ var ATALHOS = {
   ],
   imprimir: [
     ['#fichas', 'fichas', 'Fichas de aula', 'Com soluções. Inclui os Murdokus.'],
-    ['#espacos', 'espacos', 'Caderno com espaços', 'A matéria para completar.'],
+    ['#imprimir', 'imprimir', 'Mapas para imprimir', 'Mudos ou com nomes.'],
     ['#bingo', 'bingo', 'Cartões do bingo', 'Folhas A4 para cortar.'],
-    ['#imprimir', 'imprimir', 'Mapas para imprimir', 'Mudos ou com nomes.']
+    ['#espacos', 'espacos', 'Caderno com espaços', 'A matéria para completar.']
   ]
 };
 /* Os Links têm entrada própria no menu; no Início, os dois mais usados abrem logo (pedido do Nuno, 23/12/2026). */
