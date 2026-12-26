@@ -1,119 +1,139 @@
 /* =====================================================================
    INSTRUMENTOS DE AVALIAÇÃO (Área do professor): questões-aula (QA) e fichas de avaliação (FA),
-   num índice igual ao dos «Apontamentos de caderno»: os mesmos temas e capítulos, uma prova por linha.
+   numa tabela por capítulo do Caderno: uma linha por matéria (as partes de CADERNO) e as colunas QA e Fichas.
    Cada entrada tem 8 ficheiros em avaliacao/: <id>, <id>_CORRECAO, <id>_ADAPTADA e <id>_ADAPTADA_CORRECAO, em .pdf e .docx.
    O ano lê-se no id: GEO_7ANO_… ou GEO_8ANO_…. Com novo: 1, a linha mostra «Nova».
-   tema e caps: o tema e os capítulos do Caderno (CADERNO) que a prova cobre. caps vazio: a matéria do ano todo.
-     Em cada tema vêm primeiro as QA, por capítulo, e no fim o bloco das fichas de avaliação. Uma prova de vários
-     capítulos (ou temas) fica no último que cobre, que é quando a matéria já está toda dada.
+   cobre: os troços do Caderno que a prova cobre, cada um com a primeira e a última parte. A célula da prova abrange essas
+     linhas. Sem cobre: a matéria do ano todo.
+   junta: 1 numa QA que junta matérias que também têm QA própria: aparece na coluna das fichas.
    nome: a matéria que cobre e, quando há outra igual, o que a distingue. p: páginas do manual dessa matéria.
-   tem: uma frase a dizer o que lá vem, que se vê ao abrir a linha.
+   tem: uma frase a dizer o que lá vem, que se vê ao abrir a prova.
    ===================================================================== */
 var AVALIACOES = [
-  { id: 'GEO_7ANO_QA01_PAISAGEM_A', tipo: 'QA', tema: 1, caps: [1], nome: 'Paisagem: planos e tipos de paisagem', p: '10–25', tem: 'O miradouro, os planos da paisagem e fotografias do Evereste e de Lisboa.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA02_PAISAGEM_B', tipo: 'QA', tema: 1, caps: [1], nome: 'Paisagem: as paisagens em mudança', p: '10–25', tem: 'Alcântara em 1917 e em 2010, e a paisagem à porta da escola.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA03_MAPAS_A', tipo: 'QA', tema: 1, caps: [2], nome: 'Mapas: elementos e mapa mental', p: '30–47 e 54–55', tem: 'Para que serve cada mapa, globo ou planta, e o caminho desenhado de memória.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA04_MAPAS_B', tipo: 'QA', tema: 1, caps: [2], nome: 'Mapas: mapa topográfico e projeções', p: '30–47 e 54–55', tem: 'As cores do mapa topográfico e as deformações dos planisférios.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA05_ESCALAS_A', tipo: 'QA', tema: 1, caps: [2], nome: 'Escalas: cálculo de distâncias', p: '48–53', tem: 'Passar de centímetros para quilómetros e somar um caminho.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA06_ESCALAS_B', tipo: 'QA', tema: 1, caps: [2], nome: 'Escalas: escala gráfica', p: '48–53', tem: 'A escala gráfica e uma tabela com distâncias a partir de Lisboa.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA21_DOCUMENTOS_PAISAGEM_A', tipo: 'QA', tema: 1, caps: [1, 2], nome: 'Paisagem, mapas e escalas: a ilha e o bairro', p: '10–55', tem: 'Fotografias, um texto, a planta de um bairro e o mapa de uma ilha.', min: 45, pag: 2, novo: 1 },
-  { id: 'GEO_7ANO_FA01_PAISAGEM_MAPAS_A', tipo: 'FA', tema: 1, caps: [1, 2], nome: 'Paisagem, mapas e escalas: Alcântara ontem e hoje', p: '10–55', tem: 'Alcântara ontem e hoje, a Gronelândia no mapa e o passeio da Sara.', min: 45, pag: 4 },
-  { id: 'GEO_7ANO_FA02_PAISAGEM_MAPAS_B', tipo: 'FA', tema: 1, caps: [1, 2], nome: 'Paisagem, mapas e escalas: a aldeia e a barragem', p: '10–55', tem: 'A aldeia que ficou debaixo de água, fotografias do Evereste e de Lisboa, e a escala gráfica.', min: 45, pag: 4 },
-  { id: 'GEO_7ANO_FA09_PAISAGEM_MAPAS_C', tipo: 'FA', tema: 1, caps: [1, 2], nome: 'Paisagem, mapas e escalas: o passeio à praia', p: '10–55', tem: 'Três paisagens da Península Ibérica e a Rita, que tem uma hora para chegar à praia.', min: 45, pag: 4, novo: 1 },
-  { id: 'GEO_7ANO_QA07_LOCALIZACAO_A', tipo: 'QA', tema: 1, caps: [3], nome: 'Localização: rosa dos ventos e coordenadas', p: '60–69', tem: 'Completar a rosa dos ventos e escrever coordenadas.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA08_LOCALIZACAO_B', tipo: 'QA', tema: 1, caps: [3], nome: 'Localização: relativa e absoluta', p: '60–69', tem: 'Encontrar o norte de noite, um caminho no bairro e dois aviões.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA09_CONTINENTES_UE_A', tipo: 'QA', tema: 1, caps: [3], nome: 'Continentes e União Europeia: mapas', p: '72–87', tem: 'O mapa da União Europeia e o dos oceanos.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA10_CONTINENTES_UE_B', tipo: 'QA', tema: 1, caps: [3], nome: 'Continentes e União Europeia: áreas e viagens', p: '72–87', tem: 'A área dos continentes, numa tabela, e as viagens da Ana.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA22_DOCUMENTOS_LOCALIZACAO_A', tipo: 'QA', tema: 1, caps: [3], nome: 'Localização, continentes e União Europeia: a viagem do navio', p: '60–87', tem: 'A viagem de um navio e países para reconhecer pelo contorno.', min: 45, pag: 2, novo: 1 },
-  { id: 'GEO_7ANO_FA03_LOCALIZACAO_CONTINENTES_A', tipo: 'FA', tema: 1, caps: [3], nome: 'Localização, continentes e União Europeia: a aldeia do interior', p: '60–87', tem: 'Completar a rosa dos ventos e a ajuda da União Europeia a uma aldeia.', min: 45, pag: 4 },
-  { id: 'GEO_7ANO_FA04_LOCALIZACAO_CONTINENTES_B', tipo: 'FA', tema: 1, caps: [3], nome: 'Localização, continentes e União Europeia: viver noutro país', p: '60–87', tem: 'Um cinema para desenhar no mapa, a área dos continentes e viver em França ou no Brasil.', min: 45, pag: 4 },
-  { id: 'GEO_7ANO_FA10_LOCALIZACAO_CONTINENTES_C', tipo: 'FA', tema: 1, caps: [3], nome: 'Localização, continentes e União Europeia: o navio que pediu ajuda', p: '60–87', tem: 'O bairro da Sara, seis pontos no planisfério e o navio que pediu ajuda.', min: 45, pag: 4, novo: 1 },
-  { id: 'GEO_7ANO_QA11_CLIMA_A', tipo: 'QA', tema: 2, caps: [1], nome: 'Clima: o gráfico de Lisboa', p: '98–109', tem: 'O gráfico de Lisboa, a amplitude térmica e a temperatura média.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA12_CLIMA_B', tipo: 'QA', tema: 2, caps: [1], nome: 'Clima: o gráfico de Moscovo', p: '98–109', tem: 'O gráfico de Moscovo e a zona climática de cinco lugares.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA13_BIOMAS_A', tipo: 'QA', tema: 2, caps: [1], nome: 'Formações vegetais: reconhecer e proteger', p: '106–113', tem: 'Reconhecer fotografias e resistir ao verão seco.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA14_BIOMAS_B', tipo: 'QA', tema: 2, caps: [1], nome: 'Formações vegetais: adaptações e savana', p: '106–113', tem: 'A savana, as adaptações das plantas e a ordem do Equador ao polo.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA23_DOCUMENTOS_CLIMA_A', tipo: 'QA', tema: 2, caps: [1], nome: 'Clima e formações vegetais: seis cidades', p: '98–113', tem: 'A chuva em seis cidades, uma tabela de temperaturas e a desflorestação.', min: 45, pag: 2, novo: 1 },
-  { id: 'GEO_7ANO_FA05_CLIMA_VEGETACAO_A', tipo: 'FA', tema: 2, caps: [1], nome: 'Clima e formações vegetais: Lisboa e Manaus', p: '98–113', tem: 'Os gráficos de Lisboa e de Manaus, e a floresta do Brasil.', min: 45, pag: 4 },
-  { id: 'GEO_7ANO_FA06_CLIMA_VEGETACAO_B', tipo: 'FA', tema: 2, caps: [1], nome: 'Clima e formações vegetais: Moscovo e Cairo', p: '98–113', tem: 'Os gráficos de Moscovo e do Cairo, e a floresta de uma aldeia.', min: 45, pag: 4 },
-  { id: 'GEO_7ANO_FA11_CLIMA_VEGETACAO_C', tipo: 'FA', tema: 2, caps: [1], nome: 'Clima e formações vegetais: Lisboa e Cairo', p: '98–113', tem: 'Os gráficos de Lisboa e do Cairo, e a escolha da viagem da Marta.', min: 45, pag: 4, novo: 1 },
-  { id: 'GEO_7ANO_QA15_RELEVO_A', tipo: 'QA', tema: 2, caps: [2], nome: 'Relevo: formas e altitudes', p: '118–125', tem: 'Planície e montanha, e ler altitudes num mapa e num perfil.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA16_RELEVO_B', tipo: 'QA', tema: 2, caps: [2], nome: 'Relevo: curvas de nível e montanhas do mundo', p: '118–125', tem: 'Explicar as curvas de nível e situar as cadeias montanhosas.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA17_RIOS_A', tipo: 'QA', tema: 2, caps: [2], nome: 'Rios: bacia hidrográfica e barragens', p: '126–139', tem: 'As partes de uma bacia hidrográfica, o vale, as barragens e poupar água.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA18_RIOS_B', tipo: 'QA', tema: 2, caps: [2], nome: 'Rios: leitos, cheias e rios do mundo', p: '126–139', tem: 'Os leitos, as cheias, a poluição e os grandes rios do mundo.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA19_LITORAL_A', tipo: 'QA', tema: 2, caps: [2], nome: 'Litoral: o recuo de uma arriba', p: '140–151', tem: 'O recuo de uma arriba e uma praia que perde areia.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA20_LITORAL_B', tipo: 'QA', tema: 2, caps: [2], nome: 'Litoral: formas de areia', p: '140–151', tem: 'As formas de acumulação de areia e os cuidados na praia.', min: 45, pag: 2 },
-  { id: 'GEO_7ANO_QA24_DOCUMENTOS_RELEVO_A', tipo: 'QA', tema: 2, caps: [2], nome: 'Relevo, rios e litoral: montanhas e rios', p: '118–151', tem: 'Cinco montanhas, quatro rios, um troço de costa e uma casa junto ao rio.', min: 45, pag: 2, novo: 1 },
-  { id: 'GEO_7ANO_FA07_RELEVO_RIOS_LITORAL_A', tipo: 'FA', tema: 2, caps: [2], nome: 'Relevo, rios e litoral: a ação da água', p: '118–151', tem: 'Curvas de nível, a forma do vale e o recuo de uma arriba.', min: 45, pag: 4 },
-  { id: 'GEO_7ANO_FA08_RELEVO_RIOS_LITORAL_B', tipo: 'FA', tema: 2, caps: [2], nome: 'Relevo, rios e litoral: viver com o perigo', p: '118–151', tem: 'Cadeias montanhosas, os leitos do rio e uma praia que perde areia.', min: 45, pag: 4 },
-  { id: 'GEO_7ANO_FA12_RELEVO_RIOS_LITORAL_C', tipo: 'FA', tema: 2, caps: [2], nome: 'Relevo, rios e litoral: onde construir a casa', p: '118–151', tem: 'Cinco montanhas, as barragens e o melhor lugar para construir uma casa.', min: 45, pag: 4, novo: 1 },
-  { id: 'GEO_7ANO_QA25_REVISAO_GERAL_A', tipo: 'QA', tema: 2, caps: [], nome: 'Revisão do 7.º ano, com cultura geral', tem: 'Revisão com cultura geral: monumentos, países, oceanos e uma viagem à escolha.', min: 45, pag: 2, novo: 1 },
-  { id: 'GEO_8ANO_QA18_POPULACAO_A', tipo: 'QA', tema: 1, caps: [1], nome: 'População: natalidade, pirâmides e crescimento', p: '10–31', tem: 'Natalidade em seis países, pirâmides etárias e crescimento natural.', min: 45, pag: 2, novo: 1 },
-  { id: 'GEO_8ANO_QA19_MIGRACOES_A', tipo: 'QA', tema: 1, caps: [2, 3], nome: 'Migrações e diversidade cultural', p: '36–55', tem: 'O saldo migratório, a família da Djamila e um colega novo na turma.', min: 45, pag: 2, novo: 1 },
-  { id: 'GEO_8ANO_FA10_POPULACAO_MIGRACOES_A', tipo: 'FA', tema: 1, caps: [1, 2, 3], nome: 'População, migrações e diversidade cultural', p: '10–55', tem: 'Pirâmides etárias, fluxos migratórios e uma vila do interior.', min: 45, pag: 4, novo: 1 },
-  { id: 'GEO_8ANO_QA01_URBANIZACAO_A', tipo: 'QA', tema: 1, caps: [4], nome: 'Urbanização: do campo para a cidade', p: '66–69', tem: 'Cinco países comparados e a família da Rita, que foi viver para a Amadora.', min: 30, pag: 2 },
-  { id: 'GEO_8ANO_QA02_URBANIZACAO_B', tipo: 'QA', tema: 1, caps: [4], nome: 'Urbanização: áreas metropolitanas', p: '66–69', tem: 'A evolução desde 1960 e as viagens de todos os dias à volta de Lisboa.', min: 30, pag: 2 },
-  { id: 'GEO_8ANO_QA03_ORGANIZACAO_CIDADES_A', tipo: 'QA', tema: 1, caps: [4], nome: 'Organização e problemas das cidades: Baixa e Alfama', p: '70–79', tem: 'A Baixa e Alfama, e a função de cada área da cidade.', min: 40, pag: 2 },
-  { id: 'GEO_8ANO_QA04_ORGANIZACAO_CIDADES_B', tipo: 'QA', tema: 1, caps: [4], nome: 'Organização e problemas das cidades: as funções', p: '70–79', tem: 'Funções urbanas em fotografias e a opinião de 100 moradores.', min: 40, pag: 2 },
-  { id: 'GEO_8ANO_QA05_CIDADES_GERAL_A', tipo: 'QA', tema: 1, caps: [4], nome: 'Cidades: o essencial, em 30 minutos', p: '66–79', tem: 'O essencial, em versão curta: urbanização, plantas e problemas de Alcântara.', min: 30, pag: 2 },
-  { id: 'GEO_8ANO_QA20_DOCUMENTOS_CIDADES_A', tipo: 'QA', tema: 1, caps: [4], nome: 'Cidades: da Rocinha à Baixa', p: '66–79', tem: 'A Rocinha, a Baixa e o Colombo, e a população de quatro cidades.', min: 45, pag: 2, novo: 1 },
-  { id: 'GEO_8ANO_FA01_CIDADES_A', tipo: 'FA', tema: 1, caps: [4], nome: 'Cidades: Portugal e o mundo', p: '66–79', tem: 'Urbanização em Portugal e no mundo, a área metropolitana e o teu bairro.', min: 45, pag: 4 },
-  { id: 'GEO_8ANO_FA02_CIDADES_B', tipo: 'FA', tema: 1, caps: [4], nome: 'Cidades: lugares de Lisboa', p: '66–79', tem: 'Três lugares de Lisboa, o preço do terreno e a função de cada área.', min: 45, pag: 4 },
-  { id: 'GEO_8ANO_FA07_CIDADES_C', tipo: 'FA', tema: 1, caps: [4], nome: 'Cidades: uma obra para o bairro', p: '66–79', tem: 'Seis grandes cidades, a Rocinha e uma obra à escolha para o bairro.', min: 45, pag: 4, novo: 1 },
-  { id: 'GEO_8ANO_QA06_RECURSOS_SETORES_A', tipo: 'QA', tema: 2, caps: [1], nome: 'Recursos e setores: profissões e consumo', p: '88–95', tem: 'Profissões, consumo sustentável e trabalhadores em três países.', min: 30, pag: 2 },
-  { id: 'GEO_8ANO_QA07_RECURSOS_SETORES_B', tipo: 'QA', tema: 2, caps: [1], nome: 'Recursos e setores: energia e desemprego', p: '88–95', tem: 'Energias renováveis, desemprego e petróleo.', min: 30, pag: 2 },
-  { id: 'GEO_8ANO_QA08_AGRICULTURA_A', tipo: 'QA', tema: 2, caps: [2], nome: 'Agricultura e pecuária: os campos e a estufa', p: '106–127', tem: 'Dois campos vistos de cima, a estufa e os pesticidas.', min: 40, pag: 2 },
-  { id: 'GEO_8ANO_QA09_AGRICULTURA_B', tipo: 'QA', tema: 2, caps: [2], nome: 'Agricultura e pecuária: duas quintas', p: '106–127', tem: 'Duas quintas comparadas e a agricultura biológica.', min: 40, pag: 2 },
-  { id: 'GEO_8ANO_QA10_PESCA_FLORESTA_MINAS_A', tipo: 'QA', tema: 2, caps: [2], nome: 'Pesca, floresta e minas: a pesca', p: '98–105 e 128–145', tem: 'Mais centrada na pesca: aquacultura, quotas e defeso.', min: 40, pag: 2 },
-  { id: 'GEO_8ANO_QA11_PESCA_FLORESTA_MINAS_B', tipo: 'QA', tema: 2, caps: [2], nome: 'Pesca, floresta e minas: o montado e a mina', p: '98–105 e 128–145', tem: 'O montado e a cortiça, e uma mina perto da aldeia.', min: 40, pag: 2 },
-  { id: 'GEO_8ANO_QA21_DOCUMENTOS_RECURSOS_A', tipo: 'QA', tema: 2, caps: [1, 2], nome: 'Recursos e setor primário: o caminho do pão', p: '88–145', tem: 'O caminho do pão, duas quintas e um tomate que veio de avião.', min: 45, pag: 2, novo: 1 },
-  { id: 'GEO_8ANO_FA03_RECURSOS_SETOR_PRIMARIO_A', tipo: 'FA', tema: 2, caps: [1, 2], nome: 'Recursos e setor primário: a mina de cobre', p: '88–145', tem: 'Trabalhadores em três países, uma mina de cobre e os incêndios.', min: 45, pag: 4 },
-  { id: 'GEO_8ANO_FA04_RECURSOS_SETOR_PRIMARIO_B', tipo: 'FA', tema: 2, caps: [1, 2], nome: 'Recursos e setor primário: água e aquacultura', p: '88–145', tem: 'A água gasta em casa, duas formas de criar galinhas e a aquacultura.', min: 45, pag: 4 },
-  { id: 'GEO_8ANO_FA08_RECURSOS_SETOR_PRIMARIO_C', tipo: 'FA', tema: 2, caps: [1, 2], nome: 'Recursos e setor primário: quatro barcos', p: '88–145', tem: 'Agricultores em seis países, quintas com vacas e quatro barcos na mesma baía.', min: 45, pag: 4, novo: 1 },
-  { id: 'GEO_8ANO_QA12_INDUSTRIA_A', tipo: 'QA', tema: 2, caps: [3], nome: 'Indústria: onde pôr a fábrica', p: '152–163', tem: 'O melhor lugar para uma fábrica e uma fábrica que muda de país.', min: 30, pag: 2 },
-  { id: 'GEO_8ANO_QA13_INDUSTRIA_B', tipo: 'QA', tema: 2, caps: [3], nome: 'Indústria: os países emergentes', p: '152–163', tem: 'Os países emergentes e a escolha de um país para a fábrica.', min: 40, pag: 2 },
-  { id: 'GEO_8ANO_QA14_COMERCIO_TURISMO_A', tipo: 'QA', tema: 2, caps: [4], nome: 'Comércio e turismo: exportações e Alfama', p: '166–183', tem: 'Exportações e importações de Portugal, e o turismo em Alfama.', min: 40, pag: 2 },
-  { id: 'GEO_8ANO_QA15_COMERCIO_TURISMO_B', tipo: 'QA', tema: 2, caps: [4], nome: 'Comércio e turismo: balança comercial', p: '166–183', tem: 'Calcular a balança comercial e a queda do turismo em 2020.', min: 40, pag: 2 },
-  { id: 'GEO_8ANO_QA16_TRANSPORTES_A', tipo: 'QA', tema: 2, caps: [5], nome: 'Transportes: escolher o melhor transporte', p: '188–209', tem: 'Vantagens de cada transporte e o uso do automóvel.', min: 30, pag: 2 },
-  { id: 'GEO_8ANO_QA17_TRANSPORTES_B', tipo: 'QA', tema: 2, caps: [5], nome: 'Transportes e telecomunicações: a internet', p: '188–209', tem: 'O uso da internet no mundo e o caminho mais rápido.', min: 40, pag: 2 },
-  { id: 'GEO_8ANO_QA22_DOCUMENTOS_INDUSTRIA_SERVICOS_A', tipo: 'QA', tema: 2, caps: [3, 4, 5], nome: 'Indústria, serviços e transportes: turistas', p: '152–209', tem: 'Turistas em Portugal, três formas de viajar e o caminho de uma camisola.', min: 45, pag: 2, novo: 1 },
-  { id: 'GEO_8ANO_FA05_INDUSTRIA_SERVICOS_TRANSPORTES_A', tipo: 'FA', tema: 2, caps: [3, 4, 5], nome: 'Indústria, serviços e transportes: o telemóvel', p: '152–209', tem: 'O lugar da fábrica, os telemóveis e uma viagem com três escolhas.', min: 45, pag: 4 },
-  { id: 'GEO_8ANO_FA06_INDUSTRIA_SERVICOS_TRANSPORTES_B', tipo: 'FA', tema: 2, caps: [3, 4, 5], nome: 'Indústria, serviços e transportes: a vila de praia', p: '152–209', tem: 'Turistas numa vila de praia, comércio externo e a ida para a escola.', min: 45, pag: 4 },
-  { id: 'GEO_8ANO_FA09_INDUSTRIA_SERVICOS_TRANSPORTES_C', tipo: 'FA', tema: 2, caps: [3, 4, 5], nome: 'Indústria, serviços e transportes: a viagem a Évora', p: '152–209', tem: 'Exportações de Portugal, tipos de turismo e a viagem da turma a Évora.', min: 45, pag: 4, novo: 1 },
-  { id: 'GEO_8ANO_QA23_REVISAO_GERAL_A', tipo: 'QA', tema: 2, caps: [], nome: 'Revisão do 8.º ano, com cultura geral', tem: 'Revisão com cultura geral: uma vila que ganha e perde gente, e campo ou cidade.', min: 45, pag: 2, novo: 1 }
+  { id: 'GEO_7ANO_QA01_PAISAGEM_A', tipo: 'QA', cobre: ['ter-geografia ter-mudanca'], nome: 'Paisagem: planos e tipos de paisagem', p: '10–25', tem: 'O miradouro, os planos da paisagem e fotografias do Evereste e de Lisboa.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA02_PAISAGEM_B', tipo: 'QA', cobre: ['ter-geografia ter-mudanca'], nome: 'Paisagem: as paisagens em mudança', p: '10–25', tem: 'Alcântara em 1917 e em 2010, e a paisagem à porta da escola.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA03_MAPAS_A', tipo: 'QA', cobre: ['map-formas map-perspetivas'], nome: 'Mapas: elementos e mapa mental', p: '30–47 e 54–55', tem: 'Para que serve cada mapa, globo ou planta, e o caminho desenhado de memória.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA04_MAPAS_B', tipo: 'QA', cobre: ['map-formas map-perspetivas'], nome: 'Mapas: mapa topográfico e projeções', p: '30–47 e 54–55', tem: 'As cores do mapa topográfico e as deformações dos planisférios.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA05_ESCALAS_A', tipo: 'QA', cobre: ['map-escala map-escolher'], nome: 'Escalas: cálculo de distâncias', p: '48–53', tem: 'Passar de centímetros para quilómetros e somar um caminho.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA06_ESCALAS_B', tipo: 'QA', cobre: ['map-escala map-escolher'], nome: 'Escalas: escala gráfica', p: '48–53', tem: 'A escala gráfica e uma tabela com distâncias a partir de Lisboa.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA21_DOCUMENTOS_PAISAGEM_A', tipo: 'QA', junta: 1, cobre: ['ter-geografia map-escolher'], nome: 'Paisagem, mapas e escalas: a ilha e o bairro', p: '10–55', tem: 'Fotografias, um texto, a planta de um bairro e o mapa de uma ilha.', min: 45, pag: 2, novo: 1 },
+  { id: 'GEO_7ANO_FA01_PAISAGEM_MAPAS_A', tipo: 'FA', cobre: ['ter-geografia map-escolher'], nome: 'Paisagem, mapas e escalas: Alcântara ontem e hoje', p: '10–55', tem: 'Alcântara ontem e hoje, a Gronelândia no mapa e o passeio da Sara.', min: 45, pag: 4 },
+  { id: 'GEO_7ANO_FA02_PAISAGEM_MAPAS_B', tipo: 'FA', cobre: ['ter-geografia map-escolher'], nome: 'Paisagem, mapas e escalas: a aldeia e a barragem', p: '10–55', tem: 'A aldeia que ficou debaixo de água, fotografias do Evereste e de Lisboa, e a escala gráfica.', min: 45, pag: 4 },
+  { id: 'GEO_7ANO_FA09_PAISAGEM_MAPAS_C', tipo: 'FA', cobre: ['ter-geografia map-escolher'], nome: 'Paisagem, mapas e escalas: o passeio à praia', p: '10–55', tem: 'Três paisagens da Península Ibérica e a Rita, que tem uma hora para chegar à praia.', min: 45, pag: 4, novo: 1 },
+  { id: 'GEO_7ANO_QA07_LOCALIZACAO_A', tipo: 'QA', cobre: ['loc-rosa loc-absoluta'], nome: 'Localização: rosa dos ventos e coordenadas', p: '60–69', tem: 'Completar a rosa dos ventos e escrever coordenadas.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA08_LOCALIZACAO_B', tipo: 'QA', cobre: ['loc-rosa loc-absoluta'], nome: 'Localização: relativa e absoluta', p: '60–69', tem: 'Encontrar o norte de noite, um caminho no bairro e dois aviões.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA09_CONTINENTES_UE_A', tipo: 'QA', cobre: ['loc-continentes loc-adesao'], nome: 'Continentes e União Europeia: mapas', p: '72–87', tem: 'O mapa da União Europeia e o dos oceanos.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA10_CONTINENTES_UE_B', tipo: 'QA', cobre: ['loc-continentes loc-adesao'], nome: 'Continentes e União Europeia: áreas e viagens', p: '72–87', tem: 'A área dos continentes, numa tabela, e as viagens da Ana.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA22_DOCUMENTOS_LOCALIZACAO_A', tipo: 'QA', junta: 1, cobre: ['loc-rosa loc-adesao'], nome: 'Localização, continentes e União Europeia: a viagem do navio', p: '60–87', tem: 'A viagem de um navio e países para reconhecer pelo contorno.', min: 45, pag: 2, novo: 1 },
+  { id: 'GEO_7ANO_FA03_LOCALIZACAO_CONTINENTES_A', tipo: 'FA', cobre: ['loc-rosa loc-adesao'], nome: 'Localização, continentes e União Europeia: a aldeia do interior', p: '60–87', tem: 'Completar a rosa dos ventos e a ajuda da União Europeia a uma aldeia.', min: 45, pag: 4 },
+  { id: 'GEO_7ANO_FA04_LOCALIZACAO_CONTINENTES_B', tipo: 'FA', cobre: ['loc-rosa loc-adesao'], nome: 'Localização, continentes e União Europeia: viver noutro país', p: '60–87', tem: 'Um cinema para desenhar no mapa, a área dos continentes e viver em França ou no Brasil.', min: 45, pag: 4 },
+  { id: 'GEO_7ANO_FA10_LOCALIZACAO_CONTINENTES_C', tipo: 'FA', cobre: ['loc-rosa loc-adesao'], nome: 'Localização, continentes e União Europeia: o navio que pediu ajuda', p: '60–87', tem: 'O bairro da Sara, seis pontos no planisfério e o navio que pediu ajuda.', min: 45, pag: 4, novo: 1 },
+  { id: 'GEO_7ANO_QA11_CLIMA_A', tipo: 'QA', cobre: ['cli-tempo cli-zonas'], nome: 'Clima: o gráfico de Lisboa', p: '98–109', tem: 'O gráfico de Lisboa, a amplitude térmica e a temperatura média.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA12_CLIMA_B', tipo: 'QA', cobre: ['cli-tempo cli-zonas'], nome: 'Clima: o gráfico de Moscovo', p: '98–109', tem: 'O gráfico de Moscovo e a zona climática de cinco lugares.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA13_BIOMAS_A', tipo: 'QA', cobre: ['bio-quentes bio-destruicao'], nome: 'Formações vegetais: reconhecer e proteger', p: '106–113', tem: 'Reconhecer fotografias e resistir ao verão seco.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA14_BIOMAS_B', tipo: 'QA', cobre: ['bio-quentes bio-destruicao'], nome: 'Formações vegetais: adaptações e savana', p: '106–113', tem: 'A savana, as adaptações das plantas e a ordem do Equador ao polo.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA23_DOCUMENTOS_CLIMA_A', tipo: 'QA', junta: 1, cobre: ['cli-tempo bio-destruicao'], nome: 'Clima e formações vegetais: seis cidades', p: '98–113', tem: 'A chuva em seis cidades, uma tabela de temperaturas e a desflorestação.', min: 45, pag: 2, novo: 1 },
+  { id: 'GEO_7ANO_FA05_CLIMA_VEGETACAO_A', tipo: 'FA', cobre: ['cli-tempo bio-destruicao'], nome: 'Clima e formações vegetais: Lisboa e Manaus', p: '98–113', tem: 'Os gráficos de Lisboa e de Manaus, e a floresta do Brasil.', min: 45, pag: 4 },
+  { id: 'GEO_7ANO_FA06_CLIMA_VEGETACAO_B', tipo: 'FA', cobre: ['cli-tempo bio-destruicao'], nome: 'Clima e formações vegetais: Moscovo e Cairo', p: '98–113', tem: 'Os gráficos de Moscovo e do Cairo, e a floresta de uma aldeia.', min: 45, pag: 4 },
+  { id: 'GEO_7ANO_FA11_CLIMA_VEGETACAO_C', tipo: 'FA', cobre: ['cli-tempo bio-destruicao'], nome: 'Clima e formações vegetais: Lisboa e Cairo', p: '98–113', tem: 'Os gráficos de Lisboa e do Cairo, e a escolha da viagem da Marta.', min: 45, pag: 4, novo: 1 },
+  { id: 'GEO_7ANO_QA15_RELEVO_A', tipo: 'QA', cobre: ['rel-formas rel-perfil'], nome: 'Relevo: formas e altitudes', p: '118–125', tem: 'Planície e montanha, e ler altitudes num mapa e num perfil.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA16_RELEVO_B', tipo: 'QA', cobre: ['rel-formas rel-perfil'], nome: 'Relevo: curvas de nível e montanhas do mundo', p: '118–125', tem: 'Explicar as curvas de nível e situar as cadeias montanhosas.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA17_RIOS_A', tipo: 'QA', cobre: ['rio-mundo rio-agua'], nome: 'Rios: bacia hidrográfica e barragens', p: '126–139', tem: 'As partes de uma bacia hidrográfica, o vale, as barragens e poupar água.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA18_RIOS_B', tipo: 'QA', cobre: ['rio-mundo rio-agua'], nome: 'Rios: leitos, cheias e rios do mundo', p: '126–139', tem: 'Os leitos, as cheias, a poluição e os grandes rios do mundo.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA19_LITORAL_A', tipo: 'QA', cobre: ['lit-costa lit-avanco'], nome: 'Litoral: o recuo de uma arriba', p: '140–151', tem: 'O recuo de uma arriba e uma praia que perde areia.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA20_LITORAL_B', tipo: 'QA', cobre: ['lit-costa lit-avanco'], nome: 'Litoral: formas de areia', p: '140–151', tem: 'As formas de acumulação de areia e os cuidados na praia.', min: 45, pag: 2 },
+  { id: 'GEO_7ANO_QA24_DOCUMENTOS_RELEVO_A', tipo: 'QA', junta: 1, cobre: ['rel-formas lit-avanco'], nome: 'Relevo, rios e litoral: montanhas e rios', p: '118–151', tem: 'Cinco montanhas, quatro rios, um troço de costa e uma casa junto ao rio.', min: 45, pag: 2, novo: 1 },
+  { id: 'GEO_7ANO_FA07_RELEVO_RIOS_LITORAL_A', tipo: 'FA', cobre: ['rel-formas lit-avanco'], nome: 'Relevo, rios e litoral: a ação da água', p: '118–151', tem: 'Curvas de nível, a forma do vale e o recuo de uma arriba.', min: 45, pag: 4 },
+  { id: 'GEO_7ANO_FA08_RELEVO_RIOS_LITORAL_B', tipo: 'FA', cobre: ['rel-formas lit-avanco'], nome: 'Relevo, rios e litoral: viver com o perigo', p: '118–151', tem: 'Cadeias montanhosas, os leitos do rio e uma praia que perde areia.', min: 45, pag: 4 },
+  { id: 'GEO_7ANO_FA12_RELEVO_RIOS_LITORAL_C', tipo: 'FA', cobre: ['rel-formas lit-avanco'], nome: 'Relevo, rios e litoral: onde construir a casa', p: '118–151', tem: 'Cinco montanhas, as barragens e o melhor lugar para construir uma casa.', min: 45, pag: 4, novo: 1 },
+  { id: 'GEO_7ANO_QA25_REVISAO_GERAL_A', tipo: 'QA', nome: 'Revisão do 7.º ano, com cultura geral', tem: 'Revisão com cultura geral: monumentos, países, oceanos e uma viagem à escolha.', min: 45, pag: 2, novo: 1 },
+  { id: 'GEO_8ANO_QA18_POPULACAO_A', tipo: 'QA', cobre: ['pop-evolucao pop-portugal'], nome: 'População: natalidade, pirâmides e crescimento', p: '10–31', tem: 'Natalidade em seis países, pirâmides etárias e crescimento natural.', min: 45, pag: 2, novo: 1 },
+  { id: 'GEO_8ANO_QA19_MIGRACOES_A', tipo: 'QA', cobre: ['mob-movimentos div-convivencia'], nome: 'Migrações e diversidade cultural', p: '36–55', tem: 'O saldo migratório, a família da Djamila e um colega novo na turma.', min: 45, pag: 2, novo: 1 },
+  { id: 'GEO_8ANO_FA10_POPULACAO_MIGRACOES_A', tipo: 'FA', cobre: ['pop-evolucao div-convivencia'], nome: 'População, migrações e diversidade cultural', p: '10–55', tem: 'Pirâmides etárias, fluxos migratórios e uma vila do interior.', min: 45, pag: 4, novo: 1 },
+  { id: 'GEO_8ANO_QA01_URBANIZACAO_A', tipo: 'QA', cobre: ['fix-portugal fix-aml'], nome: 'Urbanização: do campo para a cidade', p: '62–69', tem: 'Cinco países comparados e a família da Rita, que foi viver para a Amadora.', min: 30, pag: 2 },
+  { id: 'GEO_8ANO_QA02_URBANIZACAO_B', tipo: 'QA', cobre: ['fix-portugal fix-aml'], nome: 'Urbanização: áreas metropolitanas', p: '62–69', tem: 'A evolução desde 1960 e as viagens de todos os dias à volta de Lisboa.', min: 30, pag: 2 },
+  { id: 'GEO_8ANO_QA03_ORGANIZACAO_CIDADES_A', tipo: 'QA', cobre: ['fix-plantas fix-solucoes'], nome: 'Organização e problemas das cidades: Baixa e Alfama', p: '70–79', tem: 'A Baixa e Alfama, e a função de cada área da cidade.', min: 40, pag: 2 },
+  { id: 'GEO_8ANO_QA04_ORGANIZACAO_CIDADES_B', tipo: 'QA', cobre: ['fix-plantas fix-solucoes'], nome: 'Organização e problemas das cidades: as funções', p: '70–79', tem: 'Funções urbanas em fotografias e a opinião de 100 moradores.', min: 40, pag: 2 },
+  { id: 'GEO_8ANO_QA05_CIDADES_GERAL_A', tipo: 'QA', junta: 1, cobre: ['fix-rural-urbano fix-solucoes'], nome: 'Cidades: o essencial, em 30 minutos', p: '66–79', tem: 'O essencial, em versão curta: urbanização, plantas e problemas de Alcântara.', min: 30, pag: 2 },
+  { id: 'GEO_8ANO_QA20_DOCUMENTOS_CIDADES_A', tipo: 'QA', junta: 1, cobre: ['fix-rural-urbano fix-solucoes'], nome: 'Cidades: da Rocinha à Baixa', p: '66–79', tem: 'A Rocinha, a Baixa e o Colombo, e a população de quatro cidades.', min: 45, pag: 2, novo: 1 },
+  { id: 'GEO_8ANO_FA01_CIDADES_A', tipo: 'FA', cobre: ['fix-rural-urbano fix-solucoes'], nome: 'Cidades: Portugal e o mundo', p: '66–79', tem: 'Urbanização em Portugal e no mundo, a área metropolitana e o teu bairro.', min: 45, pag: 4 },
+  { id: 'GEO_8ANO_FA02_CIDADES_B', tipo: 'FA', cobre: ['fix-rural-urbano fix-solucoes'], nome: 'Cidades: lugares de Lisboa', p: '66–79', tem: 'Três lugares de Lisboa, o preço do terreno e a função de cada área.', min: 45, pag: 4 },
+  { id: 'GEO_8ANO_FA07_CIDADES_C', tipo: 'FA', cobre: ['fix-rural-urbano fix-solucoes'], nome: 'Cidades: uma obra para o bairro', p: '66–79', tem: 'Seis grandes cidades, a Rocinha e uma obra à escolha para o bairro.', min: 45, pag: 4, novo: 1 },
+  { id: 'GEO_8ANO_QA06_RECURSOS_SETORES_A', tipo: 'QA', cobre: ['rec-naturais rec-ativa'], nome: 'Recursos e setores: profissões e consumo', p: '88–95', tem: 'Profissões, consumo sustentável e trabalhadores em três países.', min: 30, pag: 2 },
+  { id: 'GEO_8ANO_QA07_RECURSOS_SETORES_B', tipo: 'QA', cobre: ['rec-naturais rec-ativa'], nome: 'Recursos e setores: energia e desemprego', p: '88–95', tem: 'Energias renováveis, desemprego e petróleo.', min: 30, pag: 2 },
+  { id: 'GEO_8ANO_QA08_AGRICULTURA_A', tipo: 'QA', cobre: ['agr-fatores gado-sustentavel'], nome: 'Agricultura e pecuária: os campos e a estufa', p: '106–127', tem: 'Dois campos vistos de cima, a estufa e os pesticidas.', min: 40, pag: 2 },
+  { id: 'GEO_8ANO_QA09_AGRICULTURA_B', tipo: 'QA', cobre: ['agr-fatores gado-sustentavel'], nome: 'Agricultura e pecuária: duas quintas', p: '106–127', tem: 'Duas quintas comparadas e a agricultura biológica.', min: 40, pag: 2 },
+  { id: 'GEO_8ANO_QA10_PESCA_FLORESTA_MINAS_A', tipo: 'QA', cobre: ['min-extracao min-petroleo', 'silv-floresta pes-sustentavel'], nome: 'Pesca, floresta e minas: a pesca', p: '98–105 e 128–145', tem: 'Mais centrada na pesca: aquacultura, quotas e defeso.', min: 40, pag: 2 },
+  { id: 'GEO_8ANO_QA11_PESCA_FLORESTA_MINAS_B', tipo: 'QA', cobre: ['min-extracao min-petroleo', 'silv-floresta pes-sustentavel'], nome: 'Pesca, floresta e minas: o montado e a mina', p: '98–105 e 128–145', tem: 'O montado e a cortiça, e uma mina perto da aldeia.', min: 40, pag: 2 },
+  { id: 'GEO_8ANO_QA21_DOCUMENTOS_RECURSOS_A', tipo: 'QA', junta: 1, cobre: ['rec-naturais pes-sustentavel'], nome: 'Recursos e setor primário: o caminho do pão', p: '88–145', tem: 'O caminho do pão, duas quintas e um tomate que veio de avião.', min: 45, pag: 2, novo: 1 },
+  { id: 'GEO_8ANO_FA03_RECURSOS_SETOR_PRIMARIO_A', tipo: 'FA', cobre: ['rec-naturais pes-sustentavel'], nome: 'Recursos e setor primário: a mina de cobre', p: '88–145', tem: 'Trabalhadores em três países, uma mina de cobre e os incêndios.', min: 45, pag: 4 },
+  { id: 'GEO_8ANO_FA04_RECURSOS_SETOR_PRIMARIO_B', tipo: 'FA', cobre: ['rec-naturais pes-sustentavel'], nome: 'Recursos e setor primário: água e aquacultura', p: '88–145', tem: 'A água gasta em casa, duas formas de criar galinhas e a aquacultura.', min: 45, pag: 4 },
+  { id: 'GEO_8ANO_FA08_RECURSOS_SETOR_PRIMARIO_C', tipo: 'FA', cobre: ['rec-naturais pes-sustentavel'], nome: 'Recursos e setor primário: quatro barcos', p: '88–145', tem: 'Agricultores em seis países, quintas com vacas e quatro barcos na mesma baía.', min: 45, pag: 4, novo: 1 },
+  { id: 'GEO_8ANO_QA12_INDUSTRIA_A', tipo: 'QA', cobre: ['ind-transformadora ind-sustentavel'], nome: 'Indústria: onde pôr a fábrica', p: '152–163', tem: 'O melhor lugar para uma fábrica e uma fábrica que muda de país.', min: 30, pag: 2 },
+  { id: 'GEO_8ANO_QA13_INDUSTRIA_B', tipo: 'QA', cobre: ['ind-transformadora ind-sustentavel'], nome: 'Indústria: os países emergentes', p: '152–163', tem: 'Os países emergentes e a escolha de um país para a fábrica.', min: 40, pag: 2 },
+  { id: 'GEO_8ANO_QA14_COMERCIO_TURISMO_A', tipo: 'QA', cobre: ['ter-setor tur-sustentavel'], nome: 'Comércio e turismo: exportações e Alfama', p: '166–183', tem: 'Exportações e importações de Portugal, e o turismo em Alfama.', min: 40, pag: 2 },
+  { id: 'GEO_8ANO_QA15_COMERCIO_TURISMO_B', tipo: 'QA', cobre: ['ter-setor tur-sustentavel'], nome: 'Comércio e turismo: balança comercial', p: '166–183', tem: 'Calcular a balança comercial e a queda do turismo em 2020.', min: 40, pag: 2 },
+  { id: 'GEO_8ANO_QA16_TRANSPORTES_A', tipo: 'QA', cobre: ['tra-modos tel-riscos'], nome: 'Transportes: escolher o melhor transporte', p: '188–209', tem: 'Vantagens de cada transporte e o uso do automóvel.', min: 30, pag: 2 },
+  { id: 'GEO_8ANO_QA17_TRANSPORTES_B', tipo: 'QA', cobre: ['tra-modos tel-riscos'], nome: 'Transportes e telecomunicações: a internet', p: '188–209', tem: 'O uso da internet no mundo e o caminho mais rápido.', min: 40, pag: 2 },
+  { id: 'GEO_8ANO_QA22_DOCUMENTOS_INDUSTRIA_SERVICOS_A', tipo: 'QA', junta: 1, cobre: ['ind-transformadora tel-riscos'], nome: 'Indústria, serviços e transportes: turistas', p: '152–209', tem: 'Turistas em Portugal, três formas de viajar e o caminho de uma camisola.', min: 45, pag: 2, novo: 1 },
+  { id: 'GEO_8ANO_FA05_INDUSTRIA_SERVICOS_TRANSPORTES_A', tipo: 'FA', cobre: ['ind-transformadora tel-riscos'], nome: 'Indústria, serviços e transportes: o telemóvel', p: '152–209', tem: 'O lugar da fábrica, os telemóveis e uma viagem com três escolhas.', min: 45, pag: 4 },
+  { id: 'GEO_8ANO_FA06_INDUSTRIA_SERVICOS_TRANSPORTES_B', tipo: 'FA', cobre: ['ind-transformadora tel-riscos'], nome: 'Indústria, serviços e transportes: a vila de praia', p: '152–209', tem: 'Turistas numa vila de praia, comércio externo e a ida para a escola.', min: 45, pag: 4 },
+  { id: 'GEO_8ANO_FA09_INDUSTRIA_SERVICOS_TRANSPORTES_C', tipo: 'FA', cobre: ['ind-transformadora tel-riscos'], nome: 'Indústria, serviços e transportes: a viagem a Évora', p: '152–209', tem: 'Exportações de Portugal, tipos de turismo e a viagem da turma a Évora.', min: 45, pag: 4, novo: 1 },
+  { id: 'GEO_8ANO_QA23_REVISAO_GERAL_A', tipo: 'QA', nome: 'Revisão do 8.º ano, com cultura geral', tem: 'Revisão com cultura geral: uma vila que ganha e perde gente, e campo ou cidade.', min: 45, pag: 2, novo: 1 }
 ];
-/* Nome de um grupo de QA em que todas juntam os mesmos capítulos: ano-tema-capítulos. Os outros têm o nome do Caderno. */
-var AVA_JUNTOS = { '8-1-23': 'Mobilidade e diversidade cultural' };
+/* Matérias que nenhuma questão-aula pergunta (visto pergunta a pergunta em 26/12/2026). A célula fica vazia. Ao fazer uma, tirar daqui. */
+var AVA_SEM_QA = ['map-perspetivas', 'fix-distribuicao', 'fix-repulsivas', 'fix-atrativas', 'gado-sustentavel', 'pes-fatores', 'ind-portugal', 'com-sustentavel'];
 var AVA = { ano: 7 };
 
 function avaLinha(nome, base, rotulo) {
   var f = 'avaliacao/' + base;
   return '<div class="ava-linha"><span>' + rotulo + '</span><a class="btn p s" href="' + f + '.pdf" target="_blank" rel="noopener" aria-label="PDF, ' + esc(nome) + ', ' + rotulo + '">PDF</a><a class="btn o s" href="' + f + '.docx" download aria-label="Word, ' + esc(nome) + ', ' + rotulo + '">Word</a></div>';
 }
-function avaProva(a) {
-  var n = (a.tipo === 'FA' ? 'Ficha de avaliação, ' : 'Questão-aula, ') + a.nome;
-  return '<li><details class="ava-prova"><summary><span class="nome">' + esc(a.nome) + (a.novo ? ' <small>Nova</small>' : '') + '</span><span class="pg">' + cadPag(a) + '</span></summary>' +
-    '<div class="ava-det"><p>' + esc(a.tem) + ' <span>' + a.min + ' minutos, ' + a.pag + ' páginas.</span></p>' +
+function avaAbrir(a) {
+  var tipo = a.tipo === 'FA' ? 'Ficha de avaliação' : 'Questão-aula', n = tipo + ', ' + a.nome;
+  abrirModal('<p class="ava-tipo">' + tipo + (a.p ? ' · ' + cadPag(a) : '') + ' · ' + a.min + ' minutos</p><h2>' + esc(a.nome) + '</h2><p>' + esc(a.tem) + '</p><div class="ava-det">' +
     '<div><b>Prova</b>' + avaLinha(n, a.id, 'Turma') + avaLinha(n, a.id + '_ADAPTADA', 'NEE') + '</div>' +
-    '<div><b>Correção · só professor</b>' + avaLinha(n + ', correção', a.id + '_CORRECAO', 'Turma') + avaLinha(n + ', correção', a.id + '_ADAPTADA_CORRECAO', 'NEE') + '</div></div></details></li>';
+    '<div><b>Correção · só professor</b>' + avaLinha(n + ', correção', a.id + '_CORRECAO', 'Turma') + avaLinha(n + ', correção', a.id + '_ADAPTADA_CORRECAO', 'NEE') + '</div></div>' +
+    '<div class="barra-acoes"><button class="btn o" id="avaFechar">Fechar</button></div>', function () { $('#avaFechar').onclick = fecharModal; });
 }
-function avaGrupo(nome, provas, um, varios) {
-  return !provas.length ? '' : '<details class="cad-sub"><summary>' + esc(nome) + ' <small>' + provas.length + ' ' + (provas.length === 1 ? um : varios) + '</small></summary><ul class="cad-lista">' + provas.map(avaProva).join('') + '</ul></details>';
+function avaBotoes(l, caps) {
+  return l.map(function (a) {
+    var c = caps && caps[a.id] || [], extra = c.length > 1 ? '<small class="caps">capítulos ' + c.slice(0, -1).join(', ') + ' e ' + c[c.length - 1] + '</small>' : '';
+    return '<button class="ava-b" data-ava="' + a.id + '">' + (a.junta ? '<small class="qa">QA</small> ' : '') + esc(a.nome) + (a.novo ? ' <small>Nova</small>' : '') + extra + '</button>';
+  }).join('');
 }
-function avaTema(t) {
-  var l = AVALIACOES.filter(function (a) { return a.id.indexOf('GEO_' + t.ano + 'ANO_') === 0 && 'Tema ' + a.tema === t.tema; }), qa = l.filter(function (a) { return a.tipo === 'QA'; });
-  var ultimo = function (a) { return a.caps[a.caps.length - 1]; };
-  return t.sub.map(function (s) {
-    var x = qa.filter(function (a) { return ultimo(a) === +s.n; }), k = x.length ? x[0].caps.join('') : '';
-    var junto = k.length > 1 && x.every(function (a) { return a.caps.join('') === k; }) ? AVA_JUNTOS[t.ano + '-' + t.tema.slice(5) + '-' + k] : '';
-    return avaGrupo(junto ? x[0].caps.join(' + ') + '. ' + junto : s.n + '. ' + s.nome, x, 'questão-aula', 'questões-aula');
-  }).join('') + avaGrupo('Matéria do ano todo', qa.filter(function (a) { return !a.caps.length; }), 'questão-aula', 'questões-aula') +
-    '<div class="ava-fa">' + avaGrupo('Fichas de avaliação', l.filter(function (a) { return a.tipo === 'FA'; }), 'ficha', 'fichas') + '</div>';
+/* A tabela de um capítulo: matéria, QA e fichas. As linhas seguidas com as mesmas provas partilham a célula. */
+function avaTabela(partes, provasDe, caps) {
+  var colunas = [function (a) { return a.tipo === 'QA' && !a.junta; }, function (a) { return a.tipo === 'FA' || a.junta; }].map(function (serve, c) {
+    var cel = [], ant = null;
+    partes.forEach(function (p) {
+      var l = c === 0 && AVA_SEM_QA.indexOf(p.id) >= 0 ? [] : provasDe[p.id].filter(serve), k = l.map(function (a) { return a.id; }).join();
+      if (ant && ant.k === k) { ant.n++; cel.push(null); } else cel.push(ant = { k: k, l: l, n: 1 });
+    });
+    return cel.map(function (x) { return !x ? '' : '<td rowspan="' + x.n + '">' + avaBotoes(x.l, caps) + '</td>'; });
+  });
+  return '<table class="ava-tab"><thead><tr><th scope="col">Matéria</th><th scope="col">QA</th><th scope="col">Fichas</th></tr></thead><tbody>' + partes.map(function (p, i) {
+    return '<tr><th scope="row">' + esc(p.t) + ' <span class="pg">' + cadPag(p) + '</span></th>' + colunas[0][i] + colunas[1][i] + '</tr>';
+  }).join('') + '</tbody></table>';
 }
 function vistaAvaliacao(pc) {
+  var temas = CADERNO.filter(function (t) { return t.ano === AVA.ano; }), l = AVALIACOES.filter(function (a) { return a.id.indexOf('GEO_' + AVA.ano + 'ANO_') === 0; });
+  var linhas = [], provasDe = {}, caps = {};
+  temas.forEach(function (t) { t.sub.forEach(function (s) { s.partes.forEach(function (p) { linhas.push({ id: p.id, n: s.n }); provasDe[p.id] = []; }); }); });
+  l.forEach(function (a) {
+    caps[a.id] = [];
+    (a.cobre || []).forEach(function (c) {
+      var x = c.split(' '), de = linhas.findIndex(function (y) { return y.id === x[0]; }), ate = linhas.findIndex(function (y) { return y.id === x[1]; });
+      linhas.slice(de, ate + 1).forEach(function (y) { provasDe[y.id].push(a); if (caps[a.id].indexOf(y.n) < 0) caps[a.id].push(y.n); });
+    });
+  });
   pc.innerHTML = '<div class="ava-ind"><div class="filtros">' + [7, 8].map(function (n) { return '<button class="chip' + (AVA.ano === n ? ' on' : '') + '" data-anoava="' + n + '" aria-pressed="' + (AVA.ano === n) + '">' + n + '.º ano</button>'; }).join('') + '</div>' +
-    '<p class="imp-intro">Pela ordem do manual, como os Apontamentos de caderno. Em cada tema, primeiro as questões-aula de cada capítulo e no fim as fichas de avaliação, que juntam várias matérias. Clica numa linha para a abrir.</p>' +
-    '<div class="cad-temas">' + CADERNO.filter(function (t) { return t.ano === AVA.ano; }).map(function (t) {
-      return '<section><h2><small>' + t.tema + '</small>' + esc(t.nome) + '</h2>' + avaTema(t) + '</section>';
-    }).join('') + '</div></div>';
+    '<p class="imp-intro">Pela ordem do manual. Abre um capítulo e clica numa prova. Cada prova está ao lado das matérias que cobre. As que cobrem mais do que um capítulo aparecem em todos eles.</p>' +
+    temas.map(function (t) {
+      return '<section><h2><small>' + t.tema + '</small>' + esc(t.nome) + '</h2>' + t.sub.map(function (s) {
+        return '<details class="cad-sub"><summary>' + s.n + '. ' + esc(s.nome) + '</summary>' + avaTabela(s.partes, provasDe, caps) + '</details>';
+      }).join('') + '</section>';
+    }).join('') + '<section><h2>Matéria do ano todo</h2><div class="ava-ano">' + avaBotoes(l.filter(function (a) { return !a.cobre; })) + '</div></section></div>';
   $$('[data-anoava]', pc).forEach(function (b) { b.onclick = function () { AVA.ano = +b.dataset.anoava; vistaAvaliacao(pc); }; });
+  $$('[data-ava]', pc).forEach(function (b) { b.onclick = function () { avaAbrir(l.filter(function (a) { return a.id === b.dataset.ava; })[0]); }; });
 }
