@@ -78,7 +78,9 @@ var FAV_TIPOS = {
   } },
   imprimir: { um: 'Mapa para imprimir', ver: function (v) {
     var m = favPorId(IMPRIMIR, v), abre = function (nomes) { return favIr(function () { IMP.sel = v; IMP.nomes = nomes; }, '#imprimir'); };
-    return m ? { t: m.t, anos: [], b: [['Mudo', abre(false)], ['Com nomes', abre(true)]] } : null;
+    return m ? { t: m.t, anos: [], b: (m.so ? [] : [['Mudo', abre(false)], ['Com nomes', abre(true)]]).concat([
+      /* As folhas para escrever os nomes são muitas: abre a página Mapas nesse cartão. */
+      ['Escrever os nomes', favIr(function () { IMP.sel = ''; IMP.ver = v; }, '#imprimir')]]) } : null;
   } },
   /* Um país (código em minúsculas) ou um continente inteiro. */
   bandeira: { um: 'Bandeira', ver: function (v) {
