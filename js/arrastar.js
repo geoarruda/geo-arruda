@@ -16,6 +16,12 @@
 var ARR = { jogo: null, nivel: 0, pecas: [], motor: null };
 var JOGOS_GERAIS = ['corrida', 'galo', 'linha4', 'conquista', 'lado', 'apontamento'];
 
+/* Os jogos de cada ano, pela ordem em que a matéria é dada; no fim, os que juntam várias matérias.
+   Um jogo que não esteja aqui aparece na mesma, no fim do seu ano. */
+var JOGOS_ORDEM = ['rosa', 'cofre', 'coordenadas', 'clima', 'relevo', 'rio', 'litoral', 'mais7', 'misterio-7',
+  'cidade', 'problemas', 'setores', 'transportes', 'mais8', 'misterio-8'];
+var JOGOS_GRUPO = '';
+
 function arrJogo(id) { return ARRASTAR.filter(function (j) { return j.id === id; })[0]; }
 /* O nível de um jogo que trata uma parte do Caderno (campo cad dos níveis): '/2', ou '' para abrir no primeiro. */
 function arrNivelDaParte(j, id) { var i = j.niveis.map(function (n) { return arrLiga(n.cad || [], id); }).indexOf(true); return i < 0 ? '' : '/' + (i + 1); }
@@ -30,27 +36,26 @@ function renderArrastar(app, parte) {
   if (DUELOS[p[0]]) return renderDuelo(app, p[0], p.slice(1));
   if (p[0] === 'apontamento') return renderApontamento(app, p.slice(1));
   if (j) return arrAbrir(app, j, Math.min(j.niveis.length, Math.max(1, +p[1] || 1)) - 1);
-  var itens = ARRASTAR.map(function (x) { return { j: x, anos: [x.ano], temas: temasLigados('jogo', x.id) }; }), partes = apoItens(), des = desItens(), lados = ladoItens(), duelos = dueItens(), tudo = itens.concat(partes, lados, duelos, des), passa = function (x) { return filtroPassa(x.anos, x.temas); };
   /* Os jogos que servem para qualquer matéria, pela ordem escolhida pelo Nuno (26/12/2026). */
   var gerais = JOGOS_GERAIS.concat(Object.keys(DUELOS).filter(function (id) { return JOGOS_GERAIS.indexOf(id) < 0; })).map(function (id) {
-    if (id === 'lado') return lados.some(passa) ? ladoCartao() : '';
-    if (id === 'apontamento') return partes.some(passa) ? '<article class="cartao arr-cartao"><h3><span aria-hidden="true">📝</span> Completa o apontamento</h3><p>O apontamento do Caderno com espaços. Os alunos arrastam as palavras e no fim passam o texto completo.</p><div class="acoes"><a class="btn p s" href="#arrastar/apontamento">Escolher a matéria</a></div></article>' : '';
-    return duelos.some(function (x) { return x.id === id && passa(x); }) ? dueCartao(id) : '';
+    if (id === 'lado') return ladoCartao();
+    if (id === 'apontamento') return '<article class="cartao arr-cartao"><h3><span aria-hidden="true">📝</span> Completa o apontamento</h3><p>O apontamento do Caderno com espaços. Os alunos arrastam as palavras e no fim passam o texto completo.</p><div class="acoes"><a class="btn p s" href="#arrastar/apontamento">Escolher a matéria</a></div></article>';
+    return dueCartao(id);
   }).join('');
-  app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Jogos</h1></div>' +
-    filtroHtml(tudo) + (tudo.some(passa) ? '' : filtroVazio('jogos')) +
-    (gerais ? '<h2 class="imp-g">Para qualquer matéria</h2><div class="grelha arr-gerais">' + gerais + '</div>' : '') +
-    (des.some(passa) ? '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">👥</span> Desafios em grupo</h3><p>Um problema para boa parte da aula.</p></div><div class="acoes"><a class="btn p" href="#desafios">Abrir os desafios em grupo</a></div></article>' : '') +
-    [7, 8].map(function (a) {
-      var l = itens.filter(function (x) { return x.j.ano === a && passa(x); }); if (!l.length) return '';
-      return '<h2 class="imp-g">Jogos do ' + a + '.º ano</h2><div class="grelha">' + l.map(function (y) {
-        var x = y.j;
+  var lugar = function (x) { var i = JOGOS_ORDEM.indexOf(x.id); return i < 0 ? 99 : i; };
+  var grupos = [{ id: 'gerais', n: 'Para qualquer matéria', h: '<div class="grelha arr-gerais">' + gerais + '</div>' +
+    '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">👥</span> Desafios em grupo</h3><p>Um problema para boa parte da aula.</p></div><div class="acoes"><a class="btn p" href="#desafios">Abrir os desafios em grupo</a></div></article>' }]
+    .concat([7, 8].map(function (a) {
+      return { id: String(a), n: a + '.º ano', h: '<div class="grelha">' + ARRASTAR.filter(function (x) { return x.ano === a; }).sort(function (x, y) { return lugar(x) - lugar(y); }).map(function (x) {
         return '<article class="cartao arr-cartao"><h3><span aria-hidden="true">' + x.ic + '</span> ' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p><div class="acoes">' + x.niveis.map(function (n, i) {
           return '<a class="btn ' + (i ? 'o' : 'p') + ' s" href="#arrastar/' + x.id + '/' + (i + 1) + '">' + esc(n.n) + '</a>';
         }).join('') + '</div></article>';
-      }).join('') + '</div>';
-    }).join('') + '</div>';
-  filtroLigar(app, function () { renderArrastar(app, ''); });
+      }).join('') + '</div>' };
+    }));
+  app.innerHTML = '<div class="wrap sec arr-ind"><div class="mapas-topo"><h1>Jogos</h1></div>' +
+    '<div class="filtro"><div class="filtro-l curta">' + gruposChips(grupos.map(function (g) { return [g.id, g.n]; }), JOGOS_GRUPO) + '</div></div>' +
+    grupos.filter(function (g) { return !JOGOS_GRUPO || g.id === JOGOS_GRUPO; }).map(function (g) { return '<h2 class="imp-g fic-ano">' + g.n + '</h2>' + g.h; }).join('') + '</div>';
+  gruposLigar(app, function (g) { JOGOS_GRUPO = g; renderArrastar(app, ''); });
 }
 
 function arrAbrir(app, j, nivel) {

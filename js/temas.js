@@ -1,5 +1,7 @@
 /* =====================================================================
-   TEMAS: o filtro por ano e tema das páginas Quizzes, Jogos e Vídeos.
+   TEMAS: o filtro por ano e tema da página Vídeos, dos Desafios em grupo, das listas de
+   "Completa o apontamento" e "De que lado estás?" e de quem prepara uma aula.
+   As páginas Quizzes e Jogos só têm grupos por ano (gruposChips, no fim).
    Um recurso pode ter vários temas e aparece em todos eles.
    Os temas não se escrevem em cada recurso: saem
      - do Caderno ligado (CAD_LIGA e o campo "cad" dos jogos): se um recurso
@@ -26,7 +28,7 @@ var TEMAS = [
   { id: 'desenvolvimento', ano: 9, n: 'Desenvolvimento', uni: ['d9'] },
   { id: 'riscos', ano: 9, n: 'Riscos e ambiente', uni: ['r9'] }
 ];
-/* O filtro é o mesmo em todas as páginas: quem escolhe "Cidades" nos quizzes já o tem escolhido nos jogos. */
+/* O filtro é o mesmo em todas as páginas: quem escolhe "Cidades" nos vídeos já o tem escolhido nos desafios. */
 var FILTRO = { ano: 0, tema: '' };
 
 function temaDe(id) { return TEMAS.filter(function (t) { return t.id === id; })[0]; }
@@ -88,3 +90,12 @@ function filtroLigar(app, redesenhar) {
   });
 }
 function filtroVazio(que) { return '<div class="vazio">Ainda não há ' + que + ' sobre ' + esc(filtroNome()) + '. Escolhe outro tema ou carrega em “Tudo”.</div>'; }
+/* Os botões das páginas Quizzes e Jogos, como nas Fichas de aula: "Tudo" e um por grupo. grupos: [[id, nome]] */
+function gruposChips(grupos, atual) {
+  return [['', 'Tudo']].concat(grupos).map(function (g) { var on = String(g[0]) === String(atual); return '<button class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-grupo="' + g[0] + '">' + esc(g[1]) + '</button>'; }).join('');
+}
+function gruposLigar(app, escolher) {
+  $$('[data-grupo]', app).forEach(function (b) {
+    b.onclick = function () { var g = b.dataset.grupo; escolher(g); var n = $('[data-grupo="' + g + '"]', app); if (n) n.focus({ preventScroll: true }); };
+  });
+}
