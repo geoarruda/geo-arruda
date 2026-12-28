@@ -1,5 +1,5 @@
 /* =====================================================================
-   FICHAS DE AULA: folhas A4 para imprimir, em quatro grupos: Bases, 7.º ano, 8.º ano e NEE.
+   FICHAS DE AULA: folhas A4 para imprimir, em cinco grupos: Bases, 7.º ano, 8.º ano, NEE e Autoavaliação.
    Para acrescentar uma ficha: uma entrada em FICHAS, o id no sítio certo de FIC_GRUPOS e os ficheiros em fichas/
      <id>.pdf             a ficha
      <id>-solucoes.pdf    as soluções (sol: false se não houver)
@@ -52,7 +52,7 @@ var FICHAS = [
   { id: 'exercicios-agricultura-pesca', t: 'Exercícios: do campo e do mar', d: 'Tipos de agricultura, alimentos do mundo e pesca.', tempo: '45 min', modo: 'Individual' },
   { id: 'exercicios-industria-comercio', t: 'Exercícios: fabricar, comprar e vender', d: 'Matérias-primas, localização da fábrica, moedas e balança comercial.', tempo: '45 min', modo: 'Individual' },
   { id: 'exercicios-turismo-transportes', t: 'Exercícios: viajar', d: 'Meios de transporte, monumentos, tipos de turismo e redes.', tempo: '45 min', modo: 'Individual' },
-  { id: 'autoavaliacao', t: 'Autoavaliação: como correu o meu trabalho?', d: 'Para a última aula: cruzes, pontos fortes e fracos, aspetos a melhorar e o nível que acham que merecem.', tempo: '45 min', modo: 'Individual', sol: false }
+  { id: 'autoavaliacao', t: 'Como correu o meu trabalho?', d: 'Para a última aula: cruzes, pontos fortes e fracos, aspetos a melhorar e o nível que acham que merecem.', tempo: '45 min', modo: 'Individual', sol: false }
 ];
 /* Os grupos da página. A ordem dos ids é a ordem em que a matéria é dada no ano (a do índice do manual e do Caderno).
    Uma ficha nova só aparece depois de entrar aqui. mur:<id> é um caso Murdoku; mur:regras, a folha «como se joga». */
@@ -61,22 +61,21 @@ var FIC_GRUPOS = [
   { id: '7', b: '7.º ano', n: '7.º ano', l: [
     /* localização */ 'desenha-a-ilha', 'cofre-secreto', 'caca-ao-tesouro', 'batalha-naval', 'exercicios-localizacao', 'intruso-7', 'volta-ao-mundo',
     /* clima e biomas */ 'grafico-do-clima', 'exercicios-clima', 'puzzle-dos-biomas',
-    /* relevo, rios e litoral */ 'exercicios-relevo', 'perfil-da-serra', 'viagem-do-rio', 'exercicios-rios', 'exercicios-litoral', 'palavras-cruzadas-meio-natural',
-    /* última aula */ 'autoavaliacao'] },
+    /* relevo, rios e litoral */ 'exercicios-relevo', 'perfil-da-serra', 'viagem-do-rio', 'exercicios-rios', 'exercicios-litoral', 'palavras-cruzadas-meio-natural'] },
   { id: '8', b: '8.º ano', n: '8.º ano', l: [
     /* população e migrações */ 'mur:regras', 'mur:populacao', 'volta-ao-mundo', 'mur:distribuicao',
     /* cidades */ 'grandes-cidades', 'familia-que-mudou', 'constroi-a-tua-cidade', 'mur:funcoes', 'mur:cidade', 'detetives-do-bairro', 'exercicios-cidades', 'intruso-8',
     /* recursos e setores */ 'viagem-da-camisola', 'exercicios-recursos-setores', 'energia-para-uma-ilha',
     /* agricultura e pesca */ 'portugal-a-mesa', 'exercicios-agricultura-pesca', 'ultimo-peixe',
     /* indústria, comércio e turismo */ 'onde-pomos-a-fabrica', 'exercicios-industria-comercio', 'agencia-de-viagens', 'palavras-cruzadas-economia',
-    /* transportes */ 'apanha-o-metro', 'exercicios-turismo-transportes',
-    /* última aula */ 'autoavaliacao'] },
+    /* transportes */ 'apanha-o-metro', 'exercicios-turismo-transportes'] },
   { id: 'nee', b: 'NEE', n: 'NEE', l: [
     /* localização */ 'sozinho-rosa-pintar', 'sozinho-rosa-escrever', 'sozinho-tracar-pontos', 'sozinho-setas', 'sozinho-mapa-terra-mar', 'sozinho-mapa-continentes',
     /* clima */ 'sozinho-ligar-tempo', 'sozinho-quente-frio', 'sozinho-ligar-animais', 'sozinho-labirinto-oasis',
     /* relevo e paisagens */ 'sozinho-ligar-relevo', 'sozinho-com-casas', 'sozinho-pintar-numeros', 'sozinho-contar', 'sozinho-diferencas-montanha', 'sozinho-diferencas-campo', 'sozinho-copiar',
     /* rio e litoral */ 'sozinho-diferencas-praia', 'sozinho-limpar-praia', 'sozinho-labirinto-mar', 'sozinho-pontos-cacilheiro', 'sozinho-tracar-lugares', 'sozinho-todas',
-    /* 8.º ano */ 'simples-volta-ao-mundo', 'simples-constroi-a-tua-cidade', 'simples-detetives-do-bairro'] }
+    /* 8.º ano */ 'simples-volta-ao-mundo', 'simples-constroi-a-tua-cidade', 'simples-detetives-do-bairro'] },
+  { id: 'auto', b: 'Autoavaliação', n: 'Autoavaliação', l: ['autoavaliacao'] }
 ];
 var FIC = { grupo: '' };
 
