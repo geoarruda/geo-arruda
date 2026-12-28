@@ -22,6 +22,7 @@ O site é publicado pelo GitHub Pages a partir do ramo `main` deste repositório
 
 ## Estrutura
 - `index.html`: estrutura e estilos.
+- `sw.js` e `js/versao.js`: fazem aparecer logo a versão nova depois de cada publicação (pedido do Nuno, 28/12/2026). O GitHub Pages manda guardar os ficheiros 10 minutos; o `sw.js` (service worker) pergunta sempre ao servidor se mudaram. É automático: não pôr números de versão nos ficheiros. O `sw.js` tem de ficar na raiz, com este nome. Para o desligar, não basta apagá-lo: publicar um `sw.js` que se retire com `self.registration.unregister()`.
 - `js/config.js`: configuração Firebase e e-mail do responsável.
 - `js/banco.js`: currículo por ano (AE de 7.º, 8.º e 9.º), unidades com campo `ano` e perguntas e quizzes de demonstração.
 - `js/banco-mais.js`: reforço de perguntas do 2.º período (ids `e…` do 8.º ano e `n…` do 7.º), juntas aos quizzes que já existem. Usa as fotos dos Lugares com `'foto:id'`, por isso carrega depois de `js/lugares-dados.js`.
