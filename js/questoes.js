@@ -96,7 +96,7 @@ function criarMapa(el, o) {
     '<div class="zoom"><button type="button" data-z="1" aria-label="Aproximar">+</button><button type="button" data-z="-1" aria-label="Afastar">−</button><button type="button" data-z="0" aria-label="Ver o mapa todo">○</button></div><div class="nome"></div>';
   /* píxeis do ecrã por unidade do mapa (o SVG pode ter margens dos lados) */
   function escala() { var cw = svg.clientWidth, ch = svg.clientHeight; if (!cw || !ch) return 1000 / vb.w * 0.75; return Math.min(cw / vb.w, ch / vb.h); }
-  function aplicar() { svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h); if (!B) { var r = 3.2 * Math.pow(vb.w / 1000, 0.75); $$('circle.c', svg).forEach(function (c) { c.setAttribute('r', r); }); } desenharPins(); }
+  function aplicar() { svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h); if (!B) { var r = 3.2 * Math.pow(vb.w / 1000, 0.75); $$('circle.c', svg).forEach(function (c) { c.setAttribute('r', r); }); } if (o.aoZoom) o.aoZoom(vb); desenharPins(); }
   function zoom(f, cx, cy) {
     var nw = Math.max(W * 0.08, Math.min(W, vb.w / f)); var nh = nw * R;
     if (cx == null) { cx = vb.x + vb.w / 2; cy = vb.y + vb.h / 2; }
