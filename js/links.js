@@ -19,6 +19,7 @@ var LINKS = [
   { t: 'Cabos submarinos', ic: '🔌', u: 'https://www.submarinecablemap.com/', d: 'Os cabos que levam a internet pelo fundo do mar.' },
   { t: 'Pordata', ic: '📊', u: 'https://www.pordata.pt/', d: 'Números sobre Portugal e a Europa: população, trabalho, ambiente.' },
   { t: 'Site da escola', ic: '🏫', u: 'http://www.aefarruda.pt/', d: 'Agrupamento de Escolas Francisco de Arruda.' },
+  { t: 'Escola Virtual', ic: '📚', u: 'https://www.escolavirtual.pt/', d: 'Os manuais digitais da Porto Editora. Pede a conta da Escola Virtual.' },
   { t: 'INOVAR Alunos', ic: '📝', u: escolaUrl('inovar'), d: 'Para professores: sumários, faltas e avaliações. Pede a senha do INOVAR.' }
 ];
 function renderLinks(app) {
