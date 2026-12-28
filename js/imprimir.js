@@ -34,7 +34,7 @@ function renderImprimir(app) {
   if (IMP.sel) return renderFolha(app);
   var grupos = [];
   IMPRIMIR.forEach(function (m) { if (grupos.indexOf(m.g) < 0) grupos.push(m.g); });
-  app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Mapas para imprimir</h1><a class="btn o s" href="#mapas">Mapas temáticos</a></div>' +
+  app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Mapas para imprimir</h1><a class="btn o s" href="#mapas">Mapa interativo</a></div>' +
     '<p class="imp-intro">Mapas A4 a preto e branco. Cada um tem duas versões: <b>mudo</b> (sem nomes, para os alunos preencherem) e <b>com nomes</b> (para corrigir ou estudar).</p>' +
     grupos.map(function (g) {
       return '<h2 class="imp-g">' + esc(g) + '</h2><div class="imp-grelha">' + IMPRIMIR.filter(function (m) { return m.g === g; }).map(function (m) {
