@@ -3,23 +3,30 @@
    Os desenhos estão em imprimir/*.svg (gerados a partir da Natural Earth e
    da CAOP; não editar à mão). Os nomes ficam no grupo .nomes de cada SVG;
    os países pequenos levam um número e a chave fica em data-chave.
+   Para escrever os nomes (e: [ficheiro, título]): folhas já feitas em
+   imprimir/nomes/ (<ficheiro>-com-ajuda, -sem-ajuda e -solucoes em PDF, e
+   -com-ajuda em Word), com números no mapa e uma lista para preencher.
    ===================================================================== */
 var FONTE_NE = 'Natural Earth (domínio público)';
 var FONTE_CAOP = 'Carta Administrativa Oficial de Portugal, DGT (simplificada)';
 var IMPRIMIR = [
-  { g: 'Mundo', id: 'mundo-continentes', t: 'Mundo: continentes e oceanos', o: 'h', f: FONTE_NE },
-  { g: 'Mundo', id: 'mundo-paises', t: 'Mundo: países', o: 'h', f: FONTE_NE, nota: 'Só estão escritos os nomes que cabem no mapa.' },
-  { g: 'Continentes', id: 'europa', t: 'Europa: países', o: 'h', f: FONTE_NE },
-  { g: 'Continentes', id: 'africa', t: 'África: países', o: 'v', f: FONTE_NE },
-  { g: 'Continentes', id: 'asia', t: 'Ásia: países', o: 'h', f: FONTE_NE },
-  { g: 'Continentes', id: 'america-norte', t: 'América do Norte e Central: países', o: 'h', f: FONTE_NE },
-  { g: 'Continentes', id: 'america-central', t: 'América Central e Caraíbas: países', o: 'h', f: FONTE_NE },
-  { g: 'Continentes', id: 'america-sul', t: 'América do Sul: países', o: 'v', f: FONTE_NE },
-  { g: 'Continentes', id: 'oceania', t: 'Oceânia: países', o: 'h', f: FONTE_NE },
-  { g: 'Portugal e Lisboa', id: 'peninsula-iberica', t: 'Península Ibérica', o: 'h', f: FONTE_NE },
-  { g: 'Portugal e Lisboa', id: 'portugal-distritos', t: 'Portugal: distritos e regiões autónomas', o: 'v', f: FONTE_CAOP + '; Espanha: ' + FONTE_NE },
-  { g: 'Portugal e Lisboa', id: 'aml-concelhos', t: 'Área Metropolitana de Lisboa: concelhos', o: 'v', f: FONTE_CAOP },
-  { g: 'Portugal e Lisboa', id: 'lisboa-freguesias', t: 'Lisboa: freguesias', o: 'h', f: FONTE_CAOP }
+  { g: 'Mundo', id: 'mundo-continentes', t: 'Mundo: continentes e oceanos', o: 'h', f: FONTE_NE, e: [['mundo-continentes', 'Escrever os nomes']] },
+  { g: 'Mundo', id: 'mundo-paises', t: 'Mundo: países', o: 'h', f: FONTE_NE, nota: 'Só estão escritos os nomes que cabem no mapa.', e: [['mundo-paises', 'Escrever os países'], ['mundo-paises-capitais', 'Escrever as capitais']] },
+  { g: 'Continentes', id: 'europa', t: 'Europa: países', o: 'h', f: FONTE_NE, e: [['europa', 'Escrever os países'], ['europa-capitais', 'Escrever as capitais']] },
+  { g: 'Continentes', id: 'africa', t: 'África: países', o: 'v', f: FONTE_NE, e: [['africa', 'Escrever os países'], ['africa-capitais', 'Escrever as capitais']] },
+  { g: 'Continentes', id: 'asia', t: 'Ásia: países', o: 'h', f: FONTE_NE, e: [['asia', 'Escrever os países'], ['asia-capitais', 'Escrever as capitais']] },
+  { g: 'Continentes', id: 'america-norte', t: 'América do Norte e Central: países', o: 'h', f: FONTE_NE, e: [['america-norte', 'Escrever os países'], ['america-norte-capitais', 'Escrever as capitais']] },
+  { g: 'Continentes', id: 'america-central', t: 'América Central e Caraíbas: países', o: 'h', f: FONTE_NE, e: [['america-central', 'Escrever os países'], ['america-central-capitais', 'Escrever as capitais']] },
+  { g: 'Continentes', id: 'america-sul', t: 'América do Sul: países', o: 'v', f: FONTE_NE, e: [['america-sul', 'Escrever os países'], ['america-sul-capitais', 'Escrever as capitais']] },
+  { g: 'Continentes', id: 'oceania', t: 'Oceânia: países', o: 'h', f: FONTE_NE, e: [['oceania', 'Escrever os países'], ['oceania-capitais', 'Escrever as capitais']] },
+  { g: 'Europa por partes', id: 'europa-norte', t: 'Europa do Norte', o: 'h', so: 1, e: [['europa-norte', 'Escrever os países'], ['europa-norte-capitais', 'Escrever as capitais']] },
+  { g: 'Europa por partes', id: 'europa-ocidental', t: 'Europa Ocidental', o: 'h', so: 1, e: [['europa-ocidental', 'Escrever os países'], ['europa-ocidental-capitais', 'Escrever as capitais']] },
+  { g: 'Europa por partes', id: 'europa-sul', t: 'Europa do Sul', o: 'h', so: 1, e: [['europa-sul', 'Escrever os países'], ['europa-sul-capitais', 'Escrever as capitais']] },
+  { g: 'Europa por partes', id: 'europa-leste', t: 'Europa de Leste', o: 'h', so: 1, e: [['europa-leste', 'Escrever os países'], ['europa-leste-capitais', 'Escrever as capitais']] },
+  { g: 'Portugal e Lisboa', id: 'peninsula-iberica', t: 'Península Ibérica', o: 'h', f: FONTE_NE, e: [['peninsula-iberica', 'Escrever países, mares e rios'], ['iberia-cidades', 'Escrever as cidades']] },
+  { g: 'Portugal e Lisboa', id: 'portugal-distritos', t: 'Portugal: distritos e regiões autónomas', o: 'v', f: FONTE_CAOP + '; Espanha: ' + FONTE_NE, e: [['portugal-distritos', 'Escrever os distritos']] },
+  { g: 'Portugal e Lisboa', id: 'aml-concelhos', t: 'Área Metropolitana de Lisboa: concelhos', o: 'v', f: FONTE_CAOP, e: [['aml-concelhos', 'Escrever os concelhos']] },
+  { g: 'Portugal e Lisboa', id: 'lisboa-freguesias', t: 'Lisboa: freguesias', o: 'h', f: FONTE_CAOP, e: [['lisboa-freguesias', 'Escrever as freguesias']] }
 ];
 var IMP = { sel: '', nomes: true, linha: true };
 var SVG_CACHE = {};
@@ -35,11 +42,15 @@ function renderImprimir(app) {
   var grupos = [];
   IMPRIMIR.forEach(function (m) { if (grupos.indexOf(m.g) < 0) grupos.push(m.g); });
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Mapas para imprimir</h1><a class="btn o s" href="#mapas">Mapa interativo</a></div>' +
-    '<p class="imp-intro">Mapas A4 a preto e branco. Cada um tem duas versões: <b>mudo</b> (sem nomes, para os alunos preencherem) e <b>com nomes</b> (para corrigir ou estudar).</p>' +
+    '<p class="imp-intro">Mapas A4 a preto e branco. Cada um pode sair <b>mudo</b>, <b>com nomes</b> ou <b>para escrever os nomes</b>: os lugares têm um número e os alunos preenchem uma lista. <b>Com ajuda</b> traz uma caixa com os nomes; <b>sem ajuda</b> é igual, sem a caixa.</p>' +
     grupos.map(function (g) {
-      return '<h2 class="imp-g">' + esc(g) + '</h2><div class="imp-grelha">' + IMPRIMIR.filter(function (m) { return m.g === g; }).map(function (m) {
-        return '<article class="imp-cartao"><div class="imp-mini ' + m.o + '"><img src="imprimir/' + m.id + '.svg" alt="" loading="lazy"></div><h3>' + esc(m.t) + '</h3>' +
-          '<div class="acoes"><button class="btn o s" data-imp="' + m.id + '" data-n="0">Mudo</button><button class="btn o s" data-imp="' + m.id + '" data-n="1">Com nomes</button></div></article>';
+      return '<h2 class="imp-g">' + esc(g) + '</h2><div class="imp-grelha imp-mapas">' + IMPRIMIR.filter(function (m) { return m.g === g; }).map(function (m) {
+        return '<article class="imp-cartao"><div class="imp-mini ' + m.o + '"><img src="imprimir/' + (m.so ? 'nomes/' + m.id + '.png' : m.id + '.svg') + '" alt="" loading="lazy"></div><h3>' + esc(m.t) + '</h3>' +
+          (m.so ? '' : '<div class="imp-l"><button class="btn o s" data-imp="' + m.id + '" data-n="0">Mudo</button><button class="btn o s" data-imp="' + m.id + '" data-n="1">Com nomes</button></div>') +
+          m.e.map(function (f) {
+            var b = 'imprimir/nomes/' + f[0] + '-', a = function (v, t) { return '<a class="btn o s" href="' + b + v + '.pdf" target="_blank" rel="noopener">' + t + '</a>'; };
+            return '<p class="imp-e">' + esc(f[1]) + '<a href="' + b + 'com-ajuda.docx" download>Word</a></p><div class="imp-l tres">' + a('com-ajuda', 'Com ajuda') + a('sem-ajuda', 'Sem ajuda') + a('solucoes', 'Soluções') + '</div>';
+          }).join('') + '</article>';
       }).join('') + '</div>';
     }).join('') + '</div>';
   $$('[data-imp]', app).forEach(function (b) { b.onclick = function () { IMP.sel = b.dataset.imp; IMP.nomes = b.dataset.n === '1'; renderImprimir(app); window.scrollTo(0, 0); }; });
