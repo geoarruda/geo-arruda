@@ -1,7 +1,7 @@
 /* =====================================================================
    «DE QUE LADO ESTÁS?»: as frases do debate (js/lado.js), para o 7.º e o 8.º ano.
    Para acrescentar uma, basta uma entrada em LADO_FRASES:
-     id     não mudar depois de publicada (as aulas preparadas guardam-na)
+     id     não mudar depois de publicada (os favoritos guardam-na)
      tema   id de js/temas.js; é dele que sai o ano
      cad    partes do Caderno onde aparece, no botão "Recursos" ('pes-' serve para todas as da pesca)
      f      a frase ou a pergunta, curta

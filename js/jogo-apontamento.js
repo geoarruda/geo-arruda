@@ -31,7 +31,7 @@ function renderApontamento(app, resto) {
       var subs = t.sub.map(function (s) {
         var ps = l.filter(function (i) { return i.x.s === s; }); if (!ps.length) return '';
         return '<details class="cad-sub"' + (abertos ? ' open' : '') + '><summary>' + s.n + '. ' + esc(s.nome) + '</summary><ul class="cad-lista">' + ps.map(function (i) {
-          return '<li><a href="#arrastar/apontamento/' + i.x.p.id + '/1"><span>' + esc(i.x.p.t) + '</span><span class="pg">' + espParte(i.x.p, false).ordem.length + ' palavras</span></a></li>';
+          return '<li><a href="#arrastar/apontamento/' + i.x.p.id + '/1"><span>' + esc(i.x.p.t) + '</span><span class="pg">' + espParte(i.x.p, false).ordem.length + ' palavras</span></a>' + favBt('completa:' + i.x.p.id, 'Completa: ' + i.x.p.t) + '</li>';
         }).join('') + '</ul></details>';
       }).join('');
       return subs && '<section><h2><small>' + t.ano + '.º ano · ' + t.tema + '</small>' + esc(t.nome) + '</h2>' + subs + '</section>';

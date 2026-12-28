@@ -130,7 +130,7 @@ function cadPainel(id) {
 }
 function cadAbrirRecurso(tipo, v) {
   /* A janela "Projetar" fica fora do Caderno: em ecrã inteiro não se via. */
-  var sai = document.fullscreenElement && !emAula() ? document.exitFullscreen().catch(function () {}) : Promise.resolve();
+  var sai = document.fullscreenElement ? document.exitFullscreen().catch(function () {}) : Promise.resolve();
   sai.then(function () {
     if (tipo === 'quiz') { cadMostrarRecursos(false); prepararSessao(v); return; }
     if (tipo === 'mapa') { MAPAS.a = v; MAPAS.comparar = false; }
@@ -152,12 +152,13 @@ function cadMostrarRecursos(sim) {
   $$('[data-rec]', p).forEach(function (x) { x.onclick = function () { cadAbrirRecurso(x.dataset.rec, x.dataset.v); }; });
 }
 function cadLigarRecursos() { $('#cadRecB').onclick = function () { cadMostrarRecursos($('#cadRec').hidden); }; }
-/* "Voltar ao caderno": aparece nas páginas abertas a partir do botão Recursos. */
+/* "Voltar ao caderno": aparece nas páginas abertas a partir do botão Recursos. Nas abertas a partir dos Favoritos, volta a eles. */
 function cadChip(r) {
   var a = $('#cadVoltar');
   if (['mapas', 'lugares', 'imprimir', 'bingo', 'espacos', 'fichas', 'arrastar', 'desafios'].indexOf(r) < 0) CAD.voltar = '';
-  if (!CAD.voltar) { if (a) a.remove(); return; }
-  if (!a) { a = document.createElement('a'); a.id = 'cadVoltar'; a.className = 'btn t nao-imprimir'; a.textContent = '← Voltar ao caderno'; document.body.appendChild(a); }
-  a.href = '#caderno/' + CAD.voltar;
+  var v = CAD.voltar || (FAV.voltar && r !== 'caderno') ? sairPara('') : null;
+  if (!v) { if (a) a.remove(); return; }
+  if (!a) { a = document.createElement('a'); a.id = 'cadVoltar'; a.className = 'btn t nao-imprimir'; document.body.appendChild(a); }
+  a.href = v.h; a.textContent = '← ' + v.t;
 }
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('#cadRec') && !$('#cadRec').hidden) cadMostrarRecursos(false); });

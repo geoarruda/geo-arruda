@@ -99,7 +99,7 @@ function renderEspFolhas(app) {
     var e = espParte(x.p, ESP.sol);
     return '<section class="esp-p"><h3 class="esp-t">' + esc(x.p.t) + '</h3>' + (ESP.sol ? '' : '<p class="esp-cx">' + e.palavras.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</p>') + '<div class="cad-folha">' + e.html + '</div></section>';
   });
-  app.innerHTML = '<div class="wrap sec imp-pag"><div class="imp-barra nao-imprimir"><button class="btn o s" id="espV">← Escolher partes</button><div class="seg" role="group" aria-label="Versão"><button data-s="0" class="' + (ESP.sol ? '' : 'on') + '">Alunos</button><button data-s="1" class="' + (ESP.sol ? 'on' : '') + '">Soluções</button></div><button class="btn p" id="espImp">Imprimir</button></div><div id="espF"></div></div>';
+  app.innerHTML = '<div class="wrap sec imp-pag"><div class="imp-barra nao-imprimir"><button class="btn o s" id="espV">← Escolher partes</button><div class="seg" role="group" aria-label="Versão"><button data-s="0" class="' + (ESP.sol ? '' : 'on') + '">Alunos</button><button data-s="1" class="' + (ESP.sol ? 'on' : '') + '">Soluções</button></div><button class="btn p" id="espImp">Imprimir</button>' + favBt('espacos:' + ESP.ids.join('|'), 'Caderno com espaços', true) + '</div><div id="espF"></div></div>';
   /* Junta em cada folha as partes que lá cabem inteiras. */
   var f = $('#espF'), nova = function () { var d = document.createElement('div'); d.className = 'folha v esp-folha'; d.innerHTML = topo + '<div class="esp-m"></div>'; f.appendChild(d); return d; }, d = null;
   partes.forEach(function (h) {

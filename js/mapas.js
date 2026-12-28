@@ -50,11 +50,12 @@ function renderMapas(app) {
   ['a'].concat(MAPAS.comparar ? ['b'] : []).forEach(function (lado) { montarPainel(lado); });
 }
 function painelMapaHTML(lado) {
-  return '<section class="painel-mapa" id="pm' + lado + '"><label class="campo sel-ind"><span class="sr">Mapa</span><select data-lado="' + lado + '">' + opcoesCamadas(MAPAS[lado]) + '</select></label>' +
+  return '<section class="painel-mapa" id="pm' + lado + '"><div class="sel-ind-l"><label class="campo sel-ind"><span class="sr">Mapa</span><select data-lado="' + lado + '">' + opcoesCamadas(MAPAS[lado]) + '</select></label><span class="mapa-fav"></span></div>' +
     '<p class="ind-expl"></p><div class="mapa-t"></div><div class="legenda"></div><p class="fonte-ind"></p></section>';
 }
 function montarPainel(lado) {
   var el = $('#pm' + lado), k = MAPAS[lado], L = camadaMapa(k);
+  $('.mapa-fav', el).innerHTML = favBt('mapa:' + k, L ? L.nome : 'Continentes');
   $('select', el).onchange = function () { MAPAS[lado] = this.value; montarPainel(lado); };
   var rotulo = function (c) {
     if (MAPAS.esconder) return '';

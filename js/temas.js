@@ -1,6 +1,6 @@
 /* =====================================================================
    TEMAS: o filtro por ano e tema da página Vídeos, dos Desafios em grupo, das listas de
-   "Completa o apontamento" e "De que lado estás?" e de quem prepara uma aula.
+   "Completa o apontamento" e "De que lado estás?".
    As páginas Quizzes e Jogos só têm grupos por ano (gruposChips, no fim).
    Um recurso pode ter vários temas e aparece em todos eles.
    Os temas não se escrevem em cada recurso: saem

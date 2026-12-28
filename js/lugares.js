@@ -58,7 +58,7 @@ function miniMapa(l) {
 function cartaoLugar(l, T) {
   var oculto = T.jogo && LUG.esconder;
   var txt = l.antes ? '<p><b>Antes:</b> ' + esc(l.antes) + '</p><p><b>Hoje:</b> ' + esc(l.hoje) + '</p>' : '<p>' + esc(l.texto) + '</p>';
-  return '<article class="lug-cartao' + (oculto ? ' adivinhar' : '') + '" data-card="' + l.id + '"><button class="lug-foto" data-lf="' + l.id + '" aria-label="Ver a foto em ecrã inteiro"><img src="img/lugares/' + l.id + '.jpg" alt="' + esc(oculto ? 'Paisagem para adivinhar' : (l.alt || l.nome)) + '" loading="lazy"></button>' +
+  return '<article class="lug-cartao' + (oculto ? ' adivinhar' : '') + '" data-card="' + l.id + '">' + (oculto ? '' : favBt('lugar:' + l.id, l.nome)) + '<button class="lug-foto" data-lf="' + l.id + '" aria-label="Ver a foto em ecrã inteiro"><img src="img/lugares/' + l.id + '.jpg" alt="' + esc(oculto ? 'Paisagem para adivinhar' : (l.alt || l.nome)) + '" loading="lazy"></button>' +
     '<div class="lug-txt">' +
     (oculto ? '<div class="lug-pergunta"><h3>Que paisagem é esta? Onde fica?</h3><button class="btn s" data-rev="' + l.id + '">Mostrar resposta</button></div>' : '') +
     '<div class="lug-sabe"><h3>' + esc(l.nome) + '</h3><p class="lug-onde">' + esc(l.onde) + '</p>' + (T.jogo ? miniMapa(l) : '') + txt +

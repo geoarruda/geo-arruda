@@ -38,7 +38,7 @@ function renderImprimir(app) {
     '<p class="imp-intro">Mapas A4 a preto e branco. Cada um tem duas versões: <b>mudo</b> (sem nomes, para os alunos preencherem) e <b>com nomes</b> (para corrigir ou estudar).</p>' +
     grupos.map(function (g) {
       return '<h2 class="imp-g">' + esc(g) + '</h2><div class="imp-grelha">' + IMPRIMIR.filter(function (m) { return m.g === g; }).map(function (m) {
-        return '<article class="imp-cartao"><div class="imp-mini ' + m.o + '"><img src="imprimir/' + m.id + '.svg" alt="" loading="lazy"></div><h3>' + esc(m.t) + '</h3>' +
+        return '<article class="imp-cartao">' + favBt('imprimir:' + m.id, m.t) + '<div class="imp-mini ' + m.o + '"><img src="imprimir/' + m.id + '.svg" alt="" loading="lazy"></div><h3>' + esc(m.t) + '</h3>' +
           '<div class="acoes"><button class="btn o s" data-imp="' + m.id + '" data-n="0">Mudo</button><button class="btn o s" data-imp="' + m.id + '" data-n="1">Com nomes</button></div></article>';
       }).join('') + '</div>';
     }).join('') + '</div>';

@@ -107,7 +107,7 @@ function renderCaderno(app, id) {
       return '<section><h2><small>' + t.tema + '</small>' + esc(t.nome) + '</h2>' + t.sub.map(function (s) {
         var ult = s.partes.some(function (p) { return p.id === ultima; });
         return '<details class="cad-sub"' + (ult ? ' open' : '') + '><summary>' + s.n + '. ' + esc(s.nome) + '</summary><ul class="cad-lista">' + s.partes.map(function (p) {
-          return '<li><a href="#caderno/' + p.id + '" class="' + (p.id === ultima ? 'ult' : '') + '"><span>' + esc(p.t) + '</span>' + (p.id === ultima ? '<span class="pg">última aberta</span>' : '') + '<span class="pg">' + cadPag(p) + '</span></a></li>';
+          return '<li><a href="#caderno/' + p.id + '" class="' + (p.id === ultima ? 'ult' : '') + '"><span>' + esc(p.t) + '</span>' + (p.id === ultima ? '<span class="pg">última aberta</span>' : '') + '<span class="pg">' + cadPag(p) + '</span></a>' + favBt('cad:' + p.id, p.t) + '</li>';
         }).join('') + '</ul></details>';
       }).join('') + '</section>';
     }).join('') + '</div></div>';
@@ -122,7 +122,7 @@ function renderCadParte(app, l, i) {
   if (CAD.completar !== x.p.id) { CAD.completar = ''; CAD.jogo = null; }
   var jogo = CAD.completar ? espJogoHtml(x.p) : null;
   try { localStorage.setItem(cadChave(CAD.ano), x.p.id); } catch (e) { /* sem armazenamento */ }
-  var dentro = '<div class="wrap"><div class="cad-barra"><a class="btn o" href="#caderno">Índice</a><span class="onde">' + x.s.n + '. ' + esc(x.s.nome) + (x.p.p ? ' · ' + cadPag(x.p) : '') + '</span>' +
+  var dentro = '<div class="wrap"><div class="cad-barra">' + (FAV.voltar ? '<a class="btn t" href="#favoritos">Voltar aos favoritos</a>' : '') + '<a class="btn o" href="#caderno">Índice</a>' + favBt('cad:' + x.p.id, x.p.t) + '<span class="onde">' + x.s.n + '. ' + esc(x.s.nome) + (x.p.p ? ' · ' + cadPag(x.p) : '') + '</span>' +
     seta(l[i - 1], '←', 'Parte anterior') + seta(l[i + 1], '→', 'Parte seguinte') + '<button class="btn" id="cadCompl">' + (!jogo ? 'Completar' : jogo.acabou ? 'Recomeçar' : 'Ver completo') + '</button><button class="btn p" id="cadRecB" aria-expanded="false" aria-controls="cadRec">Recursos</button><button class="btn t" id="cadEcra">Ecrã inteiro</button><div class="cad-rec" id="cadRec" hidden></div></div>' + (jogo ? jogo.caixa : '') + '<article class="cad-folha" id="cadFolha">' + (jogo ? jogo.folha : cadFolha(x.p)) + '</article></div>';
   /* Em ecrã inteiro troca-se só o interior, para não sair do ecrã inteiro ao mudar de parte. */
   if (cheio) $('#cadPag').innerHTML = dentro; else app.innerHTML = '<div class="cad-pag" id="cadPag">' + dentro + '</div>';
@@ -135,7 +135,7 @@ function renderCadParte(app, l, i) {
 }
 function cadEcra() {
   if (document.fullscreenElement) document.exitFullscreen();
-  else if ($('#cadPag') && $('#cadPag').requestFullscreen) aulaEcra($('#cadPag')).requestFullscreen().catch(function () {});
+  else if ($('#cadPag') && $('#cadPag').requestFullscreen) $('#cadPag').requestFullscreen().catch(function () {});
 }
 /* A maior letra com que a parte cabe no ecrã sem deslizar (no telemóvel desliza-se). */
 function cadAjustar() {
@@ -143,7 +143,7 @@ function cadAjustar() {
   f.style.fontSize = '';
   if (window.innerWidth <= 600) return;
   window.scrollTo(0, 0);
-  var livre = window.innerHeight - f.getBoundingClientRect().top - 14 - (emAula() ? 56 : 0), a = 18, b = 44;
+  var livre = window.innerHeight - f.getBoundingClientRect().top - 14, a = 18, b = 44;
   while (a < b) { var m = Math.ceil((a + b) / 2); f.style.fontSize = m + 'px'; if (f.scrollHeight <= livre && f.scrollWidth <= f.clientWidth) a = m; else b = m - 1; }
   f.style.fontSize = a + 'px';
 }

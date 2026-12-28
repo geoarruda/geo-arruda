@@ -39,7 +39,7 @@ function renderArrastar(app, parte) {
   /* Os jogos que servem para qualquer matéria, pela ordem escolhida pelo Nuno (26/12/2026). */
   var gerais = JOGOS_GERAIS.concat(Object.keys(DUELOS).filter(function (id) { return JOGOS_GERAIS.indexOf(id) < 0; })).map(function (id) {
     if (id === 'lado') return ladoCartao();
-    if (id === 'apontamento') return '<article class="cartao arr-cartao"><h3><span aria-hidden="true">📝</span> Completa o apontamento</h3><p>O apontamento do Caderno com espaços. Os alunos arrastam as palavras e no fim passam o texto completo.</p><div class="acoes"><a class="btn p s" href="#arrastar/apontamento">Escolher a matéria</a></div></article>';
+    if (id === 'apontamento') return '<article class="cartao arr-cartao">' + favBt('jogo:apontamento', 'Completa o apontamento') + '<h3><span aria-hidden="true">📝</span> Completa o apontamento</h3><p>O apontamento do Caderno com espaços. Os alunos arrastam as palavras e no fim passam o texto completo.</p><div class="acoes"><a class="btn p s" href="#arrastar/apontamento">Escolher a matéria</a></div></article>';
     return dueCartao(id);
   }).join('');
   var lugar = function (x) { var i = JOGOS_ORDEM.indexOf(x.id); return i < 0 ? 99 : i; };
@@ -47,7 +47,7 @@ function renderArrastar(app, parte) {
     '<article class="cartao arr-cartao arr-largo"><div><h3><span aria-hidden="true">👥</span> Desafios em grupo</h3><p>Um problema para boa parte da aula.</p></div><div class="acoes"><a class="btn p" href="#desafios">Abrir os desafios em grupo</a></div></article>' }]
     .concat([7, 8].map(function (a) {
       return { id: String(a), n: a + '.º ano', h: '<div class="grelha">' + ARRASTAR.filter(function (x) { return x.ano === a; }).sort(function (x, y) { return lugar(x) - lugar(y); }).map(function (x) {
-        return '<article class="cartao arr-cartao"><h3><span aria-hidden="true">' + x.ic + '</span> ' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p><div class="acoes">' + x.niveis.map(function (n, i) {
+        return '<article class="cartao arr-cartao">' + favBt('jogo:' + x.id, x.t) + '<h3><span aria-hidden="true">' + x.ic + '</span> ' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p><div class="acoes">' + x.niveis.map(function (n, i) {
           return '<a class="btn ' + (i ? 'o' : 'p') + ' s" href="#arrastar/' + x.id + '/' + (i + 1) + '">' + esc(n.n) + '</a>';
         }).join('') + '</div></article>';
       }).join('') + '</div>' };
@@ -69,7 +69,7 @@ function arrFechar() {
   ladoFechar(); dueFechar();
   if (ARR.motor) { ARR.motor.desligar(); ARR.motor = null; }
   var el = $('#arr'); if (!el) return;
-  if (document.fullscreenElement && !emAula()) document.exitFullscreen().catch(function () {});
+  if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
   el.remove(); document.body.classList.remove('arr-aberto'); ARR.jogo = null;
 }
 /* Muda de nível sem sair do ecrã inteiro. */
@@ -102,15 +102,14 @@ function arrBarra(solucao) {
   var j = ARR.jogo;
   return '<div class="pb"><span class="tt">' + esc(j.t) + '</span>' +
     (j.niveis.length > 1 ? '<span class="arr-niveis">' + j.niveis.map(function (x, i) { return '<button class="btn s' + (i === ARR.nivel ? ' on' : '') + '" data-nivel="' + i + '"' + (i === ARR.nivel ? ' aria-current="true"' : '') + '>' + esc(x.n) + '</button>'; }).join('') + '</span>' : '') +
-    '<button class="btn s" id="arrRe">Recomeçar</button><button class="btn s" id="arrSol">' + solucao + '</button><button class="btn s" id="arrEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button>' + (emAula() && !CAD.voltar ? '' : '<button class="btn s p" id="arrSair">' + (CAD.voltar ? 'Voltar ao caderno' : 'Sair') + '</button>') + '</div>';
+    '<button class="btn s" id="arrRe">Recomeçar</button><button class="btn s" id="arrSol">' + solucao + '</button><button class="btn s" id="arrEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button>' + '<button class="btn s p" id="arrSair">' + sairPara('').t + '</button>' + '</div>';
 }
 function arrBarraLigar(el, solucao) {
   $$('[data-nivel]', el).forEach(function (b) { b.onclick = function () { arrNivel(+b.dataset.nivel); }; });
   $('#arrRe').onclick = arrComecar;
   $('#arrSol').onclick = solucao;
-  $('#arrEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) aulaEcra(el).requestFullscreen().catch(function () {}); };
-  /* Durante uma aula sai-se pela barra de baixo. */
-  if ($('#arrSair')) $('#arrSair').onclick = function () { location.hash = CAD.voltar ? '#caderno/' + CAD.voltar : ARR.jogo.lista || '#arrastar'; };
+  $('#arrEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
+  $('#arrSair').onclick = function () { location.hash = sairPara(ARR.jogo.lista || '#arrastar').h; };
 }
 
 function arrComecar() {
