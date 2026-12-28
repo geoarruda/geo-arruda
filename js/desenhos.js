@@ -48,9 +48,9 @@ function renderDesenhos(app, id) {
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Desenhos para pintar</h1></div>' +
     '<p class="imp-intro">Um desenho por folha A4. Clica num para abrir a folha, ou abre todos num só documento.</p>' +
     '<div class="band-cs">' + DESENHOS.map(function (x) { return '<a class="btn s ' + (x === c ? 'p' : 'o') + '" href="#desenhos/' + x.id + '"' + (x === c ? ' aria-current="page"' : '') + '>' + esc(x.t) + '</a>'; }).join('') + '</div>' +
-    '<p class="band-todas des-todos"><a class="btn p" ' + pdf(c.id) + '>Abrir todos: ' + esc(c.t) + ' (' + c.p.length + ')</a>' + favBt('desenho:' + c.id, 'Desenhos: ' + c.t) +
-    (c.mais || []).map(function (m) { return '<a class="btn o" ' + pdf(m[0]) + '>' + esc(m[1]) + '</a>' + favBt('desenho:' + m[0], m[1]); }).join('') + '</p>' +
+    '<p class="band-todas des-todos"><a class="btn p" ' + pdf(c.id) + '>Abrir todos: ' + esc(c.t) + ' (' + c.p.length + ')</a>' +
+    (c.mais || []).map(function (m) { return '<a class="btn o" ' + pdf(m[0]) + '>' + esc(m[1]) + '</a>'; }).join('') + '</p>' +
     '<div class="band-l des-l">' + c.p.map(function (p) {
-      return '<div class="fav-cx">' + favBt('desenho:' + p[0], p[1]) + '<a class="band-b" ' + pdf(p[0]) + '><img src="imprimir/desenhos/' + p[0] + '.svg" alt="" loading="lazy"><span>' + esc(p[1]) + '</span></a></div>';
+      return '<a class="band-b" ' + pdf(p[0]) + '><img src="imprimir/desenhos/' + p[0] + '.svg" alt="" loading="lazy"><span>' + esc(p[1]) + '</span></a>';
     }).join('') + '</div></div>';
 }

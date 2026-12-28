@@ -77,20 +77,20 @@ var FIC_GRUPOS = [
 ];
 var FIC = { grupo: '' };
 
-function ficCartao(fav, mini, t, d, meta, botoes) {
-  return '<article class="imp-cartao">' + favBt(fav, t) + '<div class="imp-mini fic-mini">' + mini + '</div><h3>' + esc(t) + '</h3><p class="fic-d">' + esc(d) + '</p>' +
+function ficCartao(mini, t, d, meta, botoes) {
+  return '<article class="imp-cartao"><div class="imp-mini fic-mini">' + mini + '</div><h3>' + esc(t) + '</h3><p class="fic-d">' + esc(d) + '</p>' +
     '<div class="meta">' + meta.filter(Boolean).map(function (x) { return '<span class="etq">' + esc(x) + '</span>'; }).join('') + '</div><div class="acoes">' + botoes + '</div></article>';
 }
 function fichaCartao(id) {
   var f = FICHAS.filter(function (x) { return x.id === id; })[0], b = 'fichas/' + id;
-  return ficCartao('ficha:' + id, '<img src="' + b + '.png" alt="" loading="lazy">', f.t, f.d, [f.nee, f.tempo, f.modo],
+  return ficCartao('<img src="' + b + '.png" alt="" loading="lazy">', f.t, f.d, [f.nee, f.tempo, f.modo],
     '<a class="btn p s" href="' + b + '.pdf" target="_blank" rel="noopener">Ficha</a>' + (f.sol === false ? '' : '<a class="btn o s" href="' + b + '-solucoes.pdf" target="_blank" rel="noopener">Soluções</a>') +
     (f.word === false ? '' : '<a class="fic-word" href="' + b + '.docx" download>Word</a>'));
 }
 function murCartao(id) {
-  if (id === 'regras') return ficCartao('mur:regras', murTabuleiro(MUR_EXEMPLO, 'mex'), 'Murdoku: como se joga', 'Regras e exemplo resolvido, para projetar antes do primeiro caso.', [], '<button class="btn p s" data-mur="regras">Abrir</button><button class="btn o s" data-mur="tudo">Os 4 casos</button>');
+  if (id === 'regras') return ficCartao(murTabuleiro(MUR_EXEMPLO, 'mex'), 'Murdoku: como se joga', 'Regras e exemplo resolvido, para projetar antes do primeiro caso.', [], '<button class="btn p s" data-mur="regras">Abrir</button><button class="btn o s" data-mur="tudo">Os 4 casos</button>');
   var c = MURDOKU.filter(function (x) { return x.id === id; })[0];
-  return ficCartao('mur:' + id, murTabuleiro(c, 'm' + id), 'Murdoku ' + (MURDOKU.indexOf(c) + 1) + ': ' + c.t, 'Mistério de dedução sobre ' + c.tema.charAt(0).toLowerCase() + c.tema.slice(1) + '.', [c.nivel],
+  return ficCartao(murTabuleiro(c, 'm' + id), 'Murdoku ' + (MURDOKU.indexOf(c) + 1) + ': ' + c.t, 'Mistério de dedução sobre ' + c.tema.charAt(0).toLowerCase() + c.tema.slice(1) + '.', [c.nivel],
     '<button class="btn p s" data-mur="' + id + '">Ficha</button><button class="btn o s" data-mur="' + id + '" data-sol="1">Soluções</button>');
 }
 function renderFichas(app) {

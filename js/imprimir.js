@@ -45,7 +45,7 @@ function renderImprimir(app) {
     '<p class="imp-intro">Mapas A4 a preto e branco. Cada um pode sair <b>mudo</b>, <b>com nomes</b> ou <b>para escrever os nomes</b>: os lugares têm um número e os alunos preenchem uma lista. <b>Com ajuda</b> traz uma caixa com os nomes; <b>sem ajuda</b> é igual, sem a caixa.</p>' +
     grupos.map(function (g) {
       return '<h2 class="imp-g">' + esc(g) + '</h2><div class="imp-grelha imp-mapas">' + IMPRIMIR.filter(function (m) { return m.g === g; }).map(function (m) {
-        return '<article class="imp-cartao">' + favBt('imprimir:' + m.id, m.t) + '<div class="imp-mini ' + m.o + '"><img src="imprimir/' + (m.so ? 'nomes/' + m.id + '.png' : m.id + '.svg') + '" alt="" loading="lazy"></div><h3>' + esc(m.t) + '</h3>' +
+        return '<article class="imp-cartao"><div class="imp-mini ' + m.o + '"><img src="imprimir/' + (m.so ? 'nomes/' + m.id + '.png' : m.id + '.svg') + '" alt="" loading="lazy"></div><h3>' + esc(m.t) + '</h3>' +
           (m.so ? '' : '<div class="imp-l"><button class="btn o s" data-imp="' + m.id + '" data-n="0">Mudo</button><button class="btn o s" data-imp="' + m.id + '" data-n="1">Com nomes</button></div>') +
           m.e.map(function (f) {
             var b = 'imprimir/nomes/' + f[0] + '-', a = function (v, t) { return '<a class="btn o s" href="' + b + v + '.pdf" target="_blank" rel="noopener">' + t + '</a>'; };
@@ -53,11 +53,6 @@ function renderImprimir(app) {
           }).join('') + '</article>';
       }).join('') + '</div>';
     }).join('') + '</div>';
-  /* Vindo dos Favoritos, mostra logo o cartão desse mapa. */
-  if (IMP.ver) {
-    var c = $('[data-fav="imprimir:' + IMP.ver + '"]', app); IMP.ver = '';
-    setTimeout(function () { c.parentNode.scrollIntoView({ block: 'center' }); }, 0);
-  }
   $$('[data-imp]', app).forEach(function (b) { b.onclick = function () { IMP.sel = b.dataset.imp; IMP.nomes = b.dataset.n === '1'; renderImprimir(app); window.scrollTo(0, 0); }; });
 }
 

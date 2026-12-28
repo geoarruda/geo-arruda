@@ -117,7 +117,7 @@ function renderPortugal(app) {
   }
   app.innerHTML = '<div class="mapas-pag pt-pag"><div class="wrap"><div class="mapas-topo"><h1>Mapa de Portugal</h1>' +
     '<label class="tg-op"><input type="checkbox" id="ptEsc"' + (PTM.esconder ? ' checked' : '') + '> Esconder nomes</label>' +
-    '<span id="ptFav"></span><button class="btn o s" id="ptLimpar">Limpar</button><button class="btn o s" id="ptEcra">Ecrã inteiro</button></div>' +
+    '<button class="btn o s" id="ptLimpar">Limpar</button><button class="btn o s" id="ptEcra">Ecrã inteiro</button></div>' +
     '<div class="pt-grid"><div class="pt-mapa"></div><div class="pt-lado">' +
     '<p class="pt-perg" id="ptPerg" aria-live="polite"></p><div class="legenda" id="ptLeg"></div><div class="pt-rios" id="ptRios" hidden></div>' +
     '<div class="pt-temas" id="ptTemas" role="group" aria-label="Temas">' + [''].concat(PT_GRUPOS.map(function (g) { return g.n; })).map(function (n) { return '<button class="chip" data-tema="' + esc(n) + '">' + esc(n || 'Para começar') + '</button>'; }).join('') + '</div><div id="ptLista"></div><p class="fonte-ind" id="ptFonte"></p></div></div></div></div>';
@@ -235,8 +235,6 @@ function ptDesenhar() {
   $('.pt-mapa svg').classList.toggle('com-portos', on.indexOf('portos') >= 0 || on.indexOf('litoral') >= 0);
   $$('[data-cam]').forEach(function (b) { b.checked = on.indexOf(b.dataset.cam) >= 0; });
   ptRios(on.indexOf('rios') >= 0);
-  /* O favorito é o conjunto de camadas que está no mapa. */
-  $('#ptFav').innerHTML = on.length ? favBt('portugal:' + favPortugal(on), on.map(function (k) { return PT_CAMADAS[k].n; }).join(' + '), true) : '';
   $('#ptPerg').textContent = PTM.pergunta || (on.length ? '' : 'Escolhe uma camada para a veres no mapa.');
   $('#ptPerg').hidden = !$('#ptPerg').textContent;
   $('#ptLeg').innerHTML = on.map(function (k) {

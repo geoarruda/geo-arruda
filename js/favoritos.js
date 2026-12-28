@@ -1,7 +1,9 @@
 /* =====================================================================
-   FAVORITOS (#favoritos): uma estrela em tudo o que se usa na aula.
+   FAVORITOS (#favoritos): uma estrela nos quizzes, jogos, apontamentos e vídeos.
    Pedido do Nuno, 28/12/2026, em vez das Aulas preparadas: escolhe em casa
    os recursos, usa-os na sala e depois tira-os.
+   Só nesses quatro (decisão dele, no mesmo dia): fichas, mapas, testes e o resto
+   procuram-se nas suas páginas.
    Cada favorito é uma chave 'tipo:valor' (por exemplo 'quiz:z01') e só guarda
    o lugar na lista de cada ano: { o7: número, o8: número }. O título e os
    botões vêm sempre da página de origem: se um quiz for apagado, desaparece.
@@ -17,21 +19,11 @@ var FAV_ANOS = [7, 8];
 /* um: nome do tipo; ver(valor, ano) devolve { t: título, anos: [7], b: [[texto, endereço ou função, noutro separador]] },
    ou null se já não existir. Sem um só ano em "anos", pergunta-se em que lista fica. */
 function favPorId(l, id) { return l.filter(function (x) { return x.id === id; })[0]; }
-function favPorNome(l, nome) { return l.filter(function (x) { return x[0] === nome; })[0]; }
 function favIr(prepara, h) { return function () { prepara(); location.hash = h; }; }
 var FAV_TIPOS = {
   quiz: { um: 'Quiz', ver: function (v) {
     var q = getQuiz(v); if (!q || !perguntasDoQuiz(q).length) return null;
     return { t: q.titulo, anos: quizInfo(q).anos, b: [['Projetar', function () { prepararSessao(v); }]] };
-  } },
-  ficha: { um: 'Ficha', ver: function (v) {
-    var f = favPorId(FICHAS, v), b = 'fichas/' + v; if (!f) return null;
-    return { t: f.t, anos: favAnosFicha(v, f), b: [['Ficha', b + '.pdf', 1]].concat(f.sol === false ? [] : [['Soluções', b + '-solucoes.pdf', 1]]) };
-  } },
-  mur: { um: 'Murdoku', ver: function (v) {
-    var c = favPorId(MURDOKU, v); if (!c && v !== 'regras') return null;
-    var abre = function (sol) { return favIr(function () { MUR.sel = v; MUR.sol = sol; }, '#fichas'); };
-    return { t: c ? 'Murdoku ' + (MURDOKU.indexOf(c) + 1) + ': ' + c.t : 'Murdoku: como se joga', anos: [8], b: c ? [['Ficha', abre(false)], ['Soluções', abre(true)]] : [['Abrir', abre(false)]] };
   } },
   jogo: { um: 'Jogo', ver: function (v, ano) {
     if (v === 'lado') return { t: 'De que lado estás?', anos: [], b: [['Escolher a frase', '#arrastar/lado']] };
@@ -53,54 +45,19 @@ var FAV_TIPOS = {
   desafio: { um: 'Desafio em grupo', ver: function (v) {
     var d = getDesafio(v); if (!d) return null;
     var l = [d].concat((d.par || []).map(getDesafio)), b = function (n, fim) { return l.map(function (x) { return [n + (l.length > 1 ? ' (' + x.nivel.toLowerCase() + ')' : ''), '#desafios/' + x.id + fim]; }); };
-    return { t: d.grupo || d.t, anos: [d.ano], b: b('Projetar', '/problema').concat(b('Folha', '/folha')) };
+    return { t: d.grupo || d.t, anos: [d.ano], b: b('Projetar', '/problema') };
   } },
   cad: { um: 'Caderno', ver: function (v) { var x = favParte(v); return x ? { t: x.p.t, anos: [x.t.ano], b: [['Projetar', '#caderno/' + v]] } : null; } },
-  espacos: { um: 'Caderno com espaços', ver: function (v) {
-    var ids = v.split('|'), l = ids.map(favParte).filter(Boolean); if (!l.length) return null;
-    return { t: l[0].p.t + (l.length > 1 ? ' e mais ' + (l.length - 1) : ''), anos: [l[0].t.ano], b: [['Ver as folhas', favIr(function () { cadAno(l[0].t.ano); ESP.ids = ids; ESP.ver = true; ESP.sol = false; }, '#espacos')]] };
-  } },
   bingo: { um: 'Bingo', ver: function (v) { var b = favPorId(bingoTemas(), v); return b ? { t: 'Bingo: ' + b.n, anos: [b.ano], b: [['Abrir', favIr(function () { BING.tema = v; BING.ver = ''; }, '#bingo')]] } : null; } },
   video: { um: 'Vídeo', ver: function (v) { var x = favPorId(VIDEOS, v); return x ? { t: x.t, anos: [temaDe(x.tema).ano], b: [['Ver o vídeo', vidUrl(x), 1]] } : null; } },
-  lugar: { um: 'Lugar', ver: function (v) {
-    var l = favPorId(LUGARES, v); if (!l) return null;
-    var tema = TEMAS_LUGARES.filter(function (t) { return favPorId(t.grupos, l.grupo); })[0].id;
-    return { t: l.nome, anos: { mundo: [7], plantas: [8], funcoes: [8] }[tema] || [], b: [['Ver a foto', function () { abrirFoto([l], 0); }], ['Ver no mapa', urlSatelite(l), 1]] };
-  } },
-  mapa: { um: 'Mapa interativo', ver: function (v) {
-    var L = v === 'continentes' ? { nome: 'Continentes' } : window.GEO_IND.mundo[v];
-    return L ? { t: L.nome, anos: [], b: [['Projetar', favIr(function () { MAPAS.a = v; MAPAS.comparar = false; }, '#mapas')]] } : null;
-  } },
-  portugal: { um: 'Mapa de Portugal', ver: function (v) {
-    var l = v.split('|').filter(function (k) { return PT_CAMADAS[k]; }); if (!l.length) return null;
-    var ideia = PT_IDEIAS.filter(function (i) { return favPortugal(i.c) === v; })[0];
-    return { t: l.map(function (k) { return PT_CAMADAS[k].n; }).join(' + '), anos: [], b: [['Projetar', favIr(function () { PTM.on = l; PTM.rios = []; PTM.pergunta = ideia ? ideia.p : ''; }, '#portugal')]] };
-  } },
-  imprimir: { um: 'Mapa para imprimir', ver: function (v) {
-    var m = favPorId(IMPRIMIR, v), abre = function (nomes) { return favIr(function () { IMP.sel = v; IMP.nomes = nomes; }, '#imprimir'); };
-    return m ? { t: m.t, anos: [], b: (m.so ? [] : [['Mudo', abre(false)], ['Com nomes', abre(true)]]).concat([
-      /* As folhas para escrever os nomes são muitas: abre a página Mapas nesse cartão. */
-      ['Escrever os nomes', favIr(function () { IMP.sel = ''; IMP.ver = v; }, '#imprimir')]]) } : null;
-  } },
-  /* Um país (código em minúsculas) ou um continente inteiro. */
-  bandeira: { um: 'Bandeira', ver: function (v) {
-    var t = BANDEIRAS.reduce(function (r, c) { return r || (c.id === v ? 'Bandeiras: ' + c.t : (c.p.filter(function (p) { return p[0].toLowerCase() === v; })[0] || [])[1]); }, '');
-    return t ? { t: t, anos: [], b: [['Abrir', 'imprimir/bandeiras/pdf/' + v + '.pdf', 1]] } : null;
-  } },
-  /* Um desenho, um grupo inteiro ou uma das folhas a mais (mapa dos biomas…). */
-  desenho: { um: 'Desenho', ver: function (v) {
-    var t = DESENHOS.reduce(function (r, c) { return r || (c.id === v ? 'Desenhos: ' + c.t : (favPorNome(c.p.concat(c.mais || []), v) || [])[1]); }, '');
-    return t ? { t: t, anos: [], b: [['Abrir', 'imprimir/desenhos/pdf/' + v + '.pdf', 1]] } : null;
-  } },
-  cartoes: { um: 'Cartões', ver: function (v) { var c = CARTOES.filter(function (x) { return x[0] === '#cartoes/' + v; })[0]; return c ? { t: c[2], anos: [], b: [['Abrir', c[0]]] } : null; } },
-  link: { um: 'Link', ver: function (v) { var l = LINKS.filter(function (x) { return favLink(x) === v; })[0]; return l ? { t: l.t, anos: [], b: [['Abrir', l.u, 1]] } : null; } }
+  /* Os vídeos do manual (js/videos-manual.js) abrem na Escola Virtual, com a conta do professor. */
+  manual: { um: 'Vídeo do manual', ver: function (v) {
+    var x = VIDEOS_MANUAL.filter(function (y) { return String(y[0]) === v; })[0]; if (!x) return null;
+    var anos = x[2].split(' ').map(favParte).filter(Boolean).map(function (y) { return y.t.ano; }).filter(function (a, k, l) { return l.indexOf(a) === k; });
+    return { t: x[1], anos: anos, b: [['Ver na Escola Virtual', urlVideoManual(x[0]), 1]] };
+  } }
 };
 function favParte(id) { return cadPartes().filter(function (x) { return x.p.id === id; })[0]; }
-function favPortugal(l) { return l.slice().sort().join('|'); }
-function favLink(l) { return l.t.toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
-function favAnosFicha(id, f) {
-  return f.nee ? [parseInt(f.nee, 10)] : FAV_ANOS.filter(function (a) { return favPorId(FIC_GRUPOS, String(a)).l.indexOf(id) >= 0; });
-}
 
 /* ---------- Dados ---------- */
 function favMapa() { return (Dados.col.config.geral || {}).favoritos || {}; }
@@ -199,7 +156,7 @@ function favCartao(x, ano, i, n, pode) {
 function renderFavoritos(app) {
   var pode = podeEscrever(), gs = FAV_ANOS.map(function (a) { return { a: a, l: favLista(a) }; }), s = FAV.saiu && favVer(FAV.saiu.k);
   profMoldura(app, 'favoritos').innerHTML = '<div class="mapas-topo"><h2>Favoritos</h2></div>' +
-    '<p class="imp-intro">Carrega na estrela <span class="fav-ex">' + FAV_SVG + '</span> de um quiz, de um jogo, de uma ficha ou de um mapa para o pores aqui. Carrega outra vez para o tirares.</p>' +
+    '<p class="imp-intro">Carrega na estrela <span class="fav-ex">' + FAV_SVG + '</span> de um quiz, de um jogo, de um apontamento ou de um vídeo para o pores aqui. Carrega outra vez para o tirares.</p>' +
     (Dados.modo === 'firebase' && !Dados.user ? '<p class="fav-entra">Para abrir não é preciso conta. <button class="btn o s" id="favEntrar">Entrar para mudar</button></p>' : '') +
     '<div class="filtro"><div class="filtro-l curta">' + gruposChips(gs.map(function (g) { return [g.a, g.a + '.º ano']; }), FAV.grupo) + '</div></div>' +
     '<div role="status">' + (s ? '<p class="fav-saiu"><span>«' + esc(s.t) + '» saiu dos favoritos.</span><button class="btn o s" id="favAnula">Voltar a pôr</button></p>' : '') + '</div>' +

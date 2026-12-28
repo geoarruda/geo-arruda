@@ -113,7 +113,7 @@ function cadRecursos(id) {
 function cadPainel(id) {
   var r = cadRecursos(id), g = [], bt = function (tipo, v, t) { return '<button class="btn" data-rec="' + tipo + '" data-v="' + v + '">' + esc(t) + '</button>'; };
   var junta = function (t, l) { l = l.filter(Boolean); if (l.length) g.push('<section><h3>' + t + '</h3><div>' + l.join('') + '</div></section>'); };
-  junta('🎬 Vídeos do manual (com a tua conta da Escola Virtual)', videosDaParte(id).map(function (v) { return '<a class="btn" href="' + urlVideoManual(v[0]) + '" target="_blank" rel="noopener">' + esc(v[1]) + '</a>'; }));
+  junta('🎬 Vídeos do manual (com a tua conta da Escola Virtual)', videosDaParte(id).map(function (v) { return '<span class="fav-v"><a class="btn" href="' + urlVideoManual(v[0]) + '" target="_blank" rel="noopener">' + esc(v[1]) + '</a>' + favBt('manual:' + v[0], v[1]) + '</span>'; }));
   junta('🎯 Quizzes', (r.quiz || []).map(function (q) { var z = getQuiz(q); return z && perguntasDoQuiz(z).length ? bt('quiz', q, z.titulo) : ''; }));
   junta('🌍 Mapas e fotografias', (r.mapa || []).map(function (m) { return bt('mapa', m, m === 'continentes' ? 'Continentes' : window.GEO_IND.mundo[m].nome); })
     .concat((r.lugares || []).map(function (l) { return bt('lugares', l, TEMAS_LUGARES.filter(function (x) { return x.id === l; })[0].n); })));

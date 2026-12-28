@@ -26,6 +26,6 @@ function renderLinks(app) {
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Links</h1></div>' +
     '<p class="imp-intro" style="margin-bottom:18px">Sítios úteis para a aula. Abrem noutro separador.</p>' +
     '<div class="atalhos">' + LINKS.map(function (l) {
-      return '<div class="fav-cx">' + favBt('link:' + favLink(l), l.t) + '<a class="atalho" href="' + esc(l.u) + '" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">' + l.ic + '</span><span><h3>' + esc(l.t) + '</h3><p>' + esc(l.d) + '</p></span></a></div>';
+      return '<a class="atalho" href="' + esc(l.u) + '" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">' + l.ic + '</span><span><h3>' + esc(l.t) + '</h3><p>' + esc(l.d) + '</p></span></a>';
     }).join('') + '</div></div>';
 }
