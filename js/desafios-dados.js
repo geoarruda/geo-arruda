@@ -521,7 +521,7 @@ var DES_FIG = {
       pino('A', 420, 186) + pino('B', 556, 288) + pino('C', 840, 440) + pino('D', 180, 470) + pino('E', 470, 570) +
       '<g transform="translate(938 70)"><path d="M0,-44L13,0H-13Z" fill="#0B2C40"/><path d="M0,44L13,0H-13Z" fill="#fff" stroke="#0B2C40" stroke-width="2"/><text y="-48" class="df-n">N</text></g>' +
       '<g transform="translate(690 40)"><path d="M0,0V-8M0,0H200M200,0V-8M100,0V-8" stroke="#0B2C40" stroke-width="4" fill="none"/><text x="0" y="24">0</text><text x="100" y="24">1</text><text x="200" y="24">2 km</text></g></svg>' +
-      '<p class="df-leg"><span><i style="background:#8fc3e6"></i>Leito de inundação</span><span><i class="ln" style="background:#2a8fd8"></i>Rio</span><span><i class="ln" style="background:#555"></i>Estrada</span><span><i style="border:2px solid #8a5a2b;background:none"></i>Curva de nível (altitude em metros)</span></p>';
+      '<p class="df-leg"><span><i style="background:#8fc3e6"></i>Leito de inundação</span><span><i class="ln" style="background:#2a8fd8"></i>Rio</span><span><i class="ln" style="height:11px;box-sizing:border-box;border:solid #555;border-width:3px 0;border-radius:0;background:#fff"></i>Estrada</span><span><i style="border:2px solid #8a5a2b;background:none"></i>Curva de nível (altitude em metros)</span></p>';
   })()
 };
 DES_FIG.montanha = (function () {
