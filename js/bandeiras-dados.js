@@ -1,5 +1,6 @@
 /* Bandeiras para pintar: países por continente (os mesmos continentes da página «Mapas»).
    Cada linha: código, nome, população e largura a dividir pela altura.
+   No grupo Portugal, o terceiro campo é o texto pequeno da folha (Açores e Madeira: Censos 2021, INE).
    As capitais vêm de js/capitais.js; aqui só estão as dos países que o mapa-mundo não tem.
    População: Banco Mundial, 2025 (Vaticano: ONU), arredondada. Gerado em 28/12/2026. */
 window.BAND_CAPITAIS = {"AD": "Andorra-a-Velha", "LI": "Vaduz", "MC": "Mónaco", "SM": "São Marinho", "VA": "Cidade do Vaticano", "SC": "Vitória", "AG": "Saint John's", "BB": "Bridgetown", "DM": "Roseau", "GD": "Saint George's", "LC": "Castries", "KN": "Basseterre", "VC": "Kingstown", "MV": "Malé", "MH": "Majuro", "KI": "Taraua do Sul", "FM": "Paliquir", "NR": "Yaren (sede do governo)", "PW": "Ngerulmud", "WS": "Ápia", "TO": "Nucualofa", "TV": "Funafuti"};
@@ -207,5 +208,13 @@ window.BANDEIRAS = [
     ["KI", "Quiribáti", "136 mil", 1.988],
     ["TV", "Tuvalu", "9 mil", 1.988],
     ["VU", "Vanuatu", "335 mil", 1.66]
+  ] },
+  { id: 'portugal', t: 'Portugal', p: [
+    ["PT", "Portugal", "11,4 milhões", 1.495],
+    ["PT-ACORES", "Açores", "Região Autónoma · População: 236 mil", 1.495],
+    ["PT-MADEIRA", "Madeira", "Região Autónoma · Capital: Funchal · População: 251 mil", 1.495],
+    ["PT-LISBOA", "Lisboa", "Capital de distrito", 1.495],
+    ["PT-ALCANTARA", "Brasão de Alcântara", "Freguesia de Alcântara, Lisboa", 0.75],
+    ["PT-ESCOLA", "Símbolo da escola", "", 1.025]
   ] }
 ];
