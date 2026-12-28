@@ -28,28 +28,35 @@ function bandFolha(p) {
 function renderBandeiras(app, id) {
   var c = BANDEIRAS.filter(function (x) { return x.id === id; })[0] || BANDEIRAS[0];
   app.innerHTML = '<div class="wrap sec imp-pag"><div class="nao-imprimir"><div class="mapas-topo"><h1>Bandeiras para pintar</h1></div>' +
-    '<p class="imp-intro">Uma bandeira grande por folha A4. Clica nas que queres e carrega em <b>Imprimir</b>. Os números dizem que cor usar.</p>' +
+    '<p class="imp-intro">Uma bandeira grande por folha A4. Clica numa ou em várias e carrega em <b>Imprimir</b>, ou imprime logo todas as do continente. Os números dizem que cor usar.</p>' +
     '<div class="band-cs">' + BANDEIRAS.map(function (x) { return '<a class="btn s ' + (x === c ? 'p' : 'o') + '" href="#bandeiras/' + x.id + '"' + (x === c ? ' aria-current="page"' : '') + '>' + esc(x.t) + '</a>'; }).join('') + '</div>' +
     '<div class="imp-barra band-barra"><div class="seg" role="group" aria-label="Versão"><button data-v="1">Com dados</button><button data-v="0">Para preencher</button></div>' +
-    '<button class="btn o s" id="bandTodas"></button><button class="btn o s" id="bandLimpar">Limpar</button><button class="btn p" id="bandGo"></button></div>' +
+    '<button class="btn p" id="bandGo"></button><button class="btn o s" id="bandLimpar">Limpar</button><button class="btn o" id="bandTodas">Imprimir todas (' + c.p.length + ')</button></div>' +
     '<div class="band-l">' + c.p.map(function (p) { return '<button class="band-b" data-p="' + p[0] + '"><img src="' + bandImg(p) + '" alt="" loading="lazy"><span>' + esc(p[1]) + '</span></button>'; }).join('') + '</div></div><div class="band-imp" id="bandImp"></div></div>';
   var pg = $('#pgImp'); if (!pg) { pg = document.createElement('style'); pg.id = 'pgImp'; document.head.appendChild(pg); }
   pg.textContent = '@page{size:A4 landscape;margin:10mm}';
-  var tem = function (p) { return BAND.sel.indexOf(p[0]) >= 0; };
   var pinta = function () {
-    var l = bandEscolhidas(), todas = c.p.every(tem);
+    var l = bandEscolhidas();
     $$('.band-b', app).forEach(function (b) { b.setAttribute('aria-pressed', String(BAND.sel.indexOf(b.dataset.p) >= 0)); });
     $$('.seg [data-v]', app).forEach(function (b) { b.classList.toggle('on', (b.dataset.v === '1') === BAND.dados); });
-    $('#bandTodas').textContent = 'Escolher todas (' + c.p.length + ')'; $('#bandTodas').disabled = todas;
     $('#bandLimpar').disabled = !l.length;
-    $('#bandGo').textContent = l.length ? 'Imprimir ' + bandNome(l.length) : 'Imprimir'; $('#bandGo').disabled = !l.length;
+    $('#bandGo').textContent = l.length ? 'Imprimir ' + bandNome(l.length) : 'Escolhe uma bandeira'; $('#bandGo').disabled = !l.length;
     $('#bandImp').innerHTML = l.map(bandFolha).join('');
   };
   $$('.band-b', app).forEach(function (b) { b.onclick = function () { var i = BAND.sel.indexOf(b.dataset.p); if (i < 0) BAND.sel.push(b.dataset.p); else BAND.sel.splice(i, 1); pinta(); }; });
   $$('.seg [data-v]', app).forEach(function (b) { b.onclick = function () { BAND.dados = b.dataset.v === '1'; pinta(); }; });
-  $('#bandTodas').onclick = function () { c.p.forEach(function (p) { if (!tem(p)) BAND.sel.push(p[0]); }); pinta(); };
   $('#bandLimpar').onclick = function () { BAND.sel = []; pinta(); };
   /* Espera pelos desenhos: imprimir antes de carregarem deixava folhas sem bandeira. */
-  $('#bandGo').onclick = function () { Promise.all($$('#bandImp img').map(function (m) { return m.decode().catch(function () {}); })).then(function () { window.print(); }); };
+  var imprime = function (bt) {
+    var el = $('#bandImp'), t = bt.textContent; bt.disabled = true; bt.textContent = 'A preparar…';
+    Promise.all($$('img', el).map(function (m) { return m.decode().catch(function () {}); })).then(function () {
+      bt.disabled = false; bt.textContent = t;
+      if (document.body.contains(el)) window.print();
+    });
+  };
+  $('#bandGo').onclick = function () { pinta(); imprime(this); };
+  /* Todas as do continente, sem mexer nas que estavam escolhidas. */
+  $('#bandTodas').onclick = function () { $('#bandImp').innerHTML = c.p.map(bandFolha).join(''); imprime(this); };
+  window.onafterprint = function () { if ($('#bandImp')) pinta(); };
   pinta();
 }
