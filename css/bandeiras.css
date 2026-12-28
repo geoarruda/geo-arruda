@@ -1,0 +1,19 @@
+/* Bandeiras para pintar (js/bandeiras.js). As medidas em cqw seguem a largura da folha: 1cqw = 1,9 mm no papel. */
+.band-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.band-mini img{width:100%;height:62px;object-fit:contain}
+.band-p+.band-p{margin-top:26px}
+.band-b{display:flex;align-items:center;gap:14px;max-width:760px;margin:0 auto 8px}
+.band-folha .folha-topo,.band-g,.band-folha .folha-rodape{container-type:inline-size}
+.band-folha .folha-topo h2{font-size:2.7cqw}
+.band-folha .folha-id{font-size:1.9cqw}
+.band-cores{font-size:2.1cqw;line-height:1.45;margin:.6cqw 0 1cqw}
+.band-cores span{white-space:nowrap;margin-right:1.2cqw}
+.band-cores span b{display:inline-block;border:1px solid #000;border-radius:3px;padding:0 .6cqw}
+.band-g{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:0 5cqw}
+.band-c{min-width:0}
+.band-f{height:29.7cqw;display:flex;align-items:flex-end}
+.band-f img{display:block;height:auto}
+.band-c p{margin:.5cqw 0 0;font-size:2.1cqw;line-height:1.3}
+.vazia .band-c p{display:flex;gap:1cqw;margin:0;height:3.7cqw;align-items:flex-end;line-height:1}
+.vazia .band-c i{flex:1;border-bottom:1px solid #000;margin-right:2cqw}
+@media print{.band-p,.band-p+.band-p{margin:0}.band-p{break-after:page}.band-p:last-child{break-after:auto}}
