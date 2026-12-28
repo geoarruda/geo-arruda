@@ -20,6 +20,9 @@ var FICHAS = [
   { id: 'bases-ler-graficos', t: 'Ler gráficos', d: 'Gráficos de barras, de linha e circulares: ler, completar e escolher.', tempo: '45 min', modo: 'Individual' },
   { id: 'volta-ao-mundo', t: 'Volta ao mundo em 12 paragens', d: 'Descobrem 12 países por pistas e traçam a rota no mapa.', tempo: '30 min', modo: 'Pares' },
   { id: 'caca-ao-tesouro', t: 'Caça ao tesouro com coordenadas', d: 'A latitude e a longitude dão as letras do nome de uma ilha.', tempo: '30 min', modo: 'Individual ou pares' },
+  { id: 'cofre-secreto', t: 'O cofre secreto', d: 'Seguem pistas nos mapas de Lisboa e de Portugal e descobrem o código de dois cofres.', tempo: '35 min', modo: 'Individual ou pares' },
+  { id: 'batalha-naval', t: 'Batalha naval no mapa-mundo', d: 'Procuram os barcos do colega com a latitude e a longitude. Tem exercícios no fim.', tempo: '45 min', modo: 'Pares' },
+  { id: 'grandes-cidades', t: 'Mais ou menos? As grandes cidades do mundo', d: 'Apostam qual tem mais gente, procuram dez cidades no mapa e confirmam num gráfico.', tempo: '45 min', modo: 'Individual ou pares' },
   { id: 'constroi-a-tua-cidade', t: 'Constrói a tua cidade', d: 'Põem casas, lojas e fábricas numa planta, com oito regras.', tempo: '40 min', modo: 'Grupo' },
   { id: 'detetives-do-bairro', t: 'Detetives do bairro', d: 'Observam uma rua, descobrem o que é problema urbano e propõem soluções.', tempo: '35 min', modo: 'Individual ou pares' },
   { id: 'desenha-a-ilha', t: 'Desenha a ilha', d: 'Desenham uma ilha passo a passo e usam a rosa dos ventos e a escala.', tempo: '40 min', modo: 'Individual' },
@@ -53,12 +56,12 @@ var FICHAS = [
 var FIC_GRUPOS = [
   { id: 'bases', b: 'Bases', n: 'Bases da Geografia', l: ['bases-ler-um-mapa', 'bases-rosa-dos-ventos', 'bases-linhas-da-terra', 'bases-continentes', 'bases-paises-do-mundo', 'bases-portugal', 'bases-europa', 'bases-ler-graficos'] },
   { id: '7', b: '7.º ano', n: '7.º ano', l: [
-    /* localização */ 'desenha-a-ilha', 'caca-ao-tesouro', 'exercicios-localizacao', 'volta-ao-mundo',
+    /* localização */ 'desenha-a-ilha', 'cofre-secreto', 'caca-ao-tesouro', 'batalha-naval', 'exercicios-localizacao', 'volta-ao-mundo',
     /* clima e biomas */ 'grafico-do-clima', 'exercicios-clima', 'puzzle-dos-biomas',
     /* relevo, rios e litoral */ 'exercicios-relevo', 'perfil-da-serra', 'viagem-do-rio', 'exercicios-rios', 'exercicios-litoral', 'palavras-cruzadas-meio-natural'] },
   { id: '8', b: '8.º ano', n: '8.º ano', l: [
     /* população e migrações */ 'mur:regras', 'mur:populacao', 'volta-ao-mundo', 'mur:distribuicao',
-    /* cidades */ 'familia-que-mudou', 'constroi-a-tua-cidade', 'mur:funcoes', 'mur:cidade', 'detetives-do-bairro', 'exercicios-cidades',
+    /* cidades */ 'grandes-cidades', 'familia-que-mudou', 'constroi-a-tua-cidade', 'mur:funcoes', 'mur:cidade', 'detetives-do-bairro', 'exercicios-cidades',
     /* recursos e setores */ 'viagem-da-camisola', 'exercicios-recursos-setores', 'energia-para-uma-ilha',
     /* agricultura e pesca */ 'portugal-a-mesa', 'exercicios-agricultura-pesca', 'ultimo-peixe',
     /* indústria, comércio e turismo */ 'onde-pomos-a-fabrica', 'exercicios-industria-comercio', 'agencia-de-viagens', 'palavras-cruzadas-economia',
