@@ -6,12 +6,15 @@
    Para escrever os nomes (e: [ficheiro, título]): folhas já feitas em
    imprimir/nomes/ (<ficheiro>-com-ajuda, -sem-ajuda e -solucoes em PDF, e
    -com-ajuda em Word), com números no mapa e uma lista para preencher.
+   Folha única já feita (pdf e png): só o botão «Abrir PDF». É o caso do mapa
+   dos biomas, que está também na página Desenhos (o ficheiro é o mesmo).
    ===================================================================== */
 var FONTE_NE = 'Natural Earth (domínio público)';
 var FONTE_CAOP = 'Carta Administrativa Oficial de Portugal, DGT (simplificada)';
 var IMPRIMIR = [
   { g: 'Mundo', id: 'mundo-continentes', t: 'Mundo: continentes e oceanos', o: 'h', f: FONTE_NE, e: [['mundo-continentes', 'Escrever os nomes']] },
   { g: 'Mundo', id: 'mundo-paises', t: 'Mundo: países', o: 'h', f: FONTE_NE, nota: 'Só estão escritos os nomes que cabem no mapa.', e: [['mundo-paises', 'Escrever os países'], ['mundo-paises-capitais', 'Escrever as capitais']] },
+  { g: 'Mundo', id: 'mapa-dos-biomas', t: 'Mundo: biomas', o: 'h', pdf: 'imprimir/desenhos/pdf/mapa-dos-biomas.pdf', png: 'imprimir/desenhos/mapa-dos-biomas.png', e: [] },
   { g: 'Continentes', id: 'europa', t: 'Europa: países', o: 'h', f: FONTE_NE, e: [['europa', 'Escrever os países'], ['europa-capitais', 'Escrever as capitais']] },
   { g: 'Continentes', id: 'africa', t: 'África: países', o: 'v', f: FONTE_NE, e: [['africa', 'Escrever os países'], ['africa-capitais', 'Escrever as capitais']] },
   { g: 'Continentes', id: 'asia', t: 'Ásia: países', o: 'h', f: FONTE_NE, e: [['asia', 'Escrever os países'], ['asia-capitais', 'Escrever as capitais']] },
@@ -45,8 +48,8 @@ function renderImprimir(app) {
     '<p class="imp-intro">Mapas A4 a preto e branco. Cada um pode sair <b>mudo</b>, <b>com nomes</b> ou <b>para escrever os nomes</b>: os lugares têm um número e os alunos preenchem uma lista. <b>Com ajuda</b> traz uma caixa com os nomes; <b>sem ajuda</b> é igual, sem a caixa.</p>' +
     grupos.map(function (g) {
       return '<h2 class="imp-g">' + esc(g) + '</h2><div class="imp-grelha imp-mapas">' + IMPRIMIR.filter(function (m) { return m.g === g; }).map(function (m) {
-        return '<article class="imp-cartao"><div class="imp-mini ' + m.o + '"><img src="imprimir/' + (m.so ? 'nomes/' + m.id + '.png' : m.id + '.svg') + '" alt="" loading="lazy"></div><h3>' + esc(m.t) + '</h3>' +
-          (m.so ? '' : '<div class="imp-l"><button class="btn o s" data-imp="' + m.id + '" data-n="0">Mudo</button><button class="btn o s" data-imp="' + m.id + '" data-n="1">Com nomes</button></div>') +
+        return '<article class="imp-cartao"><div class="imp-mini ' + m.o + '"><img src="' + (m.png || 'imprimir/' + (m.so ? 'nomes/' + m.id + '.png' : m.id + '.svg')) + '" alt="" loading="lazy"></div><h3>' + esc(m.t) + '</h3>' +
+          (m.pdf ? '<div class="imp-l"><a class="btn o s" href="' + m.pdf + '" target="_blank" rel="noopener">Abrir PDF</a></div>' : m.so ? '' : '<div class="imp-l"><button class="btn o s" data-imp="' + m.id + '" data-n="0">Mudo</button><button class="btn o s" data-imp="' + m.id + '" data-n="1">Com nomes</button></div>') +
           m.e.map(function (f) {
             var b = 'imprimir/nomes/' + f[0] + '-', a = function (v, t) { return '<a class="btn o s" href="' + b + v + '.pdf" target="_blank" rel="noopener">' + t + '</a>'; };
             return '<p class="imp-e">' + esc(f[1]) + '<a href="' + b + 'com-ajuda.docx" download>Word</a></p><div class="imp-l tres">' + a('com-ajuda', 'Com ajuda') + a('sem-ajuda', 'Sem ajuda') + a('solucoes', 'Soluções') + '</div>';
