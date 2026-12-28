@@ -306,6 +306,28 @@ details.mais[open] summary{margin-bottom:8px}
 .mapa-t .nome::first-line{font-weight:700;font-size:clamp(18px,1.9vw,26px)}
 .mapa .foco{stroke:#0b1f2c!important;stroke-width:2.5!important}
 .mapa .rot-cont text{font-size:17px;font-weight:800;fill:#0b1f2c;stroke:#fff;stroke-width:4;paint-order:stroke;pointer-events:none}
+.camada .mancha{cursor:pointer;stroke:none}
+.camada .no-mar{opacity:.3}
+.camada .fronteiras{fill:none;stroke:#0b1f2c;stroke-opacity:.35;stroke-width:.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.camada .altitude{pointer-events:none}
+.so-uma .mancha{opacity:.18}.so-uma .no-mar{opacity:.06}
+.so-uma .mancha.foco{opacity:1;stroke:none!important}.so-uma .no-mar.foco{opacity:.45}
+.camada .linha{fill:none;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
+.camada .linha.trac{stroke-width:2;stroke-dasharray:8 6}
+.camada .rio{fill:none;stroke:#1668c7;stroke-width:2.4;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.camada .toque{fill:none;stroke:transparent;stroke-width:16;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer}
+@media(max-width:700px){.camada .toque{stroke-width:7}}
+.camada .toque.foco{stroke:#ffd400!important;stroke-opacity:.75;stroke-width:9!important}
+.camada .cidade{r:calc(var(--z,1)*4.6px);fill:#ffd400;stroke:#0b1f2c;stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
+.camada .cidade.foco{fill:#fff}
+.cam-txt text{font-size:calc(var(--z,1)*15px);font-weight:800;fill:#0b1f2c;stroke:#fff;stroke-width:calc(var(--z,1)*4px);paint-order:stroke;pointer-events:none}
+.cam-txt .gr{font-size:calc(var(--z,1)*19px)}
+.cam-txt .azul{fill:#0d4f9e;font-style:italic}
+.cam-txt .serra{fill:#4a1f08;pointer-events:auto;cursor:pointer}
+.cam-txt .serra.foco{stroke:#ffd400!important;stroke-width:calc(var(--z,1)*4px)!important}
+.legenda button.li{border:0;background:none;padding:2px 0;font:inherit;color:inherit;cursor:pointer}
+.legenda button.li:hover{text-decoration:underline}
+.legenda i.pt{width:14px;height:14px;border-radius:50%;background:#ffd400;box-shadow:inset 0 0 0 2px #0b1f2c}
 .legenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:clamp(15px,1.4vw,19px)}
 .legenda .li{display:inline-flex;align-items:center;gap:7px}
 .legenda i{width:22px;height:16px;border-radius:4px;display:inline-block;box-shadow:inset 0 0 0 1px #0002}
@@ -559,6 +581,7 @@ details.mais[open] summary{margin-bottom:8px}
 <script src="js/sessao.js"></script>
 <script src="js/professor.js"></script>
 <script src="js/avaliacao.js"></script>
+<script src="js/mapas-camadas.js"></script>
 <script src="js/mapas.js"></script>
 <script src="js/portugal.js"></script>
 <script src="js/imprimir.js"></script>
