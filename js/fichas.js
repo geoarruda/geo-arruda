@@ -8,7 +8,7 @@
    Dentro de cada grupo, as fichas seguem a ordem em que a matéria é dada (FIC_GRUPOS).
    nee: o ano, numa ficha só NEE (js/fichas-sozinho.js).
    ===================================================================== */
-/* As fichas «Exercícios» e «Bases» podem ser em frente e verso. As outras com duas páginas são só de um lado: os alunos precisam das duas à vista (ou recortam uma). */
+/* As fichas «Exercícios», «Bases» e «Autoavaliação» podem ser em frente e verso. As outras com duas páginas são só de um lado: os alunos precisam das duas à vista (ou recortam uma). */
 var FICHAS = [
   { id: 'bases-rosa-dos-ventos', t: 'A rosa dos ventos', d: 'Pontos cardeais e colaterais, o Sol, a bússola e caminhos num bairro.', tempo: '45 min', modo: 'Individual' },
   { id: 'bases-continentes', t: 'Continentes e oceanos', d: 'Nomes no mapa, animais, tamanho dos continentes e países onde se fala português.', tempo: '45 min', modo: 'Individual' },
@@ -51,7 +51,8 @@ var FICHAS = [
   { id: 'exercicios-recursos-setores', t: 'Exercícios: recursos e trabalho', d: 'Recursos, setores de atividade, população ativa e os 3 R.', tempo: '45 min', modo: 'Individual' },
   { id: 'exercicios-agricultura-pesca', t: 'Exercícios: do campo e do mar', d: 'Tipos de agricultura, alimentos do mundo e pesca.', tempo: '45 min', modo: 'Individual' },
   { id: 'exercicios-industria-comercio', t: 'Exercícios: fabricar, comprar e vender', d: 'Matérias-primas, localização da fábrica, moedas e balança comercial.', tempo: '45 min', modo: 'Individual' },
-  { id: 'exercicios-turismo-transportes', t: 'Exercícios: viajar', d: 'Meios de transporte, monumentos, tipos de turismo e redes.', tempo: '45 min', modo: 'Individual' }
+  { id: 'exercicios-turismo-transportes', t: 'Exercícios: viajar', d: 'Meios de transporte, monumentos, tipos de turismo e redes.', tempo: '45 min', modo: 'Individual' },
+  { id: 'autoavaliacao', t: 'Autoavaliação: como correu o meu trabalho?', d: 'Para a última aula: cruzes, pontos fortes e fracos, aspetos a melhorar e o nível que acham que merecem.', tempo: '45 min', modo: 'Individual', sol: false }
 ];
 /* Os grupos da página. A ordem dos ids é a ordem em que a matéria é dada no ano (a do índice do manual e do Caderno).
    Uma ficha nova só aparece depois de entrar aqui. mur:<id> é um caso Murdoku; mur:regras, a folha «como se joga». */
@@ -60,14 +61,16 @@ var FIC_GRUPOS = [
   { id: '7', b: '7.º ano', n: '7.º ano', l: [
     /* localização */ 'desenha-a-ilha', 'cofre-secreto', 'caca-ao-tesouro', 'batalha-naval', 'exercicios-localizacao', 'intruso-7', 'volta-ao-mundo',
     /* clima e biomas */ 'grafico-do-clima', 'exercicios-clima', 'puzzle-dos-biomas',
-    /* relevo, rios e litoral */ 'exercicios-relevo', 'perfil-da-serra', 'viagem-do-rio', 'exercicios-rios', 'exercicios-litoral', 'palavras-cruzadas-meio-natural'] },
+    /* relevo, rios e litoral */ 'exercicios-relevo', 'perfil-da-serra', 'viagem-do-rio', 'exercicios-rios', 'exercicios-litoral', 'palavras-cruzadas-meio-natural',
+    /* última aula */ 'autoavaliacao'] },
   { id: '8', b: '8.º ano', n: '8.º ano', l: [
     /* população e migrações */ 'mur:regras', 'mur:populacao', 'volta-ao-mundo', 'mur:distribuicao',
     /* cidades */ 'grandes-cidades', 'familia-que-mudou', 'constroi-a-tua-cidade', 'mur:funcoes', 'mur:cidade', 'detetives-do-bairro', 'exercicios-cidades', 'intruso-8',
     /* recursos e setores */ 'viagem-da-camisola', 'exercicios-recursos-setores', 'energia-para-uma-ilha',
     /* agricultura e pesca */ 'portugal-a-mesa', 'exercicios-agricultura-pesca', 'ultimo-peixe',
     /* indústria, comércio e turismo */ 'onde-pomos-a-fabrica', 'exercicios-industria-comercio', 'agencia-de-viagens', 'palavras-cruzadas-economia',
-    /* transportes */ 'apanha-o-metro', 'exercicios-turismo-transportes'] },
+    /* transportes */ 'apanha-o-metro', 'exercicios-turismo-transportes',
+    /* última aula */ 'autoavaliacao'] },
   { id: 'nee', b: 'NEE', n: 'NEE', l: [
     /* localização */ 'sozinho-rosa-pintar', 'sozinho-rosa-escrever', 'sozinho-tracar-pontos', 'sozinho-setas', 'sozinho-mapa-terra-mar', 'sozinho-mapa-continentes',
     /* clima */ 'sozinho-ligar-tempo', 'sozinho-quente-frio', 'sozinho-ligar-animais', 'sozinho-labirinto-oasis',
@@ -97,7 +100,7 @@ function renderFichas(app) {
   if (MUR.sel) return renderMurFolha(app);
   var chip = function (id, n) { var on = FIC.grupo === id; return '<button class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-grupo="' + id + '">' + n + '</button>'; };
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Fichas de aula</h1></div>' +
-    '<p class="imp-intro">Folhas A4 para imprimir antes da aula. <b>Ficha</b> abre a folha dos alunos e <b>Soluções</b> abre a do professor. As fichas <b>Exercícios</b> e as <b>Bases da Geografia</b> podem ser impressas em frente e verso. As outras fichas com duas páginas são para imprimir <b>só de um lado</b>, em duas folhas, para os alunos as terem lado a lado.</p>' +
+    '<p class="imp-intro">Folhas A4 para imprimir antes da aula. <b>Ficha</b> abre a folha dos alunos e <b>Soluções</b> abre a do professor. As fichas <b>Exercícios</b>, as <b>Bases da Geografia</b> e a <b>Autoavaliação</b> podem ser impressas em frente e verso. As outras fichas com duas páginas são para imprimir <b>só de um lado</b>, em duas folhas, para os alunos as terem lado a lado.</p>' +
     '<div class="filtro"><div class="filtro-l">' + chip('', 'Tudo') + FIC_GRUPOS.map(function (g) { return chip(g.id, g.b); }).join('') + '</div></div>' +
     FIC_GRUPOS.filter(function (g) { return !FIC.grupo || FIC.grupo === g.id; }).map(function (g) {
       return '<h2 class="imp-g fic-ano">' + g.n + '</h2><div class="fic-cartoes">' + g.l.map(function (id) { return id.indexOf('mur:') === 0 ? murCartao(id.slice(4)) : fichaCartao(id); }).join('') + '</div>';
