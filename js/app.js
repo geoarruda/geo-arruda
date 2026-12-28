@@ -146,9 +146,9 @@ var ATALHOS = {
     ['#espacos', 'espacos', 'Caderno com espaços', 'A matéria para completar.']
   ]
 };
-/* Os Links têm entrada própria no menu; no Início, os dois mais usados abrem logo (pedido do Nuno, 23/12/2026). */
+/* Os Links têm entrada própria no menu; no Início, os três primeiros abrem logo (pedido do Nuno, 23 e 28/12/2026). */
 function inicioLinks() {
-  return '<div class="ini-links"><h3>Links</h3><div>' + LINKS.slice(0, 2).map(function (l) { return '<a class="btn" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a>'; }).join('') + '<a class="btn o" href="#links">Ver todos os links</a></div></div>';
+  return '<div class="ini-links"><h3>Links</h3><div>' + LINKS.slice(0, 3).map(function (l) { return '<a class="btn" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a>'; }).join('') + '<a class="btn o" href="#links">Ver todos os links</a></div></div>';
 }
 /* No Início só está o essencial; o resto abre-se pelos menus (pedido do Nuno, 24/12/2026). */
 var FORA_DO_INICIO = ['#caderno', '#espacos', '#bingo', '#cartoes', '#bandeiras', '#desenhos', '#videos'];
