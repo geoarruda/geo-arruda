@@ -7,3 +7,4 @@
 .band-b img{width:100%;height:90px;object-fit:contain}
 .band-b span{min-height:2.4em;display:flex;align-items:center;text-align:center}
 @media(max-width:600px){.band-l{grid-template-columns:1fr 1fr}}
+.band-cred{margin:16px 0 0;font-size:13px;color:var(--ink2)}
