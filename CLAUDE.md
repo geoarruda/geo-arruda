@@ -10,6 +10,7 @@ O site é publicado pelo GitHub Pages a partir do ramo `main` deste repositório
 - Sem dependências nem passo de compilação: HTML, CSS e JavaScript simples, em ficheiros separados.
 - Não mudar ids de perguntas e quizzes já existentes, porque os resultados guardados referem-nos.
 - O site é usado e lido por vários professores: os textos servem para qualquer um deles e não falam de colegas nem de cargos (pedido do Nuno, 24/12/2026).
+- Na escola só se imprime a preto e branco (Nuno, 28/12/2026): tudo o que é para imprimir tem de se perceber sem cores. Usar tons de cinzento bem diferentes, padrões, letras ou nomes; nunca uma legenda ou uma resposta que dependa da cor. Antes de publicar, ver as páginas a cinzento.
 - Não explicar aos professores como aplicar um jogo na aula: experimentam-no antes e decidem (pedido do Nuno, 26/12/2026). Ficam as regras de que os alunos precisam para jogar.
 
 ## Dados (Firebase)
