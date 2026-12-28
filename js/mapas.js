@@ -39,7 +39,7 @@ function intervalos(L) {
 }
 
 function renderMapas(app) {
-  app.innerHTML = '<div class="mapas-pag"><div class="wrap"><div class="mapas-topo"><h1>Mapas</h1>' +
+  app.innerHTML = '<div class="mapas-pag"><div class="wrap"><div class="mapas-topo"><h1>Mapa interativo</h1>' +
     '<label class="tg-op"><input type="checkbox" id="mCmp"' + (MAPAS.comparar ? ' checked' : '') + '> Comparar dois mapas</label>' +
     '<label class="tg-op"><input type="checkbox" id="mEsc"' + (MAPAS.esconder ? ' checked' : '') + '> Esconder nomes e valores</label>' +
     '<button class="btn o s" id="mEcra">Ecrã inteiro</button><a class="btn o s" href="#imprimir">Mapas para imprimir</a></div>' +
