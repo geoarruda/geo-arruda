@@ -8,3 +8,6 @@
 .band-b span{min-height:2.4em;display:flex;align-items:center;text-align:center}
 @media(max-width:600px){.band-l{grid-template-columns:1fr 1fr}}
 .band-cred{margin:16px 0 0;font-size:13px;color:var(--ink2)}
+/* Desenhos para pintar (js/desenhos.js): mesma página, com miniaturas mais altas. */
+.des-todos{display:flex;flex-wrap:wrap;gap:8px}
+.des-l .band-b img{height:130px}

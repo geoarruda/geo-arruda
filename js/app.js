@@ -19,6 +19,7 @@ var ICONES = {
   fichas: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
   espacos: '<path d="M4 20h16M5 16l1-4L15.5 2.5l3 3L9 15z"/>',
   cartoes: '<rect x="3" y="6.5" width="11" height="14" rx="1.6"/><path d="M8 3.5h11a2 2 0 0 1 2 2v11M6 17l2.5-7 2.5 7M6.9 14.8h3.2"/>',
+  desenhos: '<path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20zM14 6.6l3.4 3.4"/>',
   bandeiras: '<path d="M5 21V4M5 4.5c4-2 7 2 14 0v9.5c-7 2-10-2-14 0"/>',
   voz: '<path d="M4 5h16v11h-8l-4.5 4V16H4zM8 9h8M8 12.3h5"/>',
   imprimir: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14"/>'
@@ -51,10 +52,11 @@ function render() {
   if (r.indexOf('cartoes/') === 0) { parte = r.slice(8); r = 'cartoes'; }
   if (r.indexOf('desafios/') === 0) { parte = r.slice(9); r = 'desafios'; }
   if (r.indexOf('bandeiras/') === 0) { parte = r.slice(10); r = 'bandeiras'; }
+  if (r.indexOf('desenhos/') === 0) { parte = r.slice(9); r = 'desenhos'; }
   if (r.indexOf('aula/') === 0) { parte = r.slice(5); r = 'aula'; }
   if (r === 'praticar' || r === 'atividades') r = 'quizzes';
   if (r === 'murdoku') r = 'fichas';
-  if (['inicio', 'aulas', 'aula', 'quizzes', 'mapas', 'portugal', 'imprimir', 'bandeiras', 'caderno', 'fichas', 'bingo', 'espacos', 'cartoes', 'arrastar', 'desafios', 'lugares', 'videos', 'links', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
+  if (['inicio', 'aulas', 'aula', 'quizzes', 'mapas', 'portugal', 'imprimir', 'bandeiras', 'desenhos', 'caderno', 'fichas', 'bingo', 'espacos', 'cartoes', 'arrastar', 'desafios', 'lugares', 'videos', 'links', 'professor', 'ajuda'].indexOf(r) < 0) r = 'inicio';
   menuMarcar(r === 'desafios' ? 'arrastar' : r);
   aulaBarra(r);
   var app = $('#app');
@@ -73,6 +75,7 @@ function render() {
   else if (r === 'portugal') renderPortugal(app);
   else if (r === 'imprimir') renderImprimir(app);
   else if (r === 'bandeiras') renderBandeiras(app, parte);
+  else if (r === 'desenhos') renderDesenhos(app, parte);
   else if (r === 'caderno') renderCaderno(app, parte);
   else if (r === 'fichas') renderFichas(app);
   else if (r === 'bingo') renderBingo(app);
@@ -138,6 +141,7 @@ var ATALHOS = {
     ['#fichas', 'fichas', 'Fichas de aula', 'Com soluções. Inclui os Murdokus.'],
     ['#imprimir', 'imprimir', 'Mapas', 'Mudos ou com nomes.'],
     ['#bandeiras', 'bandeiras', 'Bandeiras', 'Para pintar. Uma por folha A4, para a parede.'],
+    ['#desenhos', 'desenhos', 'Desenhos', 'Para pintar. Monumentos, Lisboa e animais.'],
     ['#cartoes', 'cartoes', 'Cartões', 'De resposta, do porta-voz e do bingo.'],
     ['#espacos', 'espacos', 'Caderno com espaços', 'A matéria para completar.']
   ]
@@ -147,7 +151,7 @@ function inicioLinks() {
   return '<div class="ini-links"><h3>Links</h3><div>' + LINKS.slice(0, 2).map(function (l) { return '<a class="btn" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a>'; }).join('') + '<a class="btn o" href="#links">Ver todos os links</a></div></div>';
 }
 /* No Início só está o essencial; o resto abre-se pelos menus (pedido do Nuno, 24/12/2026). */
-var FORA_DO_INICIO = ['#caderno', '#espacos', '#bingo', '#cartoes', '#bandeiras', '#videos'];
+var FORA_DO_INICIO = ['#caderno', '#espacos', '#bingo', '#cartoes', '#bandeiras', '#desenhos', '#videos'];
 /* As Aulas preparadas pertencem à secção Professor (pedido do Nuno, 24/12/2026), mas têm atalho no Início. */
 var ATALHO_AULAS = ['#aulas', 'aulas', 'Aulas preparadas', 'Tudo escolhido antes e por ordem.'];
 /* A seguir vêm estes, por esta ordem; os outros seguem a ordem do menu. */
