@@ -3,7 +3,7 @@
      #arrastar/lado            escolher a frase (com o filtro por ano e tema)
      #arrastar/lado/<id>       o debate projetado
      #arrastar/lado/cartoes    cartões A, B, C e D e cartão do porta-voz, para imprimir
-     #cartoes e #porta-voz     os mesmos cartões, em separado, no menu Imprimir
+     #cartoes/resposta e #cartoes/porta-voz     os mesmos, em separado (menu Imprimir → Cartões)
    Pedido pelo Nuno em 24/12/2026, a partir dos «Quatro cantos», mas com a turma sentada:
    os grupos já estão formados, cada um na sua ilha, e quem se mexe é só o porta-voz.
    Quatro passos: a ilha debate com o relógio à vista; todas levantam o cartão ao mesmo
@@ -168,7 +168,7 @@ function renderLadoCartoes(app, so) {
   var folhas = (so === 'voz' ? 0 : n * 2) + (so === 'letras' ? 0 : Math.ceil(n / 2));
   if (so !== 'voz') for (i = 0; i < n; i++) h += folha(letra(0), letra(1)) + folha(letra(2), letra(3));
   if (so !== 'letras') for (i = 0; i < n; i += 2) h += folha(fala, fala);
-  app.innerHTML = '<div class="wrap sec imp-pag">' + (so ? '<h1 class="nao-imprimir">' + (so === 'voz' ? 'Cartões do porta-voz' : 'Cartões de resposta') + '</h1>' : '') + '<div class="imp-barra nao-imprimir">' + (so ? '' : '<a class="btn o s" href="#arrastar/lado">← Frases</a>') + '<div class="des-aj"><span>' + (so ? 'Grupos' : 'Ilhas') + '</span><button class="btn s" data-n="-1" aria-label="' + (so ? 'Menos grupos' : 'Menos ilhas') + '">−</button><b>' + n + '</b><button class="btn s" data-n="1" aria-label="' + (so ? 'Mais grupos' : 'Mais ilhas') + '">+</button></div><button class="btn p" id="ldImp">Imprimir</button></div>' +
+  app.innerHTML = '<div class="wrap sec imp-pag">' + (so ? '<h1 class="nao-imprimir">' + (so === 'voz' ? 'Cartões do porta-voz' : 'Cartões de resposta') + '</h1>' : '') + '<div class="imp-barra nao-imprimir">' + (so ? '<a class="btn o s" href="#cartoes">← Cartões</a>' : '<a class="btn o s" href="#arrastar/lado">← Frases</a>') + '<div class="des-aj"><span>' + (so ? 'Grupos' : 'Ilhas') + '</span><button class="btn s" data-n="-1" aria-label="' + (so ? 'Menos grupos' : 'Menos ilhas') + '">−</button><b>' + n + '</b><button class="btn s" data-n="1" aria-label="' + (so ? 'Mais grupos' : 'Mais ilhas') + '">+</button></div><button class="btn p" id="ldImp">Imprimir</button></div>' +
     '<p class="imp-dica nao-imprimir">' + (folhas === 1 ? 'É 1 folha' : 'São ' + folhas + ' folhas') + ' A4, a preto e branco. Corta cada uma ao meio, pelo tracejado. ' + (so === 'letras' ? 'Cada grupo fica com os cartões A, B, C e D.' : so ? 'Cada grupo (ilha) fica com um cartão.' : 'Cada ilha fica com os cartões A, B, C e D e um cartão do porta-voz. Servem para todas as frases: guarda-os para a próxima vez.') + '</p>' + h + '</div>';
   var pg = $('#pgImp'); if (!pg) { pg = document.createElement('style'); pg.id = 'pgImp'; document.head.appendChild(pg); }
   pg.textContent = '@page{size:A4 portrait;margin:10mm}';
