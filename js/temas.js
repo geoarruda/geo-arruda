@@ -1,5 +1,5 @@
 /* =====================================================================
-   TEMAS: o filtro por ano e tema das páginas Quizzes, Jogos e Fichas.
+   TEMAS: o filtro por ano e tema das páginas Quizzes, Jogos e Vídeos.
    Um recurso pode ter vários temas e aparece em todos eles.
    Os temas não se escrevem em cada recurso: saem
      - do Caderno ligado (CAD_LIGA e o campo "cad" dos jogos): se um recurso
