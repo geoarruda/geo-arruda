@@ -5,18 +5,18 @@
      <id>-solucoes.pdf    as soluções (sol: false se não houver)
      <id>.docx            a versão para editar em Word (word: false se não houver)
      <id>.png             a miniatura (só a figura principal, cerca de 500 px de largura)
-   A página é uma lista por tema, com uma linha por ficha e os botões à vista, como nos instrumentos de avaliação.
+   A página tem um cartão por ficha, por ano e tema; as NEE vêm no fim. «Tudo» mostra todas.
    onde: 7, 8 ou 9; uma ficha pode estar em mais do que um ano.
-   tema: o id do tema em js/temas.js (a lista onde a ficha aparece) ou 'varios'; se mudar com o ano, { 7: '…', 8: '…' }.
-   nee: 1 numa ficha que é só NEE (js/fichas-sozinho.js); { 8: 'id' } quando a ficha da turma tem uma versão mais simples nesse ano.
+   tema: o id do tema em js/temas.js (o título onde a ficha aparece) ou 'varios'; se mudar com o ano, { 7: '…', 8: '…' }.
+   nee: 1 numa ficha só NEE (js/fichas-sozinho.js).
    Os casos Murdoku (js/murdoku.js) entram aqui sozinhos, no 8.º ano.
    ===================================================================== */
 /* As fichas «Exercícios» podem ser em frente e verso. As outras com duas páginas são só de um lado: os alunos precisam das duas à vista (ou recortam uma). */
 var FICHAS = [
-  { id: 'volta-ao-mundo', onde: [7, 8], tema: { 7: 'localizacao', 8: 'migracoes' }, nee: { 8: 'simples-volta-ao-mundo' }, t: 'Volta ao mundo em 12 paragens', d: 'Descobrem 12 países por pistas e traçam a rota no mapa.', tempo: '30 min', modo: 'Pares' },
+  { id: 'volta-ao-mundo', onde: [7, 8], tema: { 7: 'localizacao', 8: 'migracoes' }, t: 'Volta ao mundo em 12 paragens', d: 'Descobrem 12 países por pistas e traçam a rota no mapa.', tempo: '30 min', modo: 'Pares' },
   { id: 'caca-ao-tesouro', onde: [7], tema: 'localizacao', t: 'Caça ao tesouro com coordenadas', d: 'A latitude e a longitude dão as letras do nome de uma ilha.', tempo: '30 min', modo: 'Individual ou pares' },
-  { id: 'constroi-a-tua-cidade', onde: [8], tema: 'cidades', nee: { 8: 'simples-constroi-a-tua-cidade' }, t: 'Constrói a tua cidade', d: 'Põem casas, lojas e fábricas numa planta, com oito regras.', tempo: '40 min', modo: 'Grupo' },
-  { id: 'detetives-do-bairro', onde: [8], tema: 'cidades', nee: { 8: 'simples-detetives-do-bairro' }, t: 'Detetives do bairro', d: 'Observam uma rua, descobrem o que é problema urbano e propõem soluções.', tempo: '35 min', modo: 'Individual ou pares' },
+  { id: 'constroi-a-tua-cidade', onde: [8], tema: 'cidades', t: 'Constrói a tua cidade', d: 'Põem casas, lojas e fábricas numa planta, com oito regras.', tempo: '40 min', modo: 'Grupo' },
+  { id: 'detetives-do-bairro', onde: [8], tema: 'cidades', t: 'Detetives do bairro', d: 'Observam uma rua, descobrem o que é problema urbano e propõem soluções.', tempo: '35 min', modo: 'Individual ou pares' },
   { id: 'desenha-a-ilha', onde: [7], tema: 'relevo', t: 'Desenha a ilha', d: 'Desenham uma ilha passo a passo e usam a rosa dos ventos e a escala.', tempo: '40 min', modo: 'Individual' },
   { id: 'viagem-da-camisola', onde: [8], tema: 'recursos', t: 'A viagem da camisola', d: 'Põem nove desenhos por ordem e descobrem os setores de atividade.', tempo: '35 min', modo: 'Individual ou pares' },
   { id: 'portugal-a-mesa', onde: [8], tema: 'primario', t: 'Portugal à mesa', d: 'Onze pistas para descobrir o que se produz em cada região do país.', tempo: '40 min', modo: 'Pares' },
@@ -45,63 +45,52 @@ var FICHAS = [
 ];
 var FIC = { nee: false };
 
-function ficBotoes(rotulo, nome, botoes) {
-  return '<span class="ava-g fic-g" role="group" aria-label="' + rotulo + ': ' + esc(nome) + '"><b>' + rotulo + '</b>' + botoes + '</span>';
+function ficCartao(mini, t, d, meta, botoes) {
+  return '<article class="imp-cartao"><div class="imp-mini fic-mini">' + mini + '</div><h3>' + esc(t) + '</h3><p class="fic-d">' + esc(d) + '</p>' +
+    '<div class="meta">' + meta.filter(Boolean).map(function (x) { return '<span class="etq">' + esc(x) + '</span>'; }).join('') + '</div><div class="acoes">' + botoes + '</div></article>';
 }
-/* Os três botões ficam sempre no mesmo sítio; o que não existe fica vazio. */
-function ficGrupo(rotulo, id, nome, f) {
-  var b = 'fichas/' + id, r = ' de ' + esc(nome) + '"';
-  return ficBotoes(rotulo, nome, '<a href="' + b + '.pdf" target="_blank" rel="noopener" aria-label="Ficha' + r + '>Ficha</a>' +
-    (f.word === false ? '<i></i>' : '<a href="' + b + '.docx" download aria-label="Word' + r + '>Word</a>') +
-    (f.sol === false ? '<i></i>' : '<a class="cor" href="' + b + '-solucoes.pdf" target="_blank" rel="noopener" aria-label="Soluções' + r + '>Soluções</a>'));
+function fichaCartao(f) {
+  var b = 'fichas/' + f.id;
+  return ficCartao('<img src="' + b + '.png" alt="" loading="lazy">', f.t, f.d, [f.tempo, f.modo],
+    '<a class="btn p s" href="' + b + '.pdf" target="_blank" rel="noopener">Ficha</a>' + (f.sol === false ? '' : '<a class="btn o s" href="' + b + '-solucoes.pdf" target="_blank" rel="noopener">Soluções</a>') +
+    (f.word === false ? '' : '<a class="fic-word" href="' + b + '.docx" download>Word</a>'));
 }
-function ficLinha(mini, t, d, meta, turma, nee) {
-  var vago = '<span class="fic-g vago"></span>';
-  return '<li class="ava-p fic-p"><div class="fic-mini">' + mini + '</div><div class="ava-n"><b>' + esc(t) + '</b><small>' + esc(meta.some(Boolean) ? [d.replace(/\.$/, '')].concat(meta.filter(Boolean)).join(' · ') : d) + '</small></div><div class="ava-gs">' + (turma || vago) + (nee || vago) + '</div></li>';
-}
-/* Uma linha da lista: { ano, tema, temas, turma, nee, h(soNee) } */
+/* Todos os cartões: { ano, tema, temas, nee, h }. Uma ficha de dois anos entra uma vez em cada ano. */
 function ficItens() {
   var l = [];
   FICHAS.forEach(function (f) {
     f.onde.forEach(function (a) {
-      var tema = typeof f.tema === 'string' ? f.tema : f.tema[a], so = f.nee === 1, simples = !so && f.nee && f.nee[a];
-      l.push({ ano: a, tema: tema, turma: !so, nee: so || !!simples,
-        temas: temasLigados('fichas', f.id).filter(function (t) { return temaDe(t).ano === a; }).concat(tema === 'varios' ? [] : tema),
-        h: function (soNee) {
-          return ficLinha('<img src="fichas/' + (soNee && simples || f.id) + '.png" alt="" loading="lazy">', f.t, f.d, [f.tempo, f.modo],
-            so || soNee ? '' : ficGrupo('Turma', f.id, f.t, f),
-            so ? ficGrupo('NEE', f.id, f.t, f) : simples ? ficGrupo('NEE', simples, f.t + ' (mais simples)', {}) : '');
-        } });
+      var tema = typeof f.tema === 'string' ? f.tema : f.tema[a];
+      l.push({ ano: a, tema: tema, nee: f.nee === 1, h: fichaCartao(f),
+        temas: temasLigados('fichas', f.id).filter(function (t) { return temaDe(t).ano === a; }).concat(tema === 'varios' ? [] : tema) });
     });
   });
-  var mur = function (tema, temas, mini, t, d, meta, b) {
-    l.push({ ano: 8, tema: tema, temas: temas, turma: true, nee: false, h: function () { return ficLinha(mini, t, d, meta, ficBotoes('Turma', t, b), ''); } });
-  };
-  mur('populacao', ['populacao', 'cidades'], murTabuleiro(MUR_EXEMPLO, 'mex'), 'Murdoku: como se joga', 'Regras e exemplo resolvido, para projetar antes do primeiro caso.', [], '<button data-mur="regras">Abrir</button><button class="dois" data-mur="tudo">Os 4 casos</button>');
+  l.push({ ano: 8, tema: 'populacao', temas: ['populacao', 'cidades'], h: ficCartao(murTabuleiro(MUR_EXEMPLO, 'mex'), 'Murdoku: como se joga', 'Regras e exemplo resolvido, para projetar antes do primeiro caso.', [], '<button class="btn p s" data-mur="regras">Abrir</button><button class="btn o s" data-mur="tudo">Os 4 casos</button>') });
   MURDOKU.forEach(function (c, i) {
-    mur(c.p === '1.º período' ? 'populacao' : 'cidades', temasLigados('murdoku', c.id), murTabuleiro(c, 'm' + c.id), 'Murdoku ' + (i + 1) + ': ' + c.t, 'Mistério de dedução sobre ' + c.tema.charAt(0).toLowerCase() + c.tema.slice(1) + '.', [c.nivel],
-      '<button data-mur="' + c.id + '">Ficha</button><i></i><button class="cor" data-mur="' + c.id + '" data-sol="1">Soluções</button>');
+    l.push({ ano: 8, tema: c.p === '1.º período' ? 'populacao' : 'cidades', temas: temasLigados('murdoku', c.id),
+      h: ficCartao(murTabuleiro(c, 'm' + c.id), 'Murdoku ' + (i + 1) + ': ' + c.t, 'Mistério de dedução sobre ' + c.tema.charAt(0).toLowerCase() + c.tema.slice(1) + '.', [c.nivel],
+        '<button class="btn p s" data-mur="' + c.id + '">Ficha</button><button class="btn o s" data-mur="' + c.id + '" data-sol="1">Soluções</button>') });
   });
   return l;
 }
 function renderFichas(app) {
   if (MUR.sel) return renderMurFolha(app);
-  var itens = ficItens(), mostra = itens.filter(function (x) { return FIC.nee ? x.nee : filtroPassa([x.ano], x.temas); });
-  var um = !FIC.nee && FILTRO.tema;                            // com um tema escolhido, tudo o que passa no filtro fica nesse tema
+  var itens = ficItens(), um = !FIC.nee && FILTRO.tema,          // com um tema escolhido, tudo o que passa no filtro fica nesse tema
+    mostra = itens.filter(function (x) { return FIC.nee ? x.nee : filtroPassa([x.ano], x.temas); });
+  var parte = function (titulo, l, ano) {
+    if (!l.length) return '';
+    return '<h2 class="imp-g fic-ano">' + titulo + '</h2>' + TEMAS.filter(function (t) { return !ano || t.ano === ano; }).concat({ id: 'varios', n: 'Vários temas' }).map(function (t) {
+      var c = l.filter(function (x) { return um ? t.id === um : x.tema === t.id; });
+      return c.length ? '<h3 class="fic-tema">' + (!ano && t.ano ? t.ano + '.º ano: ' : '') + esc(t.n) + '</h3><div class="fic-cartoes">' + c.map(function (x) { return x.h; }).join('') + '</div>' : '';
+    }).join('');
+  };
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Fichas de aula</h1></div>' +
-    '<p class="imp-intro">Folhas A4 para imprimir antes da aula. As fichas <b>Exercícios</b> podem ser impressas em frente e verso. As outras fichas com duas páginas são para imprimir <b>só de um lado</b>, em duas folhas, para os alunos as terem lado a lado.</p>' +
+    '<p class="imp-intro">Folhas A4 para imprimir antes da aula. <b>Ficha</b> abre a folha dos alunos e <b>Soluções</b> abre a do professor. As fichas <b>Exercícios</b> podem ser impressas em frente e verso. As outras fichas com duas páginas são para imprimir <b>só de um lado</b>, em duas folhas, para os alunos as terem lado a lado.</p>' +
     filtroHtml(itens.map(function (x) { return { anos: [x.ano], temas: x.temas }; }), '<button class="chip' + (FIC.nee ? ' on' : '') + '" aria-pressed="' + FIC.nee + '" data-nee>NEE</button>', FIC.nee) +
     (mostra.length ? '' : filtroVazio('fichas')) +
-    ANOS.map(function (a) {
-      var doAno = mostra.filter(function (x) { return x.ano === a; });
-      if (!doAno.length) return '';
-      return '<section class="fic-ano"><h2>' + a + '.º ano</h2>' + TEMAS.filter(function (t) { return t.ano === a; }).concat({ id: 'varios', n: 'Juntam vários temas' }).map(function (t) {
-        var l = doAno.filter(function (x) { return um ? t.id === um : x.tema === t.id; });
-        l = l.filter(function (x) { return x.turma; }).concat(l.filter(function (x) { return !x.turma; }));      // primeiro as da turma, depois as que são só NEE
-        return l.length ? '<h3>' + esc(t.n) + '</h3><ul class="ava-l">' + l.map(function (x) { return x.h(FIC.nee); }).join('') + '</ul>' : '';
-      }).join('') + '</section>';
-    }).join('') + '</div>';
-  $('[data-nee]', app).onclick = function () { FIC.nee = true; renderFichas(app); $('[data-nee]', app).focus({ preventScroll: true }); };
+    ANOS.map(function (a) { return parte(a + '.º ano', mostra.filter(function (x) { return x.ano === a && !x.nee; }), a); }).join('') +
+    parte('NEE', mostra.filter(function (x) { return x.nee; })) + '</div>';
+  $('[data-nee]', app).onclick = function () { FIC.nee = true; renderFichas(app); };
   filtroLigar(app, function () { FIC.nee = false; renderFichas(app); });
   $$('[data-mur]', app).forEach(function (b) { b.onclick = function () { MUR.sel = b.dataset.mur; MUR.sol = !!b.dataset.sol; renderFichas(app); window.scrollTo(0, 0); }; });
 }
