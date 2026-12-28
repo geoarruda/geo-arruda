@@ -3,6 +3,7 @@
      #arrastar/lado            escolher a frase (com o filtro por ano e tema)
      #arrastar/lado/<id>       o debate projetado
      #arrastar/lado/cartoes    cartões A, B, C e D e cartão do porta-voz, para imprimir
+     #cartoes e #porta-voz     os mesmos cartões, em separado, no menu Imprimir
    Pedido pelo Nuno em 24/12/2026, a partir dos «Quatro cantos», mas com a turma sentada:
    os grupos já estão formados, cada um na sua ilha, e quem se mexe é só o porta-voz.
    Quatro passos: a ilha debate com o relógio à vista; todas levantam o cartão ao mesmo
@@ -158,18 +159,20 @@ function ladoMudar() {
 }
 
 /* ---------- Cartões para imprimir: dois por folha A4, para cortar ao meio ---------- */
-function renderLadoCartoes(app) {
+/* so: 'letras' ou 'voz', para imprimir só um tipo (menu Imprimir); sem ele, saem os dois (jogo). */
+function renderLadoCartoes(app, so) {
   var n = ladoN(), h = '', i;
   var folha = function (a, b) { return '<div class="folha v ld-folha">' + a + b + '</div>'; };
   var letra = function (k) { return '<div class="ld-c">' + ladoLetra(k) + '</div>'; };
   var fala = '<div class="ld-c ld-pv"><h2>Cartão do porta-voz</h2><h3>Para defender o nosso lado</h3><p>Nós achamos que <i></i></p><p>porque <i></i></p><p>Por exemplo, <i></i></p><h3>Para responder a outra ilha</h3><p>Concordamos com a Ilha <i class="c"></i> porque <i></i></p><p>Não concordamos com a Ilha <i class="c"></i> porque <i></i></p><h3>Para mudar de ideias</h3><p>Mudámos de ideias porque <i></i></p></div>';
-  for (i = 0; i < n; i++) h += folha(letra(0), letra(1)) + folha(letra(2), letra(3));
-  for (i = 0; i < n; i += 2) h += folha(fala, fala);
-  app.innerHTML = '<div class="wrap sec imp-pag"><div class="imp-barra nao-imprimir"><a class="btn o s" href="#arrastar/lado">← Frases</a><div class="des-aj"><span>Ilhas</span><button class="btn s" data-n="-1" aria-label="Menos ilhas">−</button><b>' + n + '</b><button class="btn s" data-n="1" aria-label="Mais ilhas">+</button></div><button class="btn p" id="ldImp">Imprimir</button></div>' +
-    '<p class="imp-dica nao-imprimir">São ' + (n * 2 + Math.ceil(n / 2)) + ' folhas A4, a preto e branco. Corta cada uma ao meio, pelo tracejado. Cada ilha fica com os cartões A, B, C e D e um cartão do porta-voz. Servem para todas as frases: guarda-os para a próxima vez.</p>' + h + '</div>';
+  var folhas = (so === 'voz' ? 0 : n * 2) + (so === 'letras' ? 0 : Math.ceil(n / 2));
+  if (so !== 'voz') for (i = 0; i < n; i++) h += folha(letra(0), letra(1)) + folha(letra(2), letra(3));
+  if (so !== 'letras') for (i = 0; i < n; i += 2) h += folha(fala, fala);
+  app.innerHTML = '<div class="wrap sec imp-pag">' + (so ? '<h1 class="nao-imprimir">' + (so === 'voz' ? 'Cartões do porta-voz' : 'Cartões de resposta') + '</h1>' : '') + '<div class="imp-barra nao-imprimir">' + (so ? '' : '<a class="btn o s" href="#arrastar/lado">← Frases</a>') + '<div class="des-aj"><span>' + (so ? 'Grupos' : 'Ilhas') + '</span><button class="btn s" data-n="-1" aria-label="' + (so ? 'Menos grupos' : 'Menos ilhas') + '">−</button><b>' + n + '</b><button class="btn s" data-n="1" aria-label="' + (so ? 'Mais grupos' : 'Mais ilhas') + '">+</button></div><button class="btn p" id="ldImp">Imprimir</button></div>' +
+    '<p class="imp-dica nao-imprimir">' + (folhas === 1 ? 'É 1 folha' : 'São ' + folhas + ' folhas') + ' A4, a preto e branco. Corta cada uma ao meio, pelo tracejado. ' + (so === 'letras' ? 'Cada grupo fica com os cartões A, B, C e D.' : so ? 'Cada grupo (ilha) fica com um cartão.' : 'Cada ilha fica com os cartões A, B, C e D e um cartão do porta-voz. Servem para todas as frases: guarda-os para a próxima vez.') + '</p>' + h + '</div>';
   var pg = $('#pgImp'); if (!pg) { pg = document.createElement('style'); pg.id = 'pgImp'; document.head.appendChild(pg); }
   pg.textContent = '@page{size:A4 portrait;margin:10mm}';
-  $$('[data-n]', app).forEach(function (b) { b.onclick = function () { lsSet(LADO_CHAVE, Math.max(2, Math.min(8, ladoN() + +b.dataset.n))); renderLadoCartoes(app); $('[data-n="' + b.dataset.n + '"]', app).focus(); }; });
+  $$('[data-n]', app).forEach(function (b) { b.onclick = function () { lsSet(LADO_CHAVE, Math.max(2, Math.min(8, ladoN() + +b.dataset.n))); renderLadoCartoes(app, so); $('[data-n="' + b.dataset.n + '"]', app).focus(); }; });
   $('#ldImp').onclick = function () { window.print(); };
 }
 document.addEventListener('keydown', function (e) {
