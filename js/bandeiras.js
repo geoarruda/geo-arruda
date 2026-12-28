@@ -1,64 +1,57 @@
 /* =====================================================================
-   BANDEIRAS PARA PINTAR (#bandeiras e #bandeiras/<continente>): folhas A4 com
-   seis bandeiras em contorno. Os números dizem as cores, porque na escola só se
-   imprime a preto e branco. Duas versões: com o nome, a capital e a população,
-   ou com linhas para os alunos escreverem. Dados em js/bandeiras-dados.js;
-   desenhos em imprimir/bandeiras/ (gerados; não editar à mão).
+   BANDEIRAS PARA PINTAR (#bandeiras e #bandeiras/<continente>): uma bandeira
+   grande por folha A4, para pintar e colar na parede. O professor escolhe os
+   países, de um ou de vários continentes. Os números dizem as cores, porque na
+   escola só se imprime a preto e branco. Duas versões: com o país, a capital e
+   a população, ou com linhas para os alunos escreverem. Dados em
+   js/bandeiras-dados.js; desenhos em imprimir/bandeiras/ (gerados).
    ===================================================================== */
-var BAND = { dados: true, linha: true };
-var BAND_POR_FOLHA = 6;
+var BAND = { dados: true, linha: true, sel: [] };
+var BAND_ALTO = 131, BAND_LARGO = 268; /* espaço para o desenho na folha, em mm */
 
-function bandFolhas(c) { var l = [], i; for (i = 0; i < c.p.length; i += BAND_POR_FOLHA) l.push(c.p.slice(i, i + BAND_POR_FOLHA)); return l; }
 function bandImg(p) { return 'imprimir/bandeiras/' + p[0].toLowerCase() + '.svg'; }
 function bandCapital(p) { return BAND_CAPITAIS[p[0]] || GEO_CAPITAIS[p[0]] || ''; }
+function bandNome(n) { return n === 1 ? '1 bandeira' : n + ' bandeiras'; }
+/* As escolhidas, pela ordem dos continentes e dos países. */
+function bandEscolhidas() { return BANDEIRAS.reduce(function (l, c) { return l.concat(c.p.filter(function (p) { return BAND.sel.indexOf(p[0]) >= 0; })); }, []); }
+
+function bandFolha(p) {
+  var w = Math.min(BAND_LARGO, BAND_ALTO * p[5]);
+  var campo = function (t, v, c) { return '<p class="' + c + '">' + (BAND.dados ? (c === 'n' ? '' : t + ': ') + '<b>' + esc(v) + '</b>' : t + ': <i></i>') + '</p>'; };
+  return '<div class="folha h band-folha' + (BAND.dados ? '' : ' vazia') + '"><div class="band-g">' +
+    '<div class="band-f"><img src="' + bandImg(p) + '" style="width:' + (w / 2.77).toFixed(2) + 'cqw" alt=""></div>' +
+    '<div class="band-t">' + campo('País', p[1], 'n') + campo('Capital', bandCapital(p), 'c') + campo('População', p[2], 'c') + '</div>' +
+    '<div class="band-pe"><p><b>Pinta pelos números:</b> ' + p[3].map(function (k) { return '<span><b>' + k + '</b> ' + esc(BAND_CORES[k]) + '</span>'; }).join(' ') + ' Sem número: branco.' + (p[4] ? ' A cinzento: já está feito.' : '') + '</p>' +
+    '<p class="band-u"><span>' + (BAND.linha ? 'Nome: <i class="a"></i> N.º <i class="b"></i> Turma: <i class="b"></i>' : '') + '</span><small>Fonte: bandeira, Wikimedia Commons (domínio público)' + (BAND.dados ? '; população de 2025, ' + (p[0] === 'VA' ? 'ONU' : 'Banco Mundial') : '') + '.</small></p></div></div></div>';
+}
 
 function renderBandeiras(app, id) {
-  var c = BANDEIRAS.filter(function (x) { return x.id === id; })[0];
-  if (c) return renderBandFolhas(app, c);
-  app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Bandeiras para pintar</h1></div>' +
-    '<p class="imp-intro">Folhas A4 com seis bandeiras cada. Os números dizem que cor usar. <b>Com dados</b> traz o país, a capital e a população já escritos; <b>Para preencher</b> tem linhas para os alunos escreverem.</p>' +
-    '<div class="imp-grelha">' + BANDEIRAS.map(function (c) {
-      var n = bandFolhas(c).length;
-      return '<article class="imp-cartao"><div class="imp-mini band-mini">' + c.p.slice(0, 4).map(function (p) { return '<img src="' + bandImg(p) + '" alt="">'; }).join('') + '</div><h3>' + esc(c.t) + '</h3><p class="fic-d">' + c.p.length + ' bandeiras, ' + n + ' folhas</p>' +
-        '<div class="acoes"><button class="btn o s" data-band="' + c.id + '" data-n="1">Com dados</button><button class="btn o s" data-band="' + c.id + '" data-n="0">Para preencher</button></div></article>';
-    }).join('') + '</div></div>';
-  $$('[data-band]', app).forEach(function (b) { b.onclick = function () { BAND.dados = b.dataset.n === '1'; location.hash = '#bandeiras/' + b.dataset.band; }; });
-}
-
-function bandFolha(c, l, i, n) {
-  var cores = {}, cinza = false;
-  l.forEach(function (p) { p[3].forEach(function (k) { cores[k] = 1; }); if (p[4]) cinza = true; });
-  var campo = function (t, v) { return '<p>' + t + ': ' + (BAND.dados ? '<b>' + esc(v) + '</b>' : '<i></i>') + '</p>'; };
-  return '<div class="folha v band-folha' + (BAND.dados ? '' : ' vazia') + '"><div class="folha-topo"><h2>Bandeiras: ' + esc(c.t) + ' (' + (i + 1) + ' de ' + n + ')</h2>' +
-    (BAND.linha ? '<div class="folha-id"><span>Nome: <i class="l1"></i></span><span>N.º <i class="l2"></i></span><span>Turma: <i class="l2"></i></span><span>Data: <i class="l3"></i></span></div>' : '') +
-    '<p class="band-cores"><b>Pinta pelos números:</b> ' + Object.keys(cores).map(function (k) { return '<span><b>' + k + '</b> ' + esc(BAND_CORES[k]) + '</span>'; }).join(' ') + '<br>Sem número: fica branco.' + (cinza ? ' A cinzento: já está feito, não se pinta.' : '') + '</p></div>' +
-    '<div class="band-g">' + l.map(function (p) {
-      return '<div class="band-c"><div class="band-f"><img src="' + bandImg(p) + '" style="width:' + (p[5] / 1.9).toFixed(2) + 'cqw" alt="' + (BAND.dados ? 'Bandeira para pintar: ' + esc(p[1]) : 'Bandeira para pintar') + '"></div>' + campo('País', p[1]) + campo('Capital', bandCapital(p)) + campo('População', p[2]) + '</div>';
-    }).join('') + '</div><div class="folha-rodape"><p class="fonte">Fonte: bandeiras, Wikimedia Commons (domínio público)' + (BAND.dados ? '; população de 2025, Banco Mundial' + (l.some(function (p) { return p[0] === 'VA'; }) ? ' (Vaticano: ONU)' : '') + ', valores arredondados' : '') + '.</p></div></div>';
-}
-
-function renderBandFolhas(app, c) {
-  var fs = bandFolhas(c);
-  app.innerHTML = '<div class="wrap sec imp-pag"><h1 class="nao-imprimir">Bandeiras: ' + esc(c.t) + '</h1><div class="imp-barra nao-imprimir"><a class="btn o s" href="#bandeiras">← Bandeiras</a>' +
-    '<div class="seg" role="group" aria-label="Versão"><button class="' + (BAND.dados ? 'on' : '') + '" data-v="1">Com dados</button><button class="' + (BAND.dados ? '' : 'on') + '" data-v="0">Para preencher</button></div>' +
+  var c = BANDEIRAS.filter(function (x) { return x.id === id; })[0] || BANDEIRAS[0];
+  app.innerHTML = '<div class="wrap sec imp-pag"><div class="nao-imprimir"><div class="mapas-topo"><h1>Bandeiras para pintar</h1></div>' +
+    '<p class="imp-intro">Uma bandeira grande por folha A4. Clica nas que queres e carrega em <b>Imprimir</b>. Os números dizem que cor usar.</p>' +
+    '<div class="band-cs">' + BANDEIRAS.map(function (x) { return '<a class="btn s ' + (x === c ? 'p' : 'o') + '" href="#bandeiras/' + x.id + '"' + (x === c ? ' aria-current="page"' : '') + '>' + esc(x.t) + '</a>'; }).join('') + '</div>' +
+    '<div class="imp-barra band-barra"><div class="seg" role="group" aria-label="Versão"><button data-v="1">Com dados</button><button data-v="0">Para preencher</button></div>' +
     '<label class="tg-op"><input type="checkbox" id="bandLinha"' + (BAND.linha ? ' checked' : '') + '> Linha para o nome</label>' +
-    '<button class="btn p" id="bandTudo">Imprimir as ' + fs.length + ' folhas</button></div>' +
-    '<p class="imp-dica nao-imprimir">Na primeira folha estão as mais conhecidas; nas outras, a ordem é alfabética. Imprime em <b>A4</b>.</p>' +
-    fs.map(function (l, i) { return '<div class="band-p"><div class="band-b nao-imprimir"><b>Folha ' + (i + 1) + '</b><button class="btn o s" data-f="' + i + '">Imprimir só esta</button></div>' + bandFolha(c, l, i, fs.length) + '</div>'; }).join('') + '</div>';
+    '<button class="btn o s" id="bandTodas"></button><button class="btn o s" id="bandLimpar">Limpar</button><button class="btn p" id="bandGo"></button></div>' +
+    '<div class="band-l">' + c.p.map(function (p) { return '<button class="band-b" data-p="' + p[0] + '"><img src="' + bandImg(p) + '" alt="" loading="lazy"><span>' + esc(p[1]) + '</span></button>'; }).join('') + '</div></div><div class="band-imp" id="bandImp"></div></div>';
   var pg = $('#pgImp'); if (!pg) { pg = document.createElement('style'); pg.id = 'pgImp'; document.head.appendChild(pg); }
-  pg.textContent = '@page{size:A4 portrait;margin:10mm}';
-  $$('.seg [data-v]', app).forEach(function (b) { b.onclick = function () { BAND.dados = b.dataset.v === '1'; renderBandFolhas(app, c); }; });
-  $('#bandLinha').onchange = function () { BAND.linha = this.checked; renderBandFolhas(app, c); };
-  var ps = $$('.band-p', app);
-  /* Espera pelos desenhos: imprimir antes de carregarem deixava bandeiras em branco. */
-  var imprime = function (so) {
-    ps.forEach(function (p, i) { p.classList.toggle('nao-imprimir', so >= 0 && i !== so); });
-    Promise.all($$('.band-f img', app).map(function (m) { return m.decode().catch(function () {}); })).then(function () {
-      window.print();
-    });
+  pg.textContent = '@page{size:A4 landscape;margin:10mm}';
+  var tem = function (p) { return BAND.sel.indexOf(p[0]) >= 0; };
+  var pinta = function () {
+    var l = bandEscolhidas(), todas = c.p.every(tem);
+    $$('.band-b', app).forEach(function (b) { b.setAttribute('aria-pressed', String(BAND.sel.indexOf(b.dataset.p) >= 0)); });
+    $$('.seg [data-v]', app).forEach(function (b) { b.classList.toggle('on', (b.dataset.v === '1') === BAND.dados); });
+    $('#bandTodas').textContent = 'Escolher todas (' + c.p.length + ')'; $('#bandTodas').disabled = todas;
+    $('#bandLimpar').disabled = !l.length;
+    $('#bandGo').textContent = l.length ? 'Imprimir ' + bandNome(l.length) : 'Imprimir'; $('#bandGo').disabled = !l.length;
+    $('#bandImp').innerHTML = l.map(bandFolha).join('');
   };
-  $('#bandTudo').onclick = function () { imprime(-1); };
-  $$('[data-f]', app).forEach(function (b) { b.onclick = function () { imprime(+b.dataset.f); }; });
+  $$('.band-b', app).forEach(function (b) { b.onclick = function () { var i = BAND.sel.indexOf(b.dataset.p); if (i < 0) BAND.sel.push(b.dataset.p); else BAND.sel.splice(i, 1); pinta(); }; });
+  $$('.seg [data-v]', app).forEach(function (b) { b.onclick = function () { BAND.dados = b.dataset.v === '1'; pinta(); }; });
+  $('#bandLinha').onchange = function () { BAND.linha = this.checked; pinta(); };
+  $('#bandTodas').onclick = function () { c.p.forEach(function (p) { if (!tem(p)) BAND.sel.push(p[0]); }); pinta(); };
+  $('#bandLimpar').onclick = function () { BAND.sel = []; pinta(); };
+  /* Espera pelos desenhos: imprimir antes de carregarem deixava folhas sem bandeira. */
+  $('#bandGo').onclick = function () { Promise.all($$('#bandImp img').map(function (m) { return m.decode().catch(function () {}); })).then(function () { window.print(); }); };
+  pinta();
 }
-/* Depois de imprimir uma só, o Ctrl+P volta a dar todas. */
-window.addEventListener('afterprint', function () { $$('.band-p.nao-imprimir').forEach(function (p) { p.classList.remove('nao-imprimir'); }); });
