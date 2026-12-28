@@ -17,6 +17,7 @@ var FAV_ANOS = [7, 8];
 /* um: nome do tipo; ver(valor, ano) devolve { t: título, anos: [7], b: [[texto, endereço ou função, noutro separador]] },
    ou null se já não existir. Sem um só ano em "anos", pergunta-se em que lista fica. */
 function favPorId(l, id) { return l.filter(function (x) { return x.id === id; })[0]; }
+function favPorNome(l, nome) { return l.filter(function (x) { return x[0] === nome; })[0]; }
 function favIr(prepara, h) { return function () { prepara(); location.hash = h; }; }
 var FAV_TIPOS = {
   quiz: { um: 'Quiz', ver: function (v) {
@@ -83,6 +84,11 @@ var FAV_TIPOS = {
   bandeira: { um: 'Bandeira', ver: function (v) {
     var t = BANDEIRAS.reduce(function (r, c) { return r || (c.id === v ? 'Bandeiras: ' + c.t : (c.p.filter(function (p) { return p[0].toLowerCase() === v; })[0] || [])[1]); }, '');
     return t ? { t: t, anos: [], b: [['Abrir', 'imprimir/bandeiras/pdf/' + v + '.pdf', 1]] } : null;
+  } },
+  /* Um desenho, um grupo inteiro ou uma das folhas a mais (mapa dos biomas…). */
+  desenho: { um: 'Desenho', ver: function (v) {
+    var t = DESENHOS.reduce(function (r, c) { return r || (c.id === v ? 'Desenhos: ' + c.t : (favPorNome(c.p.concat(c.mais || []), v) || [])[1]); }, '');
+    return t ? { t: t, anos: [], b: [['Abrir', 'imprimir/desenhos/pdf/' + v + '.pdf', 1]] } : null;
   } },
   cartoes: { um: 'Cartões', ver: function (v) { var c = CARTOES.filter(function (x) { return x[0] === '#cartoes/' + v; })[0]; return c ? { t: c[2], anos: [], b: [['Abrir', c[0]]] } : null; } },
   link: { um: 'Link', ver: function (v) { var l = LINKS.filter(function (x) { return favLink(x) === v; })[0]; return l ? { t: l.t, anos: [], b: [['Abrir', l.u, 1]] } : null; } }
