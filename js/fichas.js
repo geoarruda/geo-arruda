@@ -8,11 +8,20 @@
    A página tem um cartão por ficha, por ano e tema; as NEE vêm no fim. «Tudo» mostra todas.
    onde: 7, 8 ou 9; uma ficha pode estar em mais do que um ano.
    tema: o id do tema em js/temas.js (o título onde a ficha aparece) ou 'varios'; se mudar com o ano, { 7: '…', 8: '…' }.
+   base: 1 numa ficha «Bases da Geografia»: serve para o 7.º e o 8.º, aparece uma só vez, no princípio da página; em vez de tema, tem temas (a lista dos temas em que também aparece).
    nee: 1 numa ficha só NEE (js/fichas-sozinho.js).
    Os casos Murdoku (js/murdoku.js) entram aqui sozinhos, no 8.º ano.
    ===================================================================== */
-/* As fichas «Exercícios» podem ser em frente e verso. As outras com duas páginas são só de um lado: os alunos precisam das duas à vista (ou recortam uma). */
+/* As fichas «Exercícios» e «Bases» podem ser em frente e verso. As outras com duas páginas são só de um lado: os alunos precisam das duas à vista (ou recortam uma). */
 var FICHAS = [
+  { id: 'bases-rosa-dos-ventos', onde: [7, 8], base: 1, temas: ['localizacao'], t: 'A rosa dos ventos', d: 'Pontos cardeais e colaterais, o Sol, a bússola e caminhos num bairro.', tempo: '45 min', modo: 'Individual' },
+  { id: 'bases-continentes', onde: [7, 8], base: 1, temas: ['localizacao'], t: 'Continentes e oceanos', d: 'Nomes no mapa, animais, tamanho dos continentes e países onde se fala português.', tempo: '45 min', modo: 'Individual' },
+  { id: 'bases-europa', onde: [7, 8], base: 1, temas: ['localizacao'], t: 'Os países da Europa', d: 'Vinte países no mapa, sete capitais e a União Europeia.', tempo: '45 min', modo: 'Individual' },
+  { id: 'bases-portugal', onde: [7, 8], base: 1, temas: ['localizacao'], t: 'Conhecer Portugal', d: 'Fronteiras, rios, distritos, Açores e Madeira.', tempo: '45 min', modo: 'Individual' },
+  { id: 'bases-linhas-da-terra', onde: [7, 8], base: 1, temas: ['localizacao'], t: 'As linhas da Terra', d: 'Equador, trópicos, Greenwich, latitude e longitude.', tempo: '45 min', modo: 'Individual' },
+  { id: 'bases-paises-do-mundo', onde: [7, 8], base: 1, temas: ['localizacao'], t: 'Países do mundo', d: 'Catorze países no mapa, capitais, continentes e população.', tempo: '45 min', modo: 'Individual' },
+  { id: 'bases-ler-um-mapa', onde: [7, 8], base: 1, temas: ['terra'], t: 'Ler um mapa', d: 'Título, legenda, escala, orientação e fonte. É preciso uma régua.', tempo: '45 min', modo: 'Individual' },
+  { id: 'bases-ler-graficos', onde: [7, 8], base: 1, temas: [], t: 'Ler gráficos', d: 'Gráficos de barras, de linha e circulares: ler, completar e escolher.', tempo: '45 min', modo: 'Individual' },
   { id: 'volta-ao-mundo', onde: [7, 8], tema: { 7: 'localizacao', 8: 'migracoes' }, t: 'Volta ao mundo em 12 paragens', d: 'Descobrem 12 países por pistas e traçam a rota no mapa.', tempo: '30 min', modo: 'Pares' },
   { id: 'caca-ao-tesouro', onde: [7], tema: 'localizacao', t: 'Caça ao tesouro com coordenadas', d: 'A latitude e a longitude dão as letras do nome de uma ilha.', tempo: '30 min', modo: 'Individual ou pares' },
   { id: 'constroi-a-tua-cidade', onde: [8], tema: 'cidades', t: 'Constrói a tua cidade', d: 'Põem casas, lojas e fábricas numa planta, com oito regras.', tempo: '40 min', modo: 'Grupo' },
@@ -55,10 +64,11 @@ function fichaCartao(f) {
     '<a class="btn p s" href="' + b + '.pdf" target="_blank" rel="noopener">Ficha</a>' + (f.sol === false ? '' : '<a class="btn o s" href="' + b + '-solucoes.pdf" target="_blank" rel="noopener">Soluções</a>') +
     (f.word === false ? '' : '<a class="fic-word" href="' + b + '.docx" download>Word</a>'));
 }
-/* Todos os cartões: { ano, tema, temas, nee, h }. Uma ficha de dois anos entra uma vez em cada ano. */
+/* Todos os cartões: { ano, tema, temas, nee, h }. Uma ficha de dois anos entra uma vez em cada ano; as Bases entram uma só vez, com { anos, base }. */
 function ficItens() {
   var l = [];
   FICHAS.forEach(function (f) {
+    if (f.base) { l.push({ anos: f.onde, base: true, temas: f.temas, h: fichaCartao(f) }); return; }
     f.onde.forEach(function (a) {
       var tema = typeof f.tema === 'string' ? f.tema : f.tema[a];
       l.push({ ano: a, tema: tema, nee: f.nee === 1, h: fichaCartao(f),
@@ -76,7 +86,8 @@ function ficItens() {
 function renderFichas(app) {
   if (MUR.sel) return renderMurFolha(app);
   var itens = ficItens(), um = !FIC.nee && FILTRO.tema,          // com um tema escolhido, tudo o que passa no filtro fica nesse tema
-    mostra = itens.filter(function (x) { return FIC.nee ? x.nee : filtroPassa([x.ano], x.temas); });
+    mostra = itens.filter(function (x) { return FIC.nee ? x.nee : filtroPassa(x.anos || [x.ano], x.temas); });
+  var bases = mostra.filter(function (x) { return x.base; });
   var parte = function (titulo, l, ano) {
     if (!l.length) return '';
     return '<h2 class="imp-g fic-ano">' + titulo + '</h2>' + TEMAS.filter(function (t) { return !ano || t.ano === ano; }).concat({ id: 'varios', n: 'Vários temas' }).map(function (t) {
@@ -85,9 +96,10 @@ function renderFichas(app) {
     }).join('');
   };
   app.innerHTML = '<div class="wrap sec"><div class="mapas-topo"><h1>Fichas de aula</h1></div>' +
-    '<p class="imp-intro">Folhas A4 para imprimir antes da aula. <b>Ficha</b> abre a folha dos alunos e <b>Soluções</b> abre a do professor. As fichas <b>Exercícios</b> podem ser impressas em frente e verso. As outras fichas com duas páginas são para imprimir <b>só de um lado</b>, em duas folhas, para os alunos as terem lado a lado.</p>' +
-    filtroHtml(itens.map(function (x) { return { anos: [x.ano], temas: x.temas }; }), '<button class="chip' + (FIC.nee ? ' on' : '') + '" aria-pressed="' + FIC.nee + '" data-nee>NEE</button>', FIC.nee) +
+    '<p class="imp-intro">Folhas A4 para imprimir antes da aula. <b>Ficha</b> abre a folha dos alunos e <b>Soluções</b> abre a do professor. As fichas <b>Exercícios</b> e as <b>Bases da Geografia</b> podem ser impressas em frente e verso. As outras fichas com duas páginas são para imprimir <b>só de um lado</b>, em duas folhas, para os alunos as terem lado a lado.</p>' +
+    filtroHtml(itens.map(function (x) { return { anos: x.anos || [x.ano], temas: x.temas }; }), '<button class="chip' + (FIC.nee ? ' on' : '') + '" aria-pressed="' + FIC.nee + '" data-nee>NEE</button>', FIC.nee) +
     (mostra.length ? '' : filtroVazio('fichas')) +
+    (bases.length ? '<h2 class="imp-g fic-ano">Bases da Geografia</h2><div class="fic-cartoes">' + bases.map(function (x) { return x.h; }).join('') + '</div>' : '') +
     ANOS.map(function (a) { return parte(a + '.º ano', mostra.filter(function (x) { return x.ano === a && !x.nee; }), a); }).join('') +
     parte('NEE', mostra.filter(function (x) { return x.nee; })) + '</div>';
   $('[data-nee]', app).onclick = function () { FIC.nee = true; renderFichas(app); };
