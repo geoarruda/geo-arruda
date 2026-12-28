@@ -6,7 +6,7 @@
    ===================================================================== */
 function vidUrl(v) { return v.yt ? 'https://www.youtube.com/watch?v=' + v.yt + (v.s ? '&t=' + v.s + 's' : '') : 'https://ensina.rtp.pt/artigo/' + v.rtp + '/'; }
 function vidCartao(v) {
-  return '<article class="cartao vid">' +
+  return '<article class="cartao vid">' + favBt('video:' + v.id, v.t) +
     '<div class="meta"><span class="etq">' + v.dur + '</span>' + (v.ver ? '<span class="etq vid-ver">Ver ' + v.ver + '</span>' : '') + (v.par ? '<span class="etq vid-par">' + v.par + '</span>' : '') + '</div>' +
     '<h3>' + esc(v.t) + '</h3><p>' + esc(v.d) + '</p>' +
     '<p class="vid-p"><b>Pergunta para a turma</b>' + esc(v.p) + '</p>' +

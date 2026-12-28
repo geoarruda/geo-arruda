@@ -1,0 +1,19 @@
+/* Favoritos (js/favoritos.js): a estrela dos cartões e a página */
+#pc .mapas-topo h2{font-size:26px;margin:0 auto 0 0}
+.aula-entrar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:0 0 18px}.aula-entrar p{margin:0;flex:1 1 300px}
+.fav{flex:none;width:40px;height:40px;padding:7px;border:0;border-radius:50%;background:transparent;color:var(--ink2);display:grid;place-items:center}
+.fav:hover{background:var(--sup2);color:var(--ink)}
+.fav svg,.fav-t svg,.fav-ex svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.fav-t svg{width:20px;height:20px;flex:none}.fav-ex svg{width:20px;height:20px}.fav-ex{display:inline-block;vertical-align:-4px}
+[data-fav][aria-pressed=true] svg{fill:var(--ocre);stroke:light-dark(#8A5A00,#F3C566)}
+/* Nos cartões fica no canto de cima, à direita, e o que está ao lado encolhe. */
+.cartao{position:relative}
+.cartao>.fav{position:absolute;top:8px;right:8px;z-index:1}
+.cartao>.fav+*{padding-right:36px}
+.cad-lista li:has(>.fav){display:flex;align-items:center;gap:4px}.cad-lista li:has(>.fav)>a{flex:1}
+.fav-v{display:inline-flex;align-items:center;gap:2px;max-width:100%}
+/* A página */
+.fav-c h3{overflow-wrap:anywhere}
+.fav-o{display:flex;align-items:center;gap:6px;border-top:1px solid var(--linha);padding-top:10px;font-size:14px;color:var(--ink2)}.fav-o span{margin-right:auto}.fav-o .btn{min-width:44px}
+.fav-entra,.fav-saiu{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0}.fav-saiu{background:var(--sup);border-radius:10px;padding:10px 14px}
+@media print{.fav,.fav-t{display:none!important}}

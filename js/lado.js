@@ -26,7 +26,7 @@ function ladoLetra(i) { return '<svg class="ld-f f' + i + '" viewBox="0 0 100 10
 
 /* ---------- Na página Jogos ---------- */
 function ladoCartao() {
-  return '<article class="cartao arr-cartao"><h3><span aria-hidden="true">🙋</span> De que lado estás?</h3><p>Um debate com a turma sentada. Projetas uma frase, cada ilha conversa e levanta um cartão com o seu lado. Depois, o porta-voz defende-o.</p><div class="acoes"><a class="btn p s" href="#arrastar/lado">Escolher a frase</a><a class="btn o s" href="#arrastar/lado/cartoes">Imprimir os cartões</a></div></article>';
+  return '<article class="cartao arr-cartao">' + favBt('jogo:lado', 'De que lado estás?') + '<h3><span aria-hidden="true">🙋</span> De que lado estás?</h3><p>Um debate com a turma sentada. Projetas uma frase, cada ilha conversa e levanta um cartão com o seu lado. Depois, o porta-voz defende-o.</p><div class="acoes"><a class="btn p s" href="#arrastar/lado">Escolher a frase</a><a class="btn o s" href="#arrastar/lado/cartoes">Imprimir os cartões</a></div></article>';
 }
 /* resto: o que vem no endereço a seguir a "lado" */
 function renderLado(app, resto) {
@@ -41,7 +41,7 @@ function renderLado(app, resto) {
     filtroHtml(itens) + (l.length ? '' : filtroVazio('frases')) + '<div class="cad-temas ld-temas">' + [7, 8].map(function (a) {
       var ts = TEMAS.map(function (t) {
         var fs = t.ano === a ? l.filter(function (x) { return x.f.tema === t.id; }) : [];
-        return fs.length ? '<h3>' + esc(t.n) + '</h3><ul class="cad-lista">' + fs.map(function (x) { return '<li><a href="#arrastar/lado/' + x.f.id + '"><span>' + esc(x.f.f) + '</span><span class="pg">' + x.f.lados.length + ' lados</span></a></li>'; }).join('') + '</ul>' : '';
+        return fs.length ? '<h3>' + esc(t.n) + '</h3><ul class="cad-lista">' + fs.map(function (x) { return '<li><a href="#arrastar/lado/' + x.f.id + '"><span>' + esc(x.f.f) + '</span><span class="pg">' + x.f.lados.length + ' lados</span></a>' + favBt('debate:' + x.f.id, x.f.f) + '</li>'; }).join('') + '</ul>' : '';
       }).join('');
       return ts && '<section><h2>' + a + '.º ano</h2>' + ts + '</section>';
     }).join('') + '</div></div>';
@@ -61,7 +61,7 @@ function ladoZero(f) { LADO = { f: f, passo: 0, antes: {}, depois: {}, falou: []
 function ladoFechar() {
   var el = $('#lado'); if (!el) return;
   clearInterval(DES.rel); DES.rel = null; DES.fim = DES.resta = 0;
-  if (document.fullscreenElement && !emAula()) document.exitFullscreen().catch(function () {});
+  if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
   el.remove(); document.body.classList.remove('arr-aberto');
 }
 /* As ilhas que levantaram cartão. */
@@ -77,12 +77,12 @@ function ladoDesenhar(foco) {
   el.innerHTML = '<div class="pb"><span class="tt">De que lado estás?</span><span class="arr-niveis">' + LADO_PASSOS.map(function (n, k) {
     return '<button class="btn s' + (k === p ? ' on' : '') + '" data-passo="' + k + '"' + (k === p ? ' aria-current="step"' : '') + (k >= 2 && !ha ? ' disabled' : '') + '>' + (k + 1) + '. ' + n + '</button>';
   }).join('') + '</span><button class="btn s" id="ldRe">Recomeçar</button><button class="btn s" id="ldEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button>' +
-    (emAula() && !CAD.voltar ? '' : '<button class="btn s p" id="ldSair">' + (CAD.voltar ? 'Voltar ao caderno' : 'Sair') + '</button>') + '</div>' +
+    '<button class="btn s p" id="ldSair">' + sairPara('').t + '</button>' + '</div>' +
     '<div class="des-corpo ld-p' + p + '"><p class="ld-frase">' + esc(p === 3 ? f.e : f.f) + '</p>' + [ladoDebater, ladoCartoes, ladoDefender, ladoMudar][p]() + '</div>';
   $$('[data-passo]', el).forEach(function (b) { b.onclick = function () { ladoIr(+b.dataset.passo); }; });
   $('#ldRe').onclick = function () { ladoZero(f); ladoDesenhar(); };
-  $('#ldEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) aulaEcra(el).requestFullscreen().catch(function () {}); };
-  if ($('#ldSair')) $('#ldSair').onclick = function () { location.hash = CAD.voltar ? '#caderno/' + CAD.voltar : '#arrastar/lado'; };
+  $('#ldEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
+  $('#ldSair').onclick = function () { location.hash = sairPara('#arrastar/lado').h; };
   if ($('#ldOutra')) $('#ldOutra').onclick = function () { location.hash = '#arrastar/lado'; };
   if ($('#desRel')) $('#desRel').onclick = function () { if (DES.fim || DES.resta) desRelogio(); else desDebate(3); };
   desHora();

@@ -57,7 +57,7 @@
    As partidas não se guardam (decisão do Nuno, 24/12/2026: jogam-se na aula e pronto). A que está
    a decorrer aguenta-se só enquanto o separador estiver aberto, para resistir a um recarregar sem querer.
    «Guardar para a aula» põe a turma, a matéria e a regra em config/geral (campo "jogos"), como
-   as aulas preparadas: abre-se sem conta em qualquer computador. É público, por isso não leva nomes.
+   os favoritos: abre-se sem conta em qualquer computador. É público, por isso não leva nomes.
    ===================================================================== */
 var DUELOS = {};
 var DUE = { id: '', j: null, antes: [], rel: null, resta: 0, viu: false };
@@ -190,9 +190,9 @@ function duePrepGuarda(p) {
 }
 function duePrepUsa(p) { return function (t) { t.c = p.c.slice(); if (!DUELOS[p.jogo].cada) t.regra = p.regra; t.rel = p.rel; if (p.mais) DUELOS[p.jogo].usaMais(t, p.mais); }; }
 function duePrepLista(id) {
-  var l = duePreps(id), pode = podeEscrever();
+  var l = duePreps(id), pode = podeEscrever(), d = DUELOS[id];
   return l.length ? '<section class="du-prontos"><h2>Prontos para a aula</h2>' + l.map(function (p) {
-    return '<div><p><b>' + esc(p.turma) + '</b><small>' + esc(p.c.slice(0, 3).join(', ')) + (p.c.length > 3 ? ' e mais ' + (p.c.length - 3) : '') + (p.mais ? ' · ' + esc(DUELOS[id].resumo(p.mais)) : DUELOS[id].cada ? '' : ' · ' + p.regra + ' certas em 3') + '</small></p><a class="btn p" href="#arrastar/' + id + '/pronto/' + p.id + '">Abrir</a>' +
+    return '<div><p><b>' + esc(p.turma) + '</b><small>' + esc(p.c.slice(0, 3).join(', ')) + (p.c.length > 3 ? ' e mais ' + (p.c.length - 3) : '') + (p.mais ? ' · ' + esc(DUELOS[id].resumo(p.mais)) : DUELOS[id].cada ? '' : ' · ' + p.regra + ' certas em 3') + '</small></p><a class="btn p" href="#arrastar/' + id + '/pronto/' + p.id + '">Abrir</a>' + favBt('pronto:' + p.id, d.t + ' (' + p.turma + ')') +
       (pode ? '<button type="button" class="btn o" data-pmuda="' + p.id + '">Alterar</button><button type="button" class="btn o s du-apaga" data-papaga="' + p.id + '">Apagar</button>' : '') + '</div>';
   }).join('') + (!pode && Dados.modo === 'firebase' ? '<p class="du-entra"><button type="button" class="btn s o" id="duEntra">Entrar para alterar ou apagar</button></p>' : '') + '</section>' : '';
 }
@@ -200,9 +200,8 @@ function duePrepLista(id) {
 /* ---------- Página de preparação ---------- */
 function dueCartao(id) {
   var d = DUELOS[id];
-  return '<article class="cartao arr-cartao"><h3><span aria-hidden="true">' + d.ic + '</span> ' + esc(d.t) + '</h3><p>' + esc(d.d) + '</p><div class="acoes">' + dueMateria().map(function (x) { return '<a class="btn p s" href="#arrastar/' + id + '/' + x.ano + '" aria-label="' + esc(d.t) + ', ' + x.ano + '.º ano">' + x.ano + '.º ano</a>'; }).join('') + '</div></article>';
+  return '<article class="cartao arr-cartao">' + favBt('jogo:' + id, d.t) + '<h3><span aria-hidden="true">' + d.ic + '</span> ' + esc(d.t) + '</h3><p>' + esc(d.d) + '</p><div class="acoes">' + dueMateria().map(function (x) { return '<a class="btn p s" href="#arrastar/' + id + '/' + x.ano + '" aria-label="' + esc(d.t) + ', ' + x.ano + '.º ano">' + x.ano + '.º ano</a>'; }).join('') + '</div></article>';
 }
-function dueItens() { var ts = TEMAS.filter(function (t) { return t.cont; }); return Object.keys(DUELOS).map(function (id) { return { id: id, anos: anosDosTemas(ts.map(function (t) { return t.id; })), temas: ts.map(function (t) { return t.id; }) }; }); }
 /* Conteúdos com perguntas que servem, por ano e tema. */
 function dueMateria() {
   var n = {}; todasPerguntas().forEach(function (q) { if (dueServe(q)) n[q.conteudo] = 1; });
@@ -221,8 +220,8 @@ function renderDuelo(app, id, resto) {
     if (pr) { dueEscolhe(pr.turma); return dueAbrir(app, id, pr); }
     toast('Este jogo preparado já não existe.');
   }
-  /* Vem de um botão com o ano, ou de uma aula preparada para uma turma. */
-  var ano = +resto[0], aula = emAula() && !resto.length && getAula(AULA.id), quer = aula && aula.turma;
+  /* Vem de um botão com o ano. */
+  var ano = +resto[0], quer = '';
   if (ano && parseInt(DUE.mem.turma, 10) !== ano) quer = dueTurmas().filter(function (x) { return parseInt(x, 10) === ano; })[0];
   if (quer && quer !== DUE.mem.turma && dueTurmas().indexOf(quer) >= 0) { dueEscolhe(quer); t = dueTurma(); }
   var turma = DUE.mem.turma, anoT = parseInt(turma, 10) || 9, mat = dueMateria().filter(function (x) { return x.ano <= anoT; }).reverse();
@@ -376,20 +375,20 @@ function dueAbrir(app, id, prep) {
 }
 function dueFechar() {
   clearInterval(DUE.rel); var el = $('#duelo'); if (!el) return;
-  if (document.fullscreenElement && !emAula()) document.exitFullscreen().catch(function () {});
+  if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
   el.remove(); document.body.classList.remove('arr-aberto'); DUE.antes = [];
 }
 function dueBarra(bts) {
-  return '<div class="pb"><span class="tt">' + esc(DUELOS[DUE.id].t) + '</span>' + bts + '<button class="btn s" id="duEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button><button class="btn s p" id="duSair">Sair</button></div>';
+  return '<div class="pb"><span class="tt">' + esc(DUELOS[DUE.id].t) + '</span>' + bts + '<button class="btn s" id="duEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button><button class="btn s p" id="duSair">' + (FAV.voltar ? sairPara('').t : 'Sair') + '</button></div>';
 }
 function dueBarraLigar(el) {
-  $('#duEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) aulaEcra(el).requestFullscreen().catch(function () {}); };
+  $('#duEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
   $('#duSair').onclick = async function () {
     var j = !$('.du-como', el) && dueTurma().j[DUE.id];
     /* Em ecrã inteiro só do jogo, a pergunta ficaria escondida atrás dele. */
-    if (j && j.fase !== 'fim' && document.fullscreenElement && !emAula()) await document.exitFullscreen().catch(function () {});
+    if (j && j.fase !== 'fim' && document.fullscreenElement) await document.exitFullscreen().catch(function () {});
     if (j && j.fase !== 'fim' && !(await confirmar('Sair e acabar a partida?', 'Sair', true))) return;
-    location.hash = '#arrastar/' + DUE.id;
+    location.hash = FAV.voltar ? sairPara('').h : '#arrastar/' + DUE.id;
   };
 }
 /* prep: jogo preparado antes. A partida só se cria ao carregar em «Começar». */

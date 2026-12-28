@@ -113,7 +113,7 @@ function cadRecursos(id) {
 function cadPainel(id) {
   var r = cadRecursos(id), g = [], bt = function (tipo, v, t) { return '<button class="btn" data-rec="' + tipo + '" data-v="' + v + '">' + esc(t) + '</button>'; };
   var junta = function (t, l) { l = l.filter(Boolean); if (l.length) g.push('<section><h3>' + t + '</h3><div>' + l.join('') + '</div></section>'); };
-  junta('🎬 Vídeos do manual (com a tua conta da Escola Virtual)', videosDaParte(id).map(function (v) { return '<a class="btn" href="' + urlVideoManual(v[0]) + '" target="_blank" rel="noopener">' + esc(v[1]) + '</a>'; }));
+  junta('🎬 Vídeos do manual (com a tua conta da Escola Virtual)', videosDaParte(id).map(function (v) { return '<span class="fav-v"><a class="btn" href="' + urlVideoManual(v[0]) + '" target="_blank" rel="noopener">' + esc(v[1]) + '</a>' + favBt('manual:' + v[0], v[1]) + '</span>'; }));
   junta('🎯 Quizzes', (r.quiz || []).map(function (q) { var z = getQuiz(q); return z && perguntasDoQuiz(z).length ? bt('quiz', q, z.titulo) : ''; }));
   junta('🌍 Mapas e fotografias', (r.mapa || []).map(function (m) { return bt('mapa', m, m === 'continentes' ? 'Continentes' : window.GEO_IND.mundo[m].nome); })
     .concat((r.lugares || []).map(function (l) { return bt('lugares', l, TEMAS_LUGARES.filter(function (x) { return x.id === l; })[0].n); })));
@@ -131,7 +131,7 @@ function cadPainel(id) {
 }
 function cadAbrirRecurso(tipo, v) {
   /* A janela "Projetar" fica fora do Caderno: em ecrã inteiro não se via. */
-  var sai = document.fullscreenElement && !emAula() ? document.exitFullscreen().catch(function () {}) : Promise.resolve();
+  var sai = document.fullscreenElement ? document.exitFullscreen().catch(function () {}) : Promise.resolve();
   sai.then(function () {
     if (tipo === 'quiz') { cadMostrarRecursos(false); prepararSessao(v); return; }
     if (tipo === 'mapa') { MAPAS.a = v; MAPAS.comparar = false; }
@@ -153,12 +153,13 @@ function cadMostrarRecursos(sim) {
   $$('[data-rec]', p).forEach(function (x) { x.onclick = function () { cadAbrirRecurso(x.dataset.rec, x.dataset.v); }; });
 }
 function cadLigarRecursos() { $('#cadRecB').onclick = function () { cadMostrarRecursos($('#cadRec').hidden); }; }
-/* "Voltar ao caderno": aparece nas páginas abertas a partir do botão Recursos. */
+/* "Voltar ao caderno": aparece nas páginas abertas a partir do botão Recursos. Nas abertas a partir dos Favoritos, volta a eles. */
 function cadChip(r) {
   var a = $('#cadVoltar');
   if (['mapas', 'lugares', 'imprimir', 'bingo', 'espacos', 'fichas', 'arrastar', 'desafios'].indexOf(r) < 0) CAD.voltar = '';
-  if (!CAD.voltar) { if (a) a.remove(); return; }
-  if (!a) { a = document.createElement('a'); a.id = 'cadVoltar'; a.className = 'btn t nao-imprimir'; a.textContent = '← Voltar ao caderno'; document.body.appendChild(a); }
-  a.href = '#caderno/' + CAD.voltar;
+  var v = CAD.voltar || (FAV.voltar && r !== 'caderno') ? sairPara('') : null;
+  if (!v) { if (a) a.remove(); return; }
+  if (!a) { a = document.createElement('a'); a.id = 'cadVoltar'; a.className = 'btn t nao-imprimir'; document.body.appendChild(a); }
+  a.href = v.h; a.textContent = '← ' + v.t;
 }
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('#cadRec') && !$('#cadRec').hidden) cadMostrarRecursos(false); });

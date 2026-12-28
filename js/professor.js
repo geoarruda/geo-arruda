@@ -4,9 +4,9 @@
 var PROF = { ok: false, tab: 'quizzes', f: { u: '', c: '', t: '', d: '', x: '' }, edit: null, quiz: null, rf: '', anosAbertos: {} };
 
 function modoContas() { return Dados.modo === 'firebase' || Dados.modo === 'cache'; }
-/* Cabeçalho e separadores, iguais em toda a área. Também servem a página «Aulas preparadas» (#aulas),
+/* Cabeçalho e separadores, iguais em toda a área. Também servem a página «Favoritos» (#favoritos),
    que se abre sem conta: aí os outros separadores levam ao ecrã de entrada. */
-var PROF_TABS = [['aulas', 'Aulas preparadas'], ['quizzes', 'Quizzes'], ['avaliacao', 'Instrumentos de avaliação'], ['docs', 'Documentos'], ['definicoes', 'Definições']];
+var PROF_TABS = [['favoritos', 'Favoritos'], ['quizzes', 'Quizzes'], ['avaliacao', 'Instrumentos de avaliação'], ['docs', 'Documentos'], ['definicoes', 'Definições']];
 /* Dentro de «Quizzes» há três partes, com botões no topo. */
 var PROF_QUIZ = [['quizzes', 'Quizzes'], ['perguntas', 'Perguntas'], ['resultados', 'Resultados']];
 function profEmQuiz(t) { return PROF_QUIZ.some(function (x) { return x[0] === t; }); }
@@ -19,8 +19,8 @@ function profMoldura(app, aberto) {
     '<div class="tabs" role="tablist">' + PROF_TABS.map(function (t) { return '<button role="tab" data-t="' + t[0] + '" class="' + (aberto === t[0] ? 'on' : '') + '" aria-selected="' + (aberto === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="pc"></div></div>';
   $$('.tabs button', app).forEach(function (b) {
     b.onclick = function () {
-      var t = b.dataset.t, para = t === 'aulas' ? '#aulas' : '#professor';
-      if (t !== 'aulas') profIr(t);
+      var t = b.dataset.t, para = t === 'favoritos' ? '#favoritos' : '#professor';
+      if (t !== 'favoritos') profIr(t);
       if (location.hash === para) render(); else location.hash = para;
     };
   });
@@ -52,14 +52,14 @@ function ultimaCopiaHa() {
   var u = cfgPriv().ultimaCopia; if (!u) return Infinity;
   var d = new Date(u.slice(0, 10) + 'T12:00'); return Math.floor((Date.now() - d.getTime()) / 86400000);
 }
-/* Abrir uma aula já preparada não pede conta nem código: por isso está também à porta da Área do professor. */
-function profAulas() { return '<div class="aula-entrar" style="margin-top:28px"><p><b>Aulas preparadas.</b> Para abrir uma aula não é preciso entrar.</p><a class="btn t" href="#aulas">Ver as aulas</a></div>'; }
+/* Abrir os favoritos não pede conta nem código: por isso estão também à porta da Área do professor. */
+function profFavoritos() { return '<div class="aula-entrar" style="margin-top:28px"><p><b>Favoritos.</b> Para os abrir não é preciso entrar.</p><a class="btn t" href="#favoritos">Ver os favoritos</a></div>'; }
 function ecraLogin(app) {
   var h = '<div class="wrap sec" style="max-width:560px"><h1 style="font-size:34px">Área do professor</h1>';
   if (Dados.modo === 'cache') h += '<div class="aviso">Não há ligação à base de dados neste momento. Podes projetar e treinar com a última cópia guardada neste computador, mas não podes alterar nada. Verifica a internet e recarrega a página.</div>';
   else if (Dados.user && !Dados.prof) h += '<div class="aviso">A conta <b>' + esc(Dados.user.email) + '</b> não tem acesso à Área do professor. Pede ao professor responsável para a autorizar, ou entra com outra conta.</div><div class="barra-acoes"><button class="btn o" id="bOutra">Entrar com outra conta</button></div>';
   else h += '<p style="color:var(--ink2)">Entra com a tua conta Google para criar perguntas, organizar quizzes e ver resultados. Só as contas autorizadas têm acesso.</p><div class="barra-acoes"><button class="btn p" id="bGoogle">Entrar com Google</button></div><p class="teclas">No computador da sala, termina a sessão no fim da aula (botão no topo da Área do professor).</p>';
-  app.innerHTML = h + profAulas() + '</div>';
+  app.innerHTML = h + profFavoritos() + '</div>';
   var g = $('#bGoogle'); if (g) g.onclick = async function () { g.disabled = true; g.textContent = 'A entrar…'; await entrarGoogle(); render(); };
   var o = $('#bOutra'); if (o) o.onclick = async function () { await sairConta(); await entrarGoogle(); render(); };
 }
@@ -69,7 +69,7 @@ function ecraPin(app) {
     '<p style="color:var(--ink2)">' + (temPin ? 'Escreve o teu código para entrar.' : 'Primeira vez aqui. Cria um código (4 a 8 algarismos) para que os alunos não entrem nesta área quando o computador estiver projetado.') + '</p>' +
     '<form id="fPin"><label class="campo"><span>' + (temPin ? 'Código' : 'Novo código') + '</span><input type="password" id="pin" inputmode="numeric" autocomplete="off" maxlength="8" required></label>' +
     (temPin ? '' : '<label class="campo"><span>Repete o código</span><input type="password" id="pin2" inputmode="numeric" autocomplete="off" maxlength="8" required></label>') +
-    '<div class="barra-acoes"><button class="btn p">' + (temPin ? 'Entrar' : 'Criar código e entrar') + '</button>' + (temPin ? '<button type="button" class="btn o s" id="esq">Esqueci-me do código</button>' : '') + '</div><p id="pinMsg" class="feed e" style="font-size:16px"></p></form>' + profAulas() + '</div>';
+    '<div class="barra-acoes"><button class="btn p">' + (temPin ? 'Entrar' : 'Criar código e entrar') + '</button>' + (temPin ? '<button type="button" class="btn o s" id="esq">Esqueci-me do código</button>' : '') + '</div><p id="pinMsg" class="feed e" style="font-size:16px"></p></form>' + profFavoritos() + '</div>';
   $('#fPin').onsubmit = async function (e) {
     e.preventDefault(); var p = $('#pin').value.trim();
     if (!/^\d{4,8}$/.test(p)) { $('#pinMsg').textContent = 'Usa só algarismos (4 a 8).'; return; }
@@ -472,8 +472,8 @@ function importarPacote(j) {
   var n = 0;
   COLS.forEach(function (c) { (j[c] || []).forEach(function (x) {
     if (!x || !x.id) return;
-    /* Uma cópia antiga não apaga as aulas preparadas depois dela. */
-    if (c === 'config' && x.id === 'geral') x = Object.assign({}, x, { aulas: Object.assign({}, aulasMapa(), x.aulas), jogos: Object.assign({}, duePrepMapa(), x.jogos) });
+    /* Uma cópia antiga não apaga os favoritos nem os jogos preparados depois dela. */
+    if (c === 'config' && x.id === 'geral') x = Object.assign({}, Dados.col.config.geral, x, { favoritos: Object.assign({}, x.favoritos, favMapa()), jogos: Object.assign({}, duePrepMapa(), x.jogos) });
     guardar(c, x); n++;
   }); });
   return n;

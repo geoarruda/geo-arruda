@@ -184,7 +184,7 @@ function desCartoes(itens) {
   return '<div class="grelha">' + itens.map(function (y) {
     var d = y.d, l = [d].concat((d.par || []).map(getDesafio));
     var bts = function (n, fim, cls) { return '<div class="des-ac"><span>' + n + '</span>' + l.map(function (x, i) { return '<a class="btn ' + (cls && !i ? 'p' : 'o') + ' s" href="#desafios/' + x.id + fim + '" aria-label="' + n + ': ' + esc(desNivel(x)) + '">' + x.nivel + '</a>'; }).join('') + '</div>'; };
-    return '<article class="cartao arr-cartao"><span class="unid">' + d.ano + '.º ano</span><h3><span aria-hidden="true">' + d.ic + '</span> ' + esc(d.grupo || d.t) + '</h3><p>' + esc(d.d) + '</p>' + bts('Projetar', '/problema', 1) + bts('Folha', '/folha') + bts('Guia', '/guia') + '</article>';
+    return '<article class="cartao arr-cartao">' + favBt('desafio:' + d.id, d.grupo || d.t) + '<span class="unid">' + d.ano + '.º ano</span><h3><span aria-hidden="true">' + d.ic + '</span> ' + esc(d.grupo || d.t) + '</h3><p>' + esc(d.d) + '</p>' + bts('Projetar', '/problema', 1) + bts('Folha', '/folha') + bts('Guia', '/guia') + '</article>';
   }).join('') + '</div>';
 }
 
@@ -201,7 +201,7 @@ function desAbrir(app, d, ecra) {
 function desFechar() {
   var el = $('#des'); if (!el) return;
   clearInterval(DES.rel); DES.rel = null; DES.fim = DES.resta = 0;
-  if (document.fullscreenElement && !emAula()) document.exitFullscreen().catch(function () {});
+  if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
   el.remove(); document.body.classList.remove('arr-aberto'); DES.d = null;
 }
 function desIr(e) { DES.ecra = e; DES.aviso = ''; DES.g = -1; DES.rasc = null; history.replaceState(null, '', '#desafios/' + DES.d.id + '/' + e); desDesenhar(); $('.des-corpo').scrollTop = 0; }
@@ -214,11 +214,11 @@ function desDesenhar(foco) {
   el.innerHTML = '<div class="pb"><span class="tt">' + esc(d.t) + '</span><span class="arr-niveis">' + DES_ECRAS.map(function (e, k) {
     return '<button class="btn s' + (k === i ? ' on' : '') + '" data-ecra="' + e[0] + '"' + (k === i ? ' aria-current="step"' : '') + '>' + (k + 1) + '. ' + (k === 2 && d.tipo === 'mar' ? 'Pesca' : e[1]) + '</button>';
   }).join('') + '</span><button class="btn s" id="desRel"></button><button class="btn s" id="desEcra">' + (document.fullscreenElement ? 'Sair do ecrã inteiro' : 'Ecrã inteiro') + '</button>' +
-    (emAula() && !CAD.voltar ? '' : '<button class="btn s p" id="desSair">' + (CAD.voltar ? 'Voltar ao caderno' : 'Sair') + '</button>') + '</div>' +
+    '<button class="btn s p" id="desSair">' + sairPara('').t + '</button>' + '</div>' +
     '<div class="des-corpo ' + DES.ecra + '">' + corpo + '</div>';
   $$('[data-ecra]', el).forEach(function (b) { b.onclick = function () { desIr(b.dataset.ecra); }; });
-  $('#desEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) aulaEcra(el).requestFullscreen().catch(function () {}); };
-  if ($('#desSair')) $('#desSair').onclick = function () { location.hash = CAD.voltar ? '#caderno/' + CAD.voltar : '#desafios'; };
+  $('#desEcra').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
+  $('#desSair').onclick = function () { location.hash = sairPara('#desafios').h; };
   $('#desRel').onclick = desRelogio; desHora();
   ({ problema: desLigarProblema, dados: desLigarDados, decisoes: d.tipo === 'mar' ? marLigar : desLigarDecisoes, resultados: desLigarResultados })[DES.ecra](el);
   if (foco) { var f = $(foco, el); if (f && !f.disabled) f.focus({ preventScroll: true }); }
