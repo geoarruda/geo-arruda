@@ -1,12 +1,13 @@
 /* =====================================================================
    LINKS (#links): sítios de fora que servem para a aula, todos juntos e
    sem divisão por ano (decisão do Nuno, 23/12/2026).
-   Os dois primeiros aparecem também no Início.
+   Os três primeiros aparecem também no Início (a Escola Virtual a pedido do Nuno, 28/12/2026).
    Para acrescentar um: { t: nome, ic: emoji, u: endereço, d: para que serve, numa frase }
    ===================================================================== */
 var LINKS = [
   { t: 'Google Maps', ic: '📍', u: MAPS_URL, d: 'Procurar um sítio e ver a imagem de satélite.' },
   { t: 'Google Earth', ic: '🛰️', u: EARTH_URL, d: 'Voar até qualquer lugar da Terra, em 3D.' },
+  { t: 'Escola Virtual', ic: '📚', u: 'https://www.escolavirtual.pt/', d: 'Os manuais digitais da Porto Editora. Pede a conta da Escola Virtual.' },
   { t: 'The True Size', ic: '📐', u: 'https://thetruesize.com/', d: 'Arrastar um país para cima de outro e comparar o tamanho real.' },
   { t: 'IPMA', ic: '🌦️', u: 'https://www.ipma.pt/pt/index.html', d: 'O tempo que faz hoje em Lisboa e no resto do país.' },
   { t: 'Ventusky', ic: '🌬️', u: 'https://www.ventusky.com/', d: 'Vento, chuva e temperatura a mexer no mapa do mundo.' },
@@ -19,7 +20,6 @@ var LINKS = [
   { t: 'Cabos submarinos', ic: '🔌', u: 'https://www.submarinecablemap.com/', d: 'Os cabos que levam a internet pelo fundo do mar.' },
   { t: 'Pordata', ic: '📊', u: 'https://www.pordata.pt/', d: 'Números sobre Portugal e a Europa: população, trabalho, ambiente.' },
   { t: 'Site da escola', ic: '🏫', u: 'http://www.aefarruda.pt/', d: 'Agrupamento de Escolas Francisco de Arruda.' },
-  { t: 'Escola Virtual', ic: '📚', u: 'https://www.escolavirtual.pt/', d: 'Os manuais digitais da Porto Editora. Pede a conta da Escola Virtual.' },
   { t: 'INOVAR Alunos', ic: '📝', u: escolaUrl('inovar'), d: 'Para professores: sumários, faltas e avaliações. Pede a senha do INOVAR.' }
 ];
 function renderLinks(app) {
